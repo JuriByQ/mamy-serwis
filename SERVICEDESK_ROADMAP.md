@@ -618,7 +618,7 @@ Preview i Production korzystają z właściwych konfiguracji.
 
 ## P0.3 — Supabase Auth
 
-Status: PARTIAL (2026-12-05). Lokalnie DONE (T01–T03), konfiguracja chmury NOT DONE.
+Status: PARTIAL (2026-12-05). Lokalnie DONE (T01–T03), chmura PARTIAL (rejestracja wyłączona, brak konta administratora).
 
 Zadania:
 - Konfiguracja Supabase.
@@ -636,7 +636,7 @@ Anonimowy użytkownik nie ma dostępu do chronionych ekranów ani danych.
 
 ## P0.4 — Migracje i RLS
 
-Status: PARTIAL (2026-12-05). Lokalnie DONE (13 tabel, czysta baza), baza Development w chmurze NOT DONE; `quality_checks` i `order_releases` w P0.10.
+Status: PARTIAL (2026-12-05). Lokalnie DONE (13 tabel, czysta baza), baza w chmurze: migracje zastosowane; `quality_checks` i `order_releases` w P0.10.
 
 Zadania:
 - Utworzenie typów ENUM.
@@ -656,7 +656,7 @@ Migracje działają na czystej bazie Development.
 
 ## P0.5 — Klienci i pracownicy
 
-Status: PARTIAL (2026-12-05). Lokalnie DONE (T04–T06), chmura NOT DONE. Bez usuwania klientów (D17).
+Status: PARTIAL (2026-12-05). Lokalnie DONE (T04–T06), chmura: migracje zastosowane, aplikacja niesprawdzona. Bez usuwania klientów (D17).
 
 Zadania:
 - CRUD klientów.
@@ -675,7 +675,7 @@ Można odnaleźć i ponownie wykorzystać klienta bez tworzenia niepotrzebnych d
 
 ## P0.6 — Urządzenia i usługi
 
-Status: PARTIAL (2026-12-05). Lokalnie DONE (schematy, baza, formularz bez zapisu zlecenia), chmura NOT DONE. D14, D15, D19 zatwierdzone.
+Status: PARTIAL (2026-12-05). Lokalnie DONE (schematy, baza, formularz bez zapisu zlecenia), chmura: migracje zastosowane, aplikacja niesprawdzona. D14, D15, D19 zatwierdzone.
 
 Zadania:
 - Formularze czterech typów urządzeń.
@@ -693,7 +693,7 @@ Każdy typ urządzenia zapisuje i odczytuje właściwe dane.
 
 ## P0.7 — Numeracja i zlecenia
 
-Status: PARTIAL (2026-12-05). Lokalnie DONE (funkcje bazy, T14–T16, T26, T27), chmura NOT DONE. Ekran zapisu w P0.8.
+Status: PARTIAL (2026-12-05). Lokalnie DONE (funkcje bazy, T14–T16, T26, T27), chmura: migracje zastosowane, aplikacja niesprawdzona. Ekran zapisu w P0.8.
 
 Zadania:
 - Funkcja PostgreSQL create_service_order().
@@ -715,7 +715,7 @@ Brak kolizji numerów przy równoczesnych zapisach i brak duplikatów po retry.
 
 ## P0.8 — Formularz przyjęcia
 
-Status: PARTIAL (2026-12-05). Lokalnie DONE (T07–T13 w przeglądarce), chmura NOT DONE. D5 i D13 zatwierdzone. Zakładki zlecenia: Podsumowanie i Urządzenie.
+Status: PARTIAL (2026-12-05). Lokalnie DONE (T07–T13 w przeglądarce), chmura: migracje zastosowane, aplikacja niesprawdzona. D5 i D13 zatwierdzone. Zakładki zlecenia: Podsumowanie i Urządzenie.
 
 Zadania:
 - Formularz klienta.
@@ -737,7 +737,7 @@ Można utworzyć zlecenie dla każdego rodzaju urządzenia.
 
 ## P0.9 — Kolejki i statusy
 
-Status: PARTIAL (2026-12-05). Lokalnie DONE (T13, T17, T18, T32), chmura NOT DONE. D2 zatwierdzone. „Gotowe do odbioru” i „Wydane” zablokowane do P0.10, `diagnostics → quality_check` do P0.11.
+Status: PARTIAL (2026-12-05). Lokalnie DONE (T13, T17, T18, T32), chmura: migracje zastosowane, aplikacja niesprawdzona. D2 zatwierdzone. „Gotowe do odbioru” i „Wydane” zablokowane do P0.10, `diagnostics → quality_check` do P0.11.
 
 Zadania:
 - Lista wszystkich zleceń.

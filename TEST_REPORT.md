@@ -1,5 +1,18 @@
 # Raport testów
 
+## Chmura Development `mamy-serwis`, 2026-12-05 (po migracjach)
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| Plik z 6 migracjami na pustej jednorazowej bazie | PASS | pgTAP 110/110, ponowne uruchomienie odrzucone |
+| Migracje w chmurze | PASS | 6 wersji w `supabase_migrations.schema_migrations` |
+| Zgodność schematu z lokalnym | PASS | identyczne skróty kolumn, polityk, treści 13 funkcji, 30 wyzwalaczy i praw `authenticated` |
+| Dostęp `anon` | PASS | 0 uprawnień do tabel i funkcji aplikacji (zapytanie do katalogu) |
+| Dane startowe | PASS | 4 pracowników, 4 usługi, 0 zleceń |
+| Ustawienia Auth | PASS | po przeładowaniu panelu: rejestracja i anonimowi wyłączeni, hasło min. 12 |
+| Security Advisor | PASS z uwagami | 0 błędów, 3 zamierzone ostrzeżenia (`SECURITY.md`) |
+| pgTAP w chmurze, próby przez Data API, logowanie z aplikacji | NOT RUN | |
+
 ## P0.9 (lokalnie), 2026-12-05, gałąź `feature/p0-9-queues`
 
 | Sprawdzenie | Wynik | Dowód |

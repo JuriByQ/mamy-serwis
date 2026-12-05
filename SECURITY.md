@@ -32,6 +32,13 @@ Każdy przyszły odczyt danych i akcja serwerowa muszą same wołać `requireAdm
 - `service_role` omija RLS i ma pełne prawa do tabel; aplikacja go nie używa.
 - Właściciel bazy może wyłączyć wyzwalacze. Niezmienność chroni przed aplikacją i pomyłką, nie przed kimś z hasłem do bazy.
 
+## Chmura (projekt Development `mamy-serwis`), stan z 2026-12-05
+
+- Migracje P0.4–P0.9 zastosowane; RLS na 14 tabelach, `anon` bez uprawnień do tabel i funkcji aplikacji.
+- Wyłączone: rejestracja nowych użytkowników, logowania anonimowe, ręczne łączenie kont. Minimalna długość hasła: 12. Potwierdzanie e-maila włączone.
+- Security Advisor: 0 błędów, 3 ostrzeżenia „zalogowany może wywołać funkcję `security definer`” (`create_service_order`, `assign_technician`, `change_order_status`). Zamierzone: każda sprawdza w środku `auth.uid()` i rolę admina.
+- Ochrona przed hasłami z wycieków wymaga planu Pro: niewłączona.
+
 ## Sekrety
 
 - `.env*` (poza `.env.example`) i `tests/fixtures/*.local.json` są ignorowane przez git.
@@ -40,8 +47,8 @@ Każdy przyszły odczyt danych i akcja serwerowa muszą same wołać `requireAdm
 
 ## Jeszcze niezrobione
 
-- Chmura: wyłączenie rejestracji, polityka haseł i konto administratora w projekcie `mamy-serwis` (przy P0.2).
-- Chmura: zastosowanie migracji P0.4–P0.9.
+- Chmura: konto administratora w projekcie `mamy-serwis` (rola tylko w `app_metadata`).
+- Chmura: adres aplikacji w ustawieniach Auth (URL Configuration), gdy powstanie działające wdrożenie.
 - Usuwanie i anonimizacja klientów: czeka na D17, przed danymi prawdziwych osób.
 - MFA: do rozważenia przed produkcją.
 - Lokalny Supabase nasłuchuje na wszystkich interfejsach i używa domyślnych kluczy deweloperskich; nie trzymać w nim prawdziwych danych.

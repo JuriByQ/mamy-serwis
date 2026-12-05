@@ -128,3 +128,13 @@
 - **Problemy:** dwa projekty Vercel na jedno repozytorium; brak zmiennych środowiskowych; baza w chmurze bez migracji.
 - **Pozostałe zadania:** reszta P0.2 (baza w chmurze, rejestracja wyłączona, konto administratora, zmienne na Vercelu, CI); właściciel usuwa zbędny projekt `mamyserwis`.
 - **Stan git:** commit i push na `feature/p0-9-queues`.
+
+## 2026-12-05: P0.2 (fragment) Baza Development w chmurze
+
+- **Decyzje właściciela:** zgoda na uruchomienie bazy w chmurze i wyłączenie publicznej rejestracji; właściciel zalogował się w przeglądarce wbudowanej i uruchomił SQL.
+- **Zakres:** 6 migracji w projekcie `ggtgmkumhxteorjnngia` jako jedna transakcja z blokadą na niepusty schemat, wpisy wersji w `supabase_migrations.schema_migrations`; Auth: wyłączona rejestracja, minimalne hasło 12 (anonimowe logowania były już wyłączone).
+- **Przebieg:** wtyczka Supabase i CLI widzą tylko konto YoFit (nie używane do chmury); wklejanie w panelu przeglądarki nie zadziałało. Migracje weszły przy uruchomieniu przez właściciela; kolejne uruchomienie zatrzymała blokada „Schemat public nie jest pusty”.
+- **Zmienione pliki:** `scripts/cloud-db-push.sh`, `scripts/cloud-db-check.sql` (przygotowane na przyszłe migracje, przeciw chmurze NOT RUN), `.gitignore`, `SECURITY.md`, `ARCHITECTURE.md`, `TEST_REPORT.md`, `SERVICEDESK_ROADMAP.md`, `IMPLEMENTATION_PLAN.md`, ten dziennik.
+- **Testy:** w tabeli w `TEST_REPORT.md`.
+- **Pozostałe zadania:** konto administratora, zmienne środowiskowe na Vercelu, adres aplikacji w Auth, sprawdzenie logowania, CI; usunięcie zbędnego projektu Vercel `mamyserwis`.
+- **Stan git:** commit i push na `feature/p0-9-queues` za zgodą właściciela.

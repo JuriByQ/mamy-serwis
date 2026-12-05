@@ -7,7 +7,7 @@
 **Stos:** Next.js App Router, TypeScript strict, Tailwind, shadcn/ui, React Hook Form, Zod, Supabase (PostgreSQL, Auth, Storage), Vitest, Playwright, GitHub, Vercel.
 **Specyfikacja:** `SERVICEDESK_ROADMAP.md` w wersji 1.1. **Stan wyjściowy:** `AUDIT_REPORT.md`.
 
-**Aktualny etap:** P0.1 DONE. P0.3–P0.9 DONE lokalnie, chmura NOT DONE. Następny: P0.2 (CI, Vercel, chmura) i P0.10 (czeka na D6–D9). D18 rozstrzygnięte: publiczne repozytorium `JuriByQ/mamy-serwis`.
+**Aktualny etap:** P0.1 DONE. P0.3–P0.9 DONE lokalnie; w chmurze baza Development gotowa (migracje, rejestracja wyłączona), aplikacja niesprawdzona. Następny: P0.2 (CI, Vercel, chmura) i P0.10 (czeka na D6–D9). D18 rozstrzygnięte: publiczne repozytorium `JuriByQ/mamy-serwis`.
 
 ## Zasady obowiązujące w każdym etapie
 

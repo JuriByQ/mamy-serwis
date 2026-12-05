@@ -52,3 +52,6 @@ next-env.d.ts
 
 # losowe hasla lokalnych kont testowych
 /tests/fixtures/*.local.json
+
+# wynik skryptu migracji w chmurze
+cloud-db-push.log
