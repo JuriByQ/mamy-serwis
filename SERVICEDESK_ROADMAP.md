@@ -7,6 +7,8 @@
 **Interfejs:** język polski  
 **Strefa czasowa:** Europe/Warsaw
 
+**Rozszerzenie (zatwierdzone 2026-12-05, niewdrożone):** `SERVICEDESK_SPEC_ADDENDUM.md` (D28–D39), etapy w `SERVICE_DESK_EXTENSIONS_PLAN.md`. Przy konflikcie z tym dokumentem obowiązuje rozszerzenie.
+
 ---
 
 # 1. Cel projektu
@@ -939,6 +941,8 @@ Claude nie może samodzielnie podejmować poniższych decyzji biznesowych. Ma je
 ---
 
 # 18. Backlog po MVP
+
+Część poniższych tematów przeszła do rozszerzenia (D33: indywidualne konta; D36: komunikaty dla klienta bez portalu). Portal, SMS, e-mail, kosztorysy i płatności zostają w backlogu.
 
 ## ServiceDesk 2.1
 

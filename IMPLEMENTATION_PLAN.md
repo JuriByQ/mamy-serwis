@@ -6,6 +6,7 @@
 **Architektura:** modularny monolit Next.js. Reguły wymagające spójności (numeracja, tworzenie, statusy, przypisania, wydanie) są funkcjami PostgreSQL, a Server Actions walidują dane i je wywołują.
 **Stos:** Next.js App Router, TypeScript strict, Tailwind, shadcn/ui, React Hook Form, Zod, Supabase (PostgreSQL, Auth, Storage), Vitest, Playwright, GitHub, Vercel.
 **Specyfikacja:** `SERVICEDESK_ROADMAP.md` w wersji 1.1. **Stan wyjściowy:** `AUDIT_REPORT.md`.
+**Rozszerzenie po P0.13:** `SERVICEDESK_SPEC_ADDENDUM.md`, `SERVICE_DESK_EXTENSIONS_AUDIT.md`, `SERVICE_DESK_EXTENSIONS_PLAN.md`.
 
 **Aktualny etap:** P0.1 DONE. P0.3–P0.9 DONE lokalnie; w chmurze baza Development gotowa, logowanie w podglądzie Vercel działa, reszta ekranów w chmurze niesprawdzona. Następny: P0.2 (CI, Vercel, chmura) i P0.10 (czeka na D6–D9). D18 rozstrzygnięte: publiczne repozytorium `JuriByQ/mamy-serwis`.
 
@@ -129,7 +130,7 @@
 
 ## Decyzje do zatwierdzenia
 
-Zatwierdzone 2026-12-05: D1–D7, D11–D16, D19–D27. Reszta czeka. D1–D10 odpowiadają pytaniom z promptu, D11–D18 wynikły z audytu.
+Zatwierdzone 2026-12-05: D1–D7, D11–D16, D19–D39. Reszta czeka. D10 zastąpione przez D33; części D23, D25 i D26 zastąpione przez D30, D31 i D35. D1–D10 odpowiadają pytaniom z promptu, D11–D18 wynikły z audytu.
 
 | ID | Pytanie | Rekomendacja | Potrzebne przed |
 |---|---|---|---|
@@ -142,7 +143,7 @@ Zatwierdzone 2026-12-05: D1–D7, D11–D16, D19–D27. Reszta czeka. D1–D10 o
 | D7 | Dane wydania | **Zatwierdzone:** wydający, data, odbierający (domyślnie klient), zwrócone akcesoria, uwagi, podpis na papierze; wpisów nie można zmienić | P0.10 |
 | D8 | Warunki przyjęcia i zgoda | treść od Ciebie (najlepiej po konsultacji prawnej), wersja i tekst w snapshocie, podpis na papierze i pole potwierdzenia | P0.10 |
 | D9 | Archiwum PDF | nie, sam wydruk HTML ze snapshotu | P0.10 |
-| D10 | Konta lub PIN pracowników | nie w MVP, model ma to umożliwiać | po MVP |
+| D10 | Konta lub PIN pracowników | **Zastąpione przez D33** (wcześniej: nie w MVP, model ma to umożliwiać) | rozszerzenie |
 | D11 | Zwrot po `cancelled` i `uneconomical` | **Zatwierdzone:** status zostaje, zwrot zapisuje się w `order_releases` z dokumentem wydania; `completed` tylko po udanej realizacji | P0.10 |
 | D12 | Dodatkowe przejścia | **Zatwierdzone:** anulowanie z każdego statusu przed `ready_for_pickup`; `in_progress ↔ waiting_parts`; `in_progress ↔ waiting_customer`; `waiting_customer → uneconomical`; `diagnostics → quality_check` przy braku usterki | P0.9 |
 | D13 | Priorytet, termin, przeterminowanie | **Zatwierdzone:** `normal`, `high`, `urgent`; termin opcjonalny; przeterminowane to data po terminie i status inny niż `ready_for_pickup`, `completed`, `cancelled`, `uneconomical` | P0.8 |
@@ -155,11 +156,23 @@ Zatwierdzone 2026-12-05: D1–D7, D11–D16, D19–D27. Reszta czeka. D1–D10 o
 | D20 | Wymagane dane klienta | **Zatwierdzone:** wystarczy jedno z: imię, nazwisko, telefon, e-mail | P0.10 |
 | D21 | Obowiązkowe pola raportu | **Zatwierdzone:** tylko technik i wynik | P0.11 |
 | D22 | Kiedy można dodać raport | **Zatwierdzone:** w każdym otwartym statusie, nie po `completed`, `cancelled`, `uneconomical` | P0.11 |
-| D23 | Wpis dziennika pracy | **Zatwierdzone:** pracownik, rodzaj i notatka, czas opcjonalny, tylko w otwartym zleceniu, korekta dowolnego aktualnego wpisu | P0.12 |
+| D23 | Wpis dziennika pracy | **Zatwierdzone:** pracownik, rodzaj i notatka, czas opcjonalny, tylko w otwartym zleceniu, korekta dowolnego aktualnego wpisu. Ręczny czas: patrz D31 | P0.12 |
 | D24 | Treść wydruku wydania | **Zatwierdzone:** dla każdego wpisu krok, notatka i czas; z ostatniego raportu ustalenia i rekomendacje; domyślnie nic | P0.12 |
-| D25 | Stoper | **Zatwierdzone:** play i pauza mierzą czas kroku, zakończenie z notatką tworzy wpis; zlecenia z otwartym pomiarem nie można zamknąć | P0.12 |
-| D26 | Widok historii | **Zatwierdzone:** oś czasu zlecenia i lista zmienionych pól klienta; bez starych wartości i bez ekranu surowego audytu | P0.13 |
+| D25 | Stoper | **Zatwierdzone:** play i pauza mierzą czas kroku, zakończenie z notatką tworzy wpis; zlecenia z otwartym pomiarem nie można zamknąć. „Kilka stoperów naraz” zastąpione przez D30 | P0.12 |
+| D26 | Widok historii | **Zatwierdzone:** oś czasu zlecenia i lista zmienionych pól klienta; bez starych wartości i bez ekranu surowego audytu. Zakaz starych wartości dla danych nieosobowych zastąpiony przez D35 | P0.13 |
 | D27 | Technik w zamkniętym zleceniu | **Zatwierdzone:** bez zmian | P0.13 |
+| D28 | SLA | **Zatwierdzone:** 24/7; pauza tylko w `waiting_customer` i `waiting_parts`; start `received_at`; koniec przy `ready_for_pickup`, `cancelled`, `uneconomical`; limity priorytetów nieustalone | E5 |
+| D29 | Historia pauz SLA | **Zatwierdzone:** tabela `order_sla_pauses`, bez drugiej historii statusów | E5 |
+| D30 | Timer | **Zatwierdzone:** jeden aktywny na technika; wstrzymany nie jest aktywny; start przy trwającym gdzie indziej odrzucony ze wskazaniem zlecenia | E6 |
+| D31 | Czas pracy | **Zatwierdzone:** jeden rejestr; wpis bez timera to ręczny czas z uzasadnieniem; dawne minuty zostają jako ręczne | E6 |
+| D32 | Szablony | **Zatwierdzone:** pracownicy i admin tworzą, edytują i wyłączają; kategorie tylko admin | E3 |
+| D33 | Konta | **Zatwierdzone:** kilka kont, role `admin` i `employee`; podział uprawnień w rozdziale 3 specyfikacji rozszerzenia | E1b |
+| D34 | Wykonawca wpisu | **Zatwierdzone:** pracownik tylko jako on sam; admin może wskazać inną osobę | E1b |
+| D35 | Wartości w audycie | **Zatwierdzone:** stare i nowe dla danych nieosobowych; historia danych klienta osobno, z możliwością anonimizacji | E1a |
+| D36 | Komunikaty dla klienta | **Zatwierdzone:** bez portalu: zapisywane w systemie i do wyboru na wydruk; teksty statusów w specyfikacji rozszerzenia | E2 |
+| D37 | Powód zwrotu | **Zatwierdzone:** osobny tekst dla klienta zamiast wewnętrznej notatki statusu | E2 |
+| D38 | Usuwanie zlecenia | **Zatwierdzone:** logiczne, tylko admin, w każdym statusie, z powodem; trwający timer najpierw zakończyć; przywraca admin | E4 |
+| D39 | Kolejność rozszerzenia | **Zatwierdzone:** E1a, E1b, E2–E9; CI i kopia z odtworzeniem przed pierwszą nową migracją rozszerzenia w chmurze | E1a |
 
 ## Ryzyka
 

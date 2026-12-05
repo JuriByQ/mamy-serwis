@@ -267,3 +267,12 @@
 - **Problemy:** kolejność zdarzeń liczona początkowo do sekundy mieszała osobne operacje; teraz decyduje dokładny czas, rodzaj tylko przy remisie, a kontrola jakości stoi przed wywołaną przez nią zmianą statusu.
 - **Pozostałe zadania:** migracja P0.13 w chmurze (po zgodzie), sprawdzenie podglądu, D8, D9, D17, P0.14, CI, produkcja.
 - **Stan git:** commit i push na `feature/p0-13-audit-history` za zgodą właściciela.
+
+## 2026-12-05: rozszerzenie specyfikacji (dokumenty)
+
+- **Decyzje właściciela:** D28–D39; zgoda na zapisanie dokumentów.
+- **Zakres:** scalona specyfikacja rozszerzenia, audyt przed rozszerzeniem, plan etapów, odnośniki. Bez zmian w kodzie, bazie i chmurze; w chmurze tylko odczyt listy migracji i liczby wierszy.
+- **Zmienione pliki:** `SERVICEDESK_SPEC_ADDENDUM.md`, `SERVICE_DESK_EXTENSIONS_AUDIT.md`, `SERVICE_DESK_EXTENSIONS_PLAN.md`, `IMPLEMENTATION_PLAN.md`, `SERVICEDESK_ROADMAP.md`, ten dziennik.
+- **Testy:** NOT RUN (tylko dokumenty).
+- **Pozostałe zadania:** zatwierdzenie projektu technicznego, potwierdzenie, kto edytuje dane zlecenia i publikuje komunikaty, limity SLA; potem E1a.
+- **Stan git:** commit na `feature/p0-13-audit-history` za zgodą właściciela, bez pusha.
