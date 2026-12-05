@@ -4,6 +4,7 @@ import { describeDevice, type DeviceRow } from "@/modules/devices/describe";
 import { ACCESSORIES } from "@/modules/devices/options";
 import { describeParts } from "@/modules/intake/describe-part";
 import { STATUS_LABELS, type OrderStatus } from "@/modules/orders/status";
+import { ACTIVITIES, formatMinutes, type Activity } from "@/modules/work-logs/activities";
 
 export const DOCUMENT_TITLES = {
   intake: "Potwierdzenie przyjęcia",
@@ -38,6 +39,9 @@ export type Snapshot = {
   } | null;
   quality_check: { employee: string; created_at: string; notes: string | null } | null;
   return_reason: string | null;
+  /** D24, tylko wydanie: wybrane kroki z dziennika. Starsze dokumenty nie mają tych pól. */
+  work?: { activity: Activity; description?: string; minutes?: number }[];
+  diagnosis?: { findings?: string; recommendations?: string };
 };
 
 const when = new Intl.DateTimeFormat("pl-PL", {
@@ -89,6 +93,23 @@ function intake(snapshot: Snapshot): Section[] {
   return sections;
 }
 
+function chosen({ work = [], diagnosis = {} }: Snapshot): Section[] {
+  const steps: [string, string][] = work.map((step) => [
+    ACTIVITIES[step.activity],
+    [step.description, step.minutes && `Czas: ${formatMinutes(step.minutes)}`]
+      .filter(Boolean)
+      .join("\n") || "wykonano",
+  ]);
+  const findings = filled([
+    ["Ustalenia", diagnosis.findings],
+    ["Rekomendacje", diagnosis.recommendations],
+  ]);
+  return [
+    { title: "Diagnoza", rows: findings },
+    { title: "Wykonane prace", rows: steps },
+  ].filter((section) => section.rows.length > 0);
+}
+
 function release(snapshot: Snapshot): Section[] {
   const data = snapshot.release!;
   const { device, quality_check: quality } = snapshot;
@@ -129,7 +150,8 @@ function release(snapshot: Snapshot): Section[] {
         ["Typ", "Producent", "Model", "Numer seryjny", "Numer seryjny lub IMEI"].includes(label),
       ),
     },
-    works(completed ? "Wykonane prace" : "Zgłoszone usługi", snapshot),
+    works(completed ? "Zlecone usługi" : "Zgłoszone usługi", snapshot),
+    ...chosen(snapshot),
   ];
   if (quality) {
     sections.push({

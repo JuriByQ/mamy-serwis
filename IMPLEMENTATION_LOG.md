@@ -215,3 +215,15 @@
 - **Problemy:** brak.
 - **Pozostałe zadania:** doprecyzować oczekiwany „krok z ustaleniami z diagnozy”.
 - **Stan git:** commit i push gałęzi `feature/p0-11-diagnostics` za zgodą właściciela.
+- **Uzupełnienie:** właściciel potwierdził, że formularz raportu po kliknięciu zlecenia na ekranie „Diagnostyka” wystarcza jako „krok z ustaleniami z diagnozy”; nic więcej nie trzeba budować.
+
+## 2026-12-05: P0.12 Dziennik pracy
+
+- **Decyzje właściciela:** D23 (wpisy w każdym otwartym zleceniu), D24 (przy zamykaniu wybór dla każdego kroku: krok, notatka, czas; z diagnozy ustalenia i rekomendacje). Za „krok z serwisu” przyjęto wpis dziennika; właściciel zatwierdził ten opis.
+- **Zakres:** migracja `20261205200024_work_logs.sql` (`record_work_log`, wybór treści w `issue_document` i `release_order`); zakładka „Dziennik pracy”, ekran `/dziennik`, wybór treści przy wydaniu, zwrocie i nowej wersji wydania; na wydruku „Zlecone usługi”, „Wykonane prace”, „Diagnoza”.
+- **Zmienione pliki:** migracja, `src/modules/work-logs/` (nowy), `src/modules/documents/`, `src/modules/orders/queries.ts`, strony zlecenia i dziennika, testy, `playwright.config.ts`, dokumentacja, plan `docs/superpowers/plans/2026-12-05-p0-12-work-logs.md`.
+- **Testy:** patrz `TEST_REPORT.md`: PASS lokalnie; chmura i CI: NOT RUN.
+- **Problemy:** w teście E2E nazwa pola „Czynność” była dwuznaczna; poprawiona opcja w formularzu.
+- **Ograniczenie:** notatkę można poprawić tylko przed zamknięciem zlecenia (także przed anulowaniem); później da się jedynie zmienić, czy jest drukowana.
+- **Pozostałe zadania:** migracja P0.12 w chmurze (po zgodzie), D8, D9, D17, P0.13, P0.14, CI, produkcja.
+- **Stan git:** commit i push gałęzi `feature/p0-12-work-logs` za zgodą właściciela.

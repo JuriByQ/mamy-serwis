@@ -3,6 +3,8 @@ import { requireAdmin } from "@/lib/auth/require-admin";
 import { createClient } from "@/lib/supabase/server";
 import type { DeviceRow } from "@/modules/devices/describe";
 import type { Report } from "@/modules/diagnostics/results";
+import type { PrintChoice } from "@/modules/documents/print";
+import type { WorkLog } from "@/modules/work-logs/activities";
 import type { OrderStatus, Priority } from "./status";
 
 export type Order = {
@@ -20,7 +22,15 @@ export type Order = {
     phone: string | null;
     email: string | null;
   };
-  documents: { id: string; type: "intake" | "release"; version: number; created_at: string }[];
+  documents: {
+    id: string;
+    type: "intake" | "release";
+    version: number;
+    created_at: string;
+    print: PrintChoice | null;
+  }[];
+  /** Od najnowszego. */
+  work_logs: WorkLog[];
   order_releases: { id: string } | null;
   /** Od najnowszego. */
   diagnostics: Report[];
@@ -58,7 +68,8 @@ const COLUMNS = `id, order_number, status, priority, due_date, received_at, faul
   order_status_history(id, from_status, to_status, reason, created_at),
   order_assignments(id, assigned_at, unassigned_at, employees(name)),
   customers(id, first_name, last_name, phone, email),
-  documents(id, type, version, created_at),
+  documents(id, type, version, created_at, print:snapshot->print),
+  work_logs(id, activity, description, minutes, corrects_id, created_at, employees(name)),
   order_releases(id),
   diagnostics(id, result, symptoms, tests_performed, findings, recommendations, corrects_id,
     created_at, employees(name)),
@@ -80,6 +91,7 @@ export async function getOrder(id: string): Promise<Order | null> {
     .order("id", { referencedTable: "order_status_history" })
     .order("id", { referencedTable: "order_assignments" })
     .order("created_at", { referencedTable: "diagnostics", ascending: false })
+    .order("created_at", { referencedTable: "work_logs", ascending: false })
     .order("type", { referencedTable: "documents" })
     .order("version", { referencedTable: "documents" })
     .maybeSingle();

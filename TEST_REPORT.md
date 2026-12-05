@@ -1,5 +1,19 @@
 # Raport testów
 
+## P0.12 (lokalnie), 2026-12-05, gałąź `feature/p0-12-work-logs`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| TypeScript, lint, format, build | PASS | kod 0 |
+| Unit | PASS | 110/110; nowe najpierw FAIL |
+| Testy bazy (pgTAP) | PASS | 182/182; nowe najpierw FAIL |
+| Czysta jednorazowa baza (9 migracji) | PASS | 182/182 |
+| Integracyjne | PASS | 44/44 |
+| E2E | PASS | 62/62 |
+| Ekrany przy 1100 i 390 px | PASS | bez przepełnienia i błędów w konsoli |
+| T21 wpis z autorem i datą, T22 korekta | PASS lokalnie |  |
+| Chmura, CI | NOT RUN |  |
+
 ## Chmura Development, migracja P0.11, 2026-12-05
 
 | Sprawdzenie | Wynik |

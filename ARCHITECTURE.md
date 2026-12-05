@@ -1,6 +1,6 @@
 # Architektura
 
-Modularny monolit Next.js (App Router). Opisuje stan faktyczny po lokalnej części P0.11.
+Modularny monolit Next.js (App Router). Opisuje stan faktyczny po lokalnej części P0.12.
 
 ## Co jest
 
@@ -12,6 +12,7 @@ Modularny monolit Next.js (App Router). Opisuje stan faktyczny po lokalnej czę�
 | `src/modules/devices/`, `src/modules/intake/`, `src/modules/services/` | listy i walidacja urządzeń, formularz przyjęcia z zapisem, katalog usług, części |
 | `src/modules/orders/` | dane przyjęcia, statusy i dozwolone przejścia, listy z filtrami, wyszukiwanie, zmiana statusu i technika, historia |
 | `src/modules/diagnostics/` | raporty diagnostyczne: walidacja, zapis, formularz i lista |
+| `src/modules/work-logs/` | dziennik pracy: walidacja, zapis, formularz i lista |
 | `src/modules/documents/` | kontrola jakości, wydanie i zwrot, dokumenty: opis snapshotu, lista, kartka A4 do druku |
 | `src/proxy.ts`, `src/lib/auth/`, `src/lib/supabase/` | odświeżanie sesji i kontrola dostępu |
 | `supabase/config.toml` | lokalny Supabase `mamy-serwis`, porty `553xx` |
@@ -30,7 +31,7 @@ Model danych: `supabase/migrations/`, testy bazy w `supabase/tests/`, opis w `DA
 
 ## Zaplanowane, jeszcze niezbudowane
 
-Dziennik pracy. Szczegóły w `IMPLEMENTATION_PLAN.md`.
+Domknięcie audytu i historii (P0.13) oraz kolejne etapy. Szczegóły w `IMPLEMENTATION_PLAN.md`.
 
 ## Środowiska
 

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { createClient } from "@/lib/supabase/server";
+import { printSchema, readPrint } from "./print";
 import { QUALITY_ITEMS, qualitySchema, releaseSchema } from "./schema";
 
 export type FormResult = { error?: string; saved?: boolean };
@@ -58,14 +59,22 @@ export async function releaseOrder(
     returned_accessories: formData.getAll("returned_accessories").map(String),
     returned_other: formData.get("returned_other") === "on",
     notes: String(formData.get("notes") ?? ""),
+    print: readPrint(formData),
   });
   if (!parsed.success) return { error: parsed.error.issues[0]!.message };
   return call(orderId, "release_order", { p_payload: parsed.data });
 }
 
-export async function issueDocument(orderId: string, type: string): Promise<FormResult> {
+export async function issueDocument(
+  orderId: string,
+  type: string,
+  formData?: FormData,
+): Promise<FormResult> {
   await requireAdmin();
   const parsed = z.enum(["intake", "release"]).safeParse(type);
   if (!parsed.success) return { error: FAILED };
-  return call(orderId, "issue_document", { p_type: parsed.data });
+  if (parsed.data === "intake") return call(orderId, "issue_document", { p_type: parsed.data });
+  const print = printSchema.safeParse(readPrint(formData ?? new FormData()));
+  if (!print.success) return { error: FAILED };
+  return call(orderId, "issue_document", { p_type: parsed.data, p_print: print.data });
 }

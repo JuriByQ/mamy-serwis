@@ -1,6 +1,6 @@
 # Schemat bazy
 
-Stan po P0.11 (lokalnie). Źródło prawdy: `supabase/migrations/`.
+Stan po P0.12 (lokalnie). Źródło prawdy: `supabase/migrations/`.
 
 ## Tabele
 
@@ -18,7 +18,7 @@ Stan po P0.11 (lokalnie). Źródło prawdy: `supabase/migrations/`.
 | `order_assignments` | przypisania techników | najwyżej jedno aktywne; wpis można tylko raz zamknąć |
 | `audit_logs` | audyt | tylko dopisywanie |
 | `diagnostics` | diagnostyka | technik i wynik wymagane, opisy mogą być puste (D21); tylko dopisywanie; korekta to nowy wpis z `corrects_id` |
-| `work_logs` | wykonane prace | jak wyżej; `minutes` dodatnie albo puste |
+| `work_logs` | wykonane prace | pracownik, rodzaj i notatka wymagane, `minutes` dodatnie albo puste (D23); tylko dopisywanie; korekta to nowy wpis z `corrects_id` |
 | `documents` | snapshoty dokumentów | wersja unikalna dla zlecenia i typu; tylko dopisywanie |
 | `quality_checks` | kontrole jakości (D6) | cztery punkty, `passed` liczone przez bazę; tylko dopisywanie |
 | `order_releases` | wydanie lub zwrot (D7) | jedno na zlecenie; odbierający wymagany; tylko dopisywanie |
@@ -57,7 +57,8 @@ Funkcje zapisujące są `security definer` z pustym `search_path`, sprawdzają `
 | `record_quality_check(p_order_id uuid, p_payload jsonb)` → `order_status` | tylko w `quality_check`; zaliczona daje `ready_for_pickup`, niezaliczona `in_progress` |
 | `release_order(p_order_id uuid, p_payload jsonb)` → id dokumentu | z `ready_for_pickup` zapisuje wydanie i `completed`; z `cancelled` i `uneconomical` zapisuje zwrot bez zmiany statusu (D11); od razu wystawia dokument wydania |
 | `record_diagnostic(p_order_id uuid, p_payload jsonb)` → id raportu | tylko w otwartym zleceniu (D22); korekta wyłącznie ostatniego raportu; nie zmienia statusu |
-| `issue_document(p_order_id uuid, p_type document_type)` → id dokumentu | nowa wersja dokumentu z kopią bieżących danych; wydanie wymaga wpisu w `order_releases` |
+| `record_work_log(p_order_id uuid, p_payload jsonb)` → id wpisu | tylko w otwartym zleceniu; korekta wyłącznie aktualnej wersji wpisu z tego zlecenia |
+| `issue_document(p_order_id uuid, p_type document_type, p_print jsonb default null)` → id dokumentu | nowa wersja dokumentu z kopią bieżących danych; wydanie wymaga wpisu w `order_releases` i przyjmuje wybór treści `p_print` (D24): `steps` (`id`, `note`, `time`), `diagnostic` (`id`, `findings`, `recommendations`); `release_order` bierze go z `p_payload.print` |
 | `assign_technician(p_order_id uuid, p_employee_id uuid)` → `boolean` | D4: ten sam technik nic nie zmienia (`false`), zmiana zamyka stary wpis i otwiera nowy, `null` zdejmuje przypisanie |
 | `change_order_status(p_order_id uuid, p_expected_from order_status, p_to order_status, p_reason text)` | blokuje wiersz, sprawdza oczekiwany status i listę przejść, zapisuje historię z autorem; notatka obowiązkowa dla `waiting_customer` i `cancelled` |
 | `search_orders(p_text text, p_digits text)` → wiersze `order_list` | `security invoker`; numer zlecenia, imię i nazwisko, e-mail, producent i model, numer seryjny (dosłownie, bez znaków wieloznacznych) oraz cyfry telefonu |
@@ -95,6 +96,7 @@ Numer: `private.next_order_number()` zwiększa `monthly_counters` jednym `insert
 | `require_active_employee()` | D3: nieaktywnego pracownika nie można wskazać w nowym zleceniu, przypisaniu, diagnostyce ani pracy; stare wpisy zostają |
 | `create_service_order_core(uuid, jsonb)` | dotychczasowy zapis zlecenia; wywołuje go tylko publiczne `create_service_order` |
 | `document_snapshot(uuid, document_type)` | buduje kopię danych dokumentu; bez `execute` dla ról API |
+| `print_selection(uuid, jsonb)` | sprawdza wybór treści i dokłada do kopii tylko zaznaczone pola; bez `execute` dla ról API |
 | `next_order_number(timestamptz)` | numer z licznika miesięcznego; bez `execute` dla ról API |
 | `require_active_service()` | blokuje nieaktywną usługę w `order_services` |
 | `write_audit()` | `security definer`, pusty `search_path`; zapisuje autora, akcję, tabelę, identyfikator i **nazwy** zmienionych kolumn, nigdy wartości |
@@ -102,11 +104,10 @@ Numer: `private.next_order_number()` zwiększa `monthly_counters` jednym `insert
 ## Do domknięcia w etapach z zapisem
 
 - treść i wersja warunków przyjęcia w snapshocie (D8);
-- `work_logs.corrects_id` ma wskazywać wpis tego samego zlecenia (P0.12);
 - czy wolno zmieniać technika po zamknięciu zlecenia (dziś funkcja tego nie blokuje; do decyzji właściciela);
 - pola urządzenia spoza typu odrzuca schemat aplikacji, nie baza;
 - prywatny bucket Storage dla dokumentów, jeśli będzie potrzebny (D9).
 
 ## Sprawdzanie
 
-`npm run test:db` (pgTAP, 158 asercji) i `npm run test:integration`. Zmiany schematu tylko nową migracją: `supabase migration new <nazwa> < /dev/null`, potem `supabase migration up`.
+`npm run test:db` (pgTAP, 182 asercje) i `npm run test:integration`. Zmiany schematu tylko nową migracją: `supabase migration new <nazwa> < /dev/null`, potem `supabase migration up`.

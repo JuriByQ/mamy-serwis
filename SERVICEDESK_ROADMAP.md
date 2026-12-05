@@ -795,6 +795,8 @@ Nowy raport nie nadpisuje poprzedniego.
 
 ## P0.12 — Work Logs
 
+Status: PARTIAL (2026-12-05). Lokalnie DONE (T21, T22). D23: pracownik, rodzaj i notatka obowiązkowe, czas opcjonalny, wpisy w otwartym zleceniu, korekta dowolnego aktualnego wpisu. D24: przy wydaniu i zwrocie dla każdego wpisu osobno wybiera się krok, notatkę i czas, a z ostatniego raportu ustalenia i rekomendacje; domyślnie nic; nowa wersja wydania pozwala zmienić wybór. Chmura: migracja niezastosowana.
+
 Zadania:
 - Formularz czynności.
 - Typy czynności.

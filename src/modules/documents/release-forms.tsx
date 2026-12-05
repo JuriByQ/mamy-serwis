@@ -89,6 +89,7 @@ export function QualityForm({ orderId, employees }: { orderId: string; employees
 }
 
 export function ReleaseForm({
+  picker,
   orderId,
   title,
   employees,
@@ -102,6 +103,8 @@ export function ReleaseForm({
   recipient: string;
   accessories: { code: string; label: string }[];
   other: string | null;
+  /** Wybór treści wydruku (D24). */
+  picker: React.ReactNode;
 }) {
   const { state, submit, pending } = useForm(releaseOrder.bind(null, orderId));
   return (
@@ -139,7 +142,11 @@ export function ReleaseForm({
           )}
         </fieldset>
         <Notes />
-        <p className="text-muted-foreground text-sm">Zapisanego wydania nie można poprawić.</p>
+        {picker}
+        <p className="text-muted-foreground text-sm">
+          Zapisanego wydania nie można poprawić. Wybór treści wydruku można zmienić nową wersją
+          dokumentu w zakładce „Dokumenty”.
+        </p>
         <Button type="submit" disabled={pending} className="min-h-11">
           Wydaj sprzęt
         </Button>

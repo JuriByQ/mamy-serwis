@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { optionalText } from "@/lib/optional-text";
+import { printSchema } from "./print";
 
 export const QUALITY_ITEMS = [
   ["fault_verified", "Usterka sprawdzona"],
@@ -31,4 +32,5 @@ export const releaseSchema = z.object({
   returned_accessories: z.array(z.string()).max(20).default([]),
   returned_other: checked,
   notes: optionalText(1000),
+  print: printSchema.default({ steps: [] }),
 });

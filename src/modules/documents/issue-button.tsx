@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { issueDocument } from "./actions";
 import type { DocumentType } from "./describe";
@@ -9,23 +9,26 @@ export function IssueButton({
   orderId,
   type,
   children,
+  options,
 }: {
   orderId: string;
   type: DocumentType;
   children: React.ReactNode;
+  /** Pola formularza wysyłane razem z żądaniem. */
+  options?: React.ReactNode;
 }) {
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
-  const issue = () => start(async () => setError((await issueDocument(orderId, type)).error ?? ""));
+  // `onSubmit` zamiast `action`, żeby wybór nie wracał do stanu początkowego.
+  const issue = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    start(async () => setError((await issueDocument(orderId, type, data)).error ?? ""));
+  };
   return (
-    <div>
-      <Button
-        type="button"
-        variant="outline"
-        className="min-h-11"
-        disabled={pending}
-        onClick={issue}
-      >
+    <form onSubmit={issue} method="post" className="space-y-3">
+      {options}
+      <Button type="submit" variant="outline" className="min-h-11" disabled={pending}>
         {children}
       </Button>
       {error && (
@@ -33,6 +36,6 @@ export function IssueButton({
           {error}
         </p>
       )}
-    </div>
+    </form>
   );
 }

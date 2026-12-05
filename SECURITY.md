@@ -1,6 +1,6 @@
 # Bezpieczeństwo
 
-Stan po P0.11 (lokalnie). Opisuje to, co istnieje.
+Stan po P0.12 (lokalnie). Opisuje to, co istnieje.
 
 ## Dostęp
 
@@ -27,6 +27,7 @@ Każdy przyszły odczyt danych i akcja serwerowa muszą same wołać `requireAdm
 - Status zmienia wyłącznie `change_order_status`; bezpośredni `update` przez Data API dostaje `42501`, także dla administratora. Widok i wyszukiwarka działają z prawami pytającego, więc obowiązuje RLS.
 - Kontrolę jakości, wydanie i dokumenty zapisują tylko funkcje `security definer` (P0.10). Funkcji tworzącej zlecenie bez dokumentu i funkcji kopii danych nie da się wywołać z API.
 - Raporty diagnostyczne zapisuje tylko `record_diagnostic` (`security definer`, kontrola roli, tylko otwarte zlecenie).
+- Wpisy dziennika pracy zapisuje tylko `record_work_log` (te same zasady). Na wydruk wydania trafia tylko to, co zaznaczono (D24): niezaznaczonych notatek, czasu i diagnozy nie ma w kopii dokumentu, a wybór sprawdza baza (wpis i raport muszą należeć do zlecenia i być aktualne).
 - Dokument przechowuje kopię danych klienta z chwili wystawienia i nie można go zmienić ani usunąć. Ma to znaczenie przy anonimizacji (D17).
 
 ### Ograniczenia

@@ -12,6 +12,7 @@ import { ReportList } from "@/modules/diagnostics/report-list";
 import { DOCUMENT_TITLES } from "@/modules/documents/describe";
 import { DocumentList } from "@/modules/documents/document-list";
 import { IssueButton } from "@/modules/documents/issue-button";
+import { PrintPicker } from "@/modules/documents/print-picker";
 import { QualityForm, ReleaseForm } from "@/modules/documents/release-forms";
 import { listEmployees } from "@/modules/employees/queries";
 import { describeParts } from "@/modules/intake/describe-part";
@@ -26,6 +27,8 @@ import {
   STATUS_LABELS,
   todayInWarsaw,
 } from "@/modules/orders/status";
+import { WorkLogForm } from "@/modules/work-logs/log-form";
+import { WorkLogList } from "@/modules/work-logs/log-list";
 
 export const metadata: Metadata = { title: "Zlecenie" };
 
@@ -64,6 +67,7 @@ const TABS = [
   ["", "Podsumowanie"],
   ["urzadzenie", "Urządzenie"],
   ["diagnostyka", "Diagnostyka"],
+  ["dziennik", "Dziennik pracy"],
   ["historia", "Historia"],
   ["dokumenty", "Dokumenty"],
 ] as const;
@@ -84,12 +88,24 @@ function Documents({ order }: { order: Order }) {
         <IssueButton orderId={order.id} type="intake">
           Wystaw nową wersję przyjęcia
         </IssueButton>
-        {order.order_releases && (
-          <IssueButton orderId={order.id} type="release">
-            Wystaw nową wersję wydania
-          </IssueButton>
-        )}
       </div>
+      {order.order_releases && (
+        <IssueButton
+          orderId={order.id}
+          type="release"
+          options={
+            <PrintPicker
+              // Nowa wersja ma zaczynać od zapisanego wyboru.
+              key={latest(order, "release")?.id}
+              logs={order.work_logs}
+              report={order.diagnostics[0]}
+              previous={latest(order, "release")?.print ?? undefined}
+            />
+          }
+        >
+          Wystaw nową wersję wydania
+        </IssueButton>
+      )}
     </div>
   );
 }
@@ -121,6 +137,33 @@ function Diagnostics({
   );
 }
 
+function WorkLogs({
+  order,
+  employees,
+}: {
+  order: Order;
+  employees: { id: string; name: string }[];
+}) {
+  const assigned = employees.find((employee) => employee.id === order.assigned_technician);
+  return (
+    <div className="space-y-4">
+      {CLOSED.includes(order.status) ? (
+        <p className="text-muted-foreground text-sm">
+          Zlecenie jest zamknięte, nie można dodać wpisu.
+        </p>
+      ) : (
+        <WorkLogForm
+          orderId={order.id}
+          employees={employees}
+          technician={assigned?.id ?? ""}
+          logs={order.work_logs}
+        />
+      )}
+      <WorkLogList logs={order.work_logs} />
+    </div>
+  );
+}
+
 function Closing({
   order,
   employees,
@@ -143,6 +186,7 @@ function Closing({
         order.devices.accessories.includes(item.code),
       )}
       other={order.devices.accessories_other}
+      picker={<PrintPicker logs={order.work_logs} report={order.diagnostics[0]} />}
     />
   );
 }
@@ -159,7 +203,7 @@ export default async function OrderPage({
   if (!order) notFound();
 
   const current = TABS.find(([key]) => key === zakladka)?.[0] ?? "";
-  const everyone = current === "" || current === "diagnostyka" ? await listEmployees() : [];
+  const everyone = ["", "diagnostyka", "dziennik"].includes(current) ? await listEmployees() : [];
   const employees = everyone.filter(
     (employee) => employee.is_active || employee.id === order.assigned_technician,
   );
@@ -235,6 +279,7 @@ export default async function OrderPage({
         <Details sections={[{ title: "Urządzenie", rows: describeDevice(order.devices) }]} />
       )}
       {current === "diagnostyka" && <Diagnostics order={order} employees={active} />}
+      {current === "dziennik" && <WorkLogs order={order} employees={active} />}
       {current === "historia" && <History order={order} />}
       {current === "dokumenty" && <Documents order={order} />}
       {current === "" && (
