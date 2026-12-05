@@ -2,9 +2,8 @@
 
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
+import { field } from "@/lib/field";
 import { login } from "./actions";
-
-const field = "border-input mt-1 block min-h-11 w-full rounded-md border px-3 text-base";
 
 export function LoginForm() {
   const [state, action, pending] = useActionState(login, { error: null, email: "" });

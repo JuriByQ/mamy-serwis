@@ -1,13 +1,13 @@
 # Schemat bazy
 
-Stan po P0.4 (lokalnie). Źródło prawdy: `supabase/migrations/20261205151111_initial_schema.sql`.
+Stan po P0.5 (lokalnie). Źródło prawdy: `supabase/migrations/`.
 
 ## Tabele
 
 | Tabela | Zawartość | Najważniejsze ograniczenia |
 |---|---|---|
 | `customers` | klienci | wymagane nazwisko i telefon; `phone_normalized` to 3–15 cyfr, **nieunikalny** |
-| `employees` | pracownicy | nazwa unikalna, `is_active` zamiast usuwania |
+| `employees` | pracownicy; startowo Wiktor, Łukasz, Kuba, Mateusz | nazwa unikalna bez względu na wielkość liter, `is_active` zamiast usuwania |
 | `service_orders` | zlecenia | unikalne `order_number` (format `serwis234628/RRRR/MM/00001`) i `idempotency_key`; numer i dane utworzenia niezmienne |
 | `devices` | urządzenie zlecenia | jedno na zlecenie; `data_policy` wymagane, bez wartości domyślnej; brak pola na hasło lub PIN |
 | `service_catalog` | katalog usług | unikalny `code` |
@@ -50,6 +50,7 @@ Zapisy do pozostałych tabel dojdą jako funkcje PostgreSQL w swoich etapach. No
 | `is_admin()` | sprawdza rolę w tokenie; jedyna wykonywalna dla `authenticated` |
 | `reject_change()` | blokuje `update`, `delete`, `truncate` tabel historycznych |
 | `guard_assignment()`, `guard_order()`, `touch_updated_at()` | niezmienność przypisań i numeru, `updated_at` |
+| `require_active_employee()` | D3: nieaktywnego pracownika nie można wskazać w nowym zleceniu, przypisaniu, diagnostyce ani pracy; stare wpisy zostają |
 | `write_audit()` | `security definer`, pusty `search_path`; zapisuje autora, akcję, tabelę, identyfikator i **nazwy** zmienionych kolumn, nigdy wartości |
 
 ## Do domknięcia w etapach z zapisem
@@ -62,4 +63,4 @@ Zapisy do pozostałych tabel dojdą jako funkcje PostgreSQL w swoich etapach. No
 
 ## Sprawdzanie
 
-`npm run test:db` (pgTAP, 43 asercje) i `npm run test:integration`. Zmiany schematu tylko nową migracją: `supabase migration new <nazwa> < /dev/null`, potem `supabase migration up`.
+`npm run test:db` (pgTAP, 53 asercje) i `npm run test:integration`. Zmiany schematu tylko nową migracją: `supabase migration new <nazwa> < /dev/null`, potem `supabase migration up`.

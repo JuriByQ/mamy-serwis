@@ -654,6 +654,8 @@ Migracje działają na czystej bazie Development.
 
 ## P0.5 — Klienci i pracownicy
 
+Status: PARTIAL (2026-12-05). Lokalnie DONE (T04–T06), chmura NOT DONE. Bez usuwania klientów (D17).
+
 Zadania:
 - CRUD klientów.
 - Normalizacja telefonów.

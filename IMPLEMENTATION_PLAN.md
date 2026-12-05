@@ -7,7 +7,7 @@
 **Stos:** Next.js App Router, TypeScript strict, Tailwind, shadcn/ui, React Hook Form, Zod, Supabase (PostgreSQL, Auth, Storage), Vitest, Playwright, GitHub, Vercel.
 **Specyfikacja:** `SERVICEDESK_ROADMAP.md` w wersji 1.1. **Stan wyjściowy:** `AUDIT_REPORT.md`.
 
-**Aktualny etap:** P0.1 DONE. P0.3 i P0.4 DONE lokalnie, chmura NOT DONE. Następny: P0.2 (CI, Vercel, chmura) i P0.5 (czeka na D3). D18 rozstrzygnięte: publiczne repozytorium `JuriByQ/mamy-serwis`.
+**Aktualny etap:** P0.1 DONE. P0.3, P0.4 i P0.5 DONE lokalnie, chmura NOT DONE. Następny: P0.2 (CI, Vercel, chmura) i P0.6 (czeka na D14, D15). D18 rozstrzygnięte: publiczne repozytorium `JuriByQ/mamy-serwis`.
 
 ## Zasady obowiązujące w każdym etapie
 
@@ -128,13 +128,13 @@
 
 ## Decyzje do zatwierdzenia
 
-Zatwierdzone 2026-12-05: D1, D11, D12, D16 oraz tabele z D6 i D7 (ich pola pozostają do potwierdzenia). Reszta czeka. D1–D10 odpowiadają pytaniom z promptu, D11–D18 wynikły z audytu.
+Zatwierdzone 2026-12-05: D1, D3, D11, D12, D16 oraz tabele z D6 i D7 (ich pola pozostają do potwierdzenia). Reszta czeka. D1–D10 odpowiadają pytaniom z promptu, D11–D18 wynikły z audytu.
 
 | ID | Pytanie | Rekomendacja | Potrzebne przed |
 |---|---|---|---|
 | D1 | Wartości `data_policy` | **Zatwierdzone:** `preserve`, `erase_allowed`, `not_applicable`, wybór obowiązkowy | P0.4 |
 | D2 | Znaczenie `waiting_customer` | dowolna decyzja klienta, obowiązkowa notatka | P0.9 |
-| D3 | Nieaktywni pracownicy | niewybieralni w nowych wpisach, widoczni w historii | P0.5 |
+| D3 | Nieaktywni pracownicy | **Zatwierdzone:** niewybieralni w nowych wpisach, widoczni w historii | P0.5 |
 | D4 | Przypisania | ten sam aktywny technik nic nie zmienia, powrót to nowy wpis, zdjęcie przypisania zamyka wpis | P0.7 |
 | D5 | Technik przy przyjęciu | opcjonalny | P0.8 |
 | D6 | Kontrola jakości | usterka sprawdzona, urządzenie przetestowane, akcesoria kompletne, polityka danych dotrzymana, kto i kiedy; tabela `quality_checks` **zatwierdzona**, kryteria do potwierdzenia | P0.10 |

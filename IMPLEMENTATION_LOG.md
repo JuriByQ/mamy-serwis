@@ -68,3 +68,13 @@
 - **Pozostałe zadania:** migracja w chmurze (za zgodą); push gałęzi; P0.2; D3 przed P0.5.
 - **Stan git:** commit na `feature/p0-4-schema`.
 
+## 2026-12-05: P0.5 Klienci i pracownicy, część lokalna
+
+- **Decyzje właściciela:** D3 zatwierdzone. Gałąź P0.4 wypchnięta.
+- **Zakres:** dodawanie, edycja i wyszukiwanie klientów, normalizacja telefonu, ostrzeżenie przy istniejącym numerze z możliwością dodania innej osoby, pracownicy w Ustawieniach (dodawanie, zmiana nazwy, dezaktywacja), czterech pracowników startowych, blokada nieaktywnych w bazie. Bez usuwania klientów (D17).
+- **Zmienione pliki:** `supabase/migrations/20261205152401_employees_rules.sql`, `supabase/tests/employees.test.sql`, `src/modules/customers/`, `src/modules/employees/`, `src/app/(app)/` (`klienci`, `ustawienia`, `error.tsx`), `src/lib/field.ts`, `src/modules/auth/login-form.tsx`, `tests/unit/customers.test.ts`, `e2e/customers.spec.ts`, `e2e/employees.spec.ts`, `playwright.config.ts`, plan P0.5, dokumentacja.
+- **Testy:** typecheck, lint, format, build PASS; unit 40/40; pgTAP 53/53 (także na czystej bazie); integration 18/18; E2E 36/36.
+- **Problemy:** testy E2E zostawiają w lokalnej bazie przykładowych klientów i nieaktywnych pracowników.
+- **Pozostałe zadania:** chmura (P0.2); D14 i D15 przed P0.6.
+- **Stan git:** commit i push gałęzi `feature/p0-5-customers` za zgodą właściciela.
+

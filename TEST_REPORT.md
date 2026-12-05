@@ -1,5 +1,26 @@
 # Raport testów
 
+## P0.5 (lokalnie), 2026-12-05, gałąź `feature/p0-5-customers`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| TypeScript, lint, format, build | PASS | kod 0 |
+| Unit | PASS | 40/40 |
+| Testy bazy (pgTAP) | PASS | 53/53 |
+| Czysta baza od zera | PASS | obie migracje, pgTAP 53/53 przez `psql` w kontenerze; stos usunięty |
+| Integration | PASS | 18/18 |
+| E2E (Chromium) | PASS | 36/36 |
+| Widok 1100 px i 390 px | PASS | zrzuty listy, ostrzeżenia o numerze i ustawień; brak poziomego przewijania i błędów w konsoli |
+| Baza Development w chmurze, CI | NOT RUN | |
+
+| Test | Wynik |
+|---|---|
+| T04 dodanie klienta | PASS lokalnie |
+| T05 wyszukiwanie po telefonie | PASS lokalnie |
+| T06 ponowne użycie klienta bez duplikatu | PASS lokalnie na poziomie bazy klientów; do powtórzenia w formularzu zlecenia (P0.8) |
+
+Testy unit (brak modułu) i pgTAP (8 z 10 porażek) były czerwone przed kodem. Testy E2E napisano przed kodem, ale nie uruchomiono ich wtedy.
+
 ## P0.4 (lokalnie), 2026-12-05, gałąź `feature/p0-4-schema`
 
 | Sprawdzenie | Wynik | Dowód |

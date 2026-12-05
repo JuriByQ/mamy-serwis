@@ -1,6 +1,6 @@
 # Bezpieczeństwo
 
-Stan po P0.4 (lokalnie). Opisuje to, co istnieje.
+Stan po P0.5 (lokalnie). Opisuje to, co istnieje.
 
 ## Dostęp
 
@@ -38,7 +38,8 @@ Każdy przyszły odczyt danych i akcja serwerowa muszą same wołać `requireAdm
 ## Jeszcze niezrobione
 
 - Chmura: wyłączenie rejestracji, polityka haseł i konto administratora w projekcie `mamy-serwis` (przy P0.2).
-- Chmura: zastosowanie migracji P0.4.
+- Chmura: zastosowanie migracji P0.4 i P0.5.
+- Usuwanie i anonimizacja klientów: czeka na D17, przed danymi prawdziwych osób.
 - Zapisy zleceń, statusów i przypisań jako kontrolowane funkcje (P0.7, P0.9).
 - MFA: do rozważenia przed produkcją.
 - Lokalny Supabase nasłuchuje na wszystkich interfejsach i używa domyślnych kluczy deweloperskich; nie trzymać w nim prawdziwych danych.

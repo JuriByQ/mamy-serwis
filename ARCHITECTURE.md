@@ -1,6 +1,6 @@
 # Architektura
 
-Modularny monolit Next.js (App Router). Opisuje stan faktyczny po lokalnej części P0.4.
+Modularny monolit Next.js (App Router). Opisuje stan faktyczny po lokalnej części P0.5.
 
 ## Co jest
 
@@ -8,13 +8,14 @@ Modularny monolit Next.js (App Router). Opisuje stan faktyczny po lokalnej czę�
 |---|---|
 | `src/app/(app)/` | chronione trasy z nawigacji (na razie strony zastępcze) |
 | `src/app/logowanie/`, `src/modules/auth/` | ekran, formularz i akcje logowania i wylogowania |
+| `src/modules/customers/`, `src/modules/employees/` | walidacja, odczyty, akcje i formularze; każdy odczyt i akcja woła `requireAdmin()` |
 | `src/proxy.ts`, `src/lib/auth/`, `src/lib/supabase/` | odświeżanie sesji i kontrola dostępu |
 | `supabase/config.toml` | lokalny Supabase `mamy-serwis`, porty `553xx` |
 | `src/components/` | `AppShell`, `SidebarNav`, `ModulePlaceholder`, `ui/` (shadcn, baza Base UI) |
 | `src/lib/` | `navigation.ts` (pozycje menu i `activeHref`), `utils.ts` |
 | `tests/unit/`, `e2e/` | Vitest i Playwright |
 
-Model danych: `supabase/migrations/`, testy bazy w `supabase/tests/`, opis w `DATABASE_SCHEMA.md`. Aplikacja jeszcze nie czyta tabel.
+Model danych: `supabase/migrations/`, testy bazy w `supabase/tests/`, opis w `DATABASE_SCHEMA.md`. Aplikacja czyta i zapisuje klientów oraz pracowników.
 
 ## Decyzje techniczne
 
