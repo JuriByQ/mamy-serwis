@@ -31,4 +31,4 @@ Kontrola jakości i wydanie z dokumentem jako funkcje PostgreSQL, diagnostyka i 
 
 ## Środowiska
 
-Chmurowy projekt Supabase na osobnym koncie (`ggtgmkumhxteorjnngia`, `eu-west-1`) ma pełnić rolę Development pod nazwą `mamy-serwis`. Aplikacja jeszcze się z nim nie łączy. Production i Vercel nie istnieją.
+Chmurowy projekt Supabase na osobnym koncie (`ggtgmkumhxteorjnngia`, `eu-west-1`) ma pełnić rolę Development pod nazwą `mamy-serwis`. Aplikacja jeszcze się z nim nie łączy. Vercel: właściciel podpiął repozytorium do dwóch projektów (`mamy-serwis`, `mamyserwis`); `vercel.json` ustawia Next.js i budowanie przechodzi. Projekty nie mają zmiennych środowiskowych, więc wdrożenia nie połączą się z bazą. Produkcji z działającą aplikacją nie ma.

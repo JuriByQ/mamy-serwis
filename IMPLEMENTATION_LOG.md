@@ -118,3 +118,13 @@
 - **Problemy:** dwa błędy w sortowaniu testu pgTAP; funkcja `async` zwracająca zapytanie wykonywała je za wcześnie (wykryte przez typy); kolejki miały wspólny limit, przez który duża liczba nieprzypisanych mogła ukryć przypisane (teraz osobne zapytanie na technika). Wszystko poprawione.
 - **Pozostałe zadania:** chmura (P0.2); D6–D9 przed P0.10; decyzja, czy wolno zmieniać technika w zamkniętym zleceniu.
 - **Stan git:** commit i push gałęzi `feature/p0-9-queues` za zgodą właściciela.
+
+## 2026-12-05: P0.2 (fragment) Budowanie na Vercelu
+
+- **Decyzje właściciela:** zgoda na `vercel.json`, commit i push.
+- **Zakres:** budowanie kończyło się błędem `STATIC_BUILD_NO_OUT_DIR`, bo projekty nie miały ustawionego typu Next.js.
+- **Zmienione pliki:** `vercel.json`, `ARCHITECTURE.md`, ten dziennik.
+- **Testy:** format PASS; wdrożenia podglądowe commita `70ffb17` w obu projektach: success. Działanie wdrożonej aplikacji: NOT RUN.
+- **Problemy:** dwa projekty Vercel na jedno repozytorium; brak zmiennych środowiskowych; baza w chmurze bez migracji.
+- **Pozostałe zadania:** reszta P0.2 (baza w chmurze, rejestracja wyłączona, konto administratora, zmienne na Vercelu, CI); właściciel usuwa zbędny projekt `mamyserwis`.
+- **Stan git:** commit i push na `feature/p0-9-queues`.
