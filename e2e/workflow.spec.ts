@@ -43,10 +43,11 @@ test("T13, T17: nieprzypisane, przypisanie technika, kolejka i historia", async 
   await page.getByRole("button", { name: "Zapisz technika" }).click();
   await expect(page.getByTestId("order-technician")).toHaveText("Technik: Mateusz");
   await page.getByRole("link", { name: "Historia" }).click();
-  const assignments = page.getByRole("region", { name: "Historia techników" });
-  await expect(assignments.getByRole("listitem")).toHaveCount(2);
-  await expect(assignments).toContainText("Kuba");
-  await expect(assignments).toContainText("Mateusz");
+  const assignments = page
+    .getByRole("region", { name: "Historia zlecenia" })
+    .getByRole("listitem")
+    .filter({ hasText: "Technik" });
+  await expect(assignments).toHaveText([/Technik: Kuba/, /Technik: Mateusz/]);
 });
 
 test("T18, T32: zmiany statusu z notatką, historia, anulowanie i zwrot", async ({ page }) => {
@@ -64,8 +65,8 @@ test("T18, T32: zmiany statusu z notatką, historia, anulowanie i zwrot", async 
   await expect(page.getByRole("button", { name: "Zmień status" })).toHaveCount(0);
 
   await page.getByRole("link", { name: "Historia" }).click();
-  const history = page.getByRole("region", { name: "Historia statusów" });
-  await expect(history.getByRole("listitem")).toHaveCount(5);
+  const history = page.getByRole("region", { name: "Historia zlecenia" });
+  await expect(history.getByRole("listitem").filter({ hasText: "Status:" })).toHaveCount(4);
   await expect(history).toContainText("akceptacja kosztu");
   await expect(history).toContainText("rezygnacja klienta");
 

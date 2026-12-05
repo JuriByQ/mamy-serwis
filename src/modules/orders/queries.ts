@@ -7,6 +7,7 @@ import type { PrintChoice } from "@/modules/documents/print";
 import type { WorkLog } from "@/modules/work-logs/activities";
 import { readTimer, type Timer, type TimerRow } from "@/modules/work-logs/timer";
 import type { OrderStatus, Priority } from "./status";
+import type { TimelineSource } from "./timeline";
 
 export type Order = {
   id: string;
@@ -34,7 +35,8 @@ export type Order = {
   work_logs: WorkLog[];
   /** Niezakończone pomiary czasu. */
   timers: Timer[];
-  order_releases: { id: string } | null;
+  order_releases: TimelineSource["order_releases"];
+  quality_checks: TimelineSource["quality_checks"];
   /** Od najnowszego. */
   diagnostics: Report[];
   assigned_technician: string | null;
@@ -74,7 +76,8 @@ const COLUMNS = `id, order_number, status, priority, due_date, received_at, faul
   documents(id, type, version, created_at, print:snapshot->print),
   work_logs(id, activity, description, minutes, corrects_id, created_at, employees(name)),
   work_timers(id, activity, employee_id, elapsed_seconds, running_since),
-  order_releases(id),
+  order_releases(id, released_at, recipient_name, notes, employees(name)),
+  quality_checks(id, passed, notes, created_at, employees(name)),
   diagnostics(id, result, symptoms, tests_performed, findings, recommendations, corrects_id,
     created_at, employees(name)),
   receiver:employees!service_orders_received_by_fkey(name),

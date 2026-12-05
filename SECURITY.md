@@ -1,6 +1,6 @@
 # Bezpieczeństwo
 
-Stan po P0.12 (lokalnie). Opisuje to, co istnieje.
+Stan po P0.13 (lokalnie). Opisuje to, co istnieje.
 
 ## Dostęp
 
@@ -20,7 +20,11 @@ Każdy przyszły odczyt danych i akcja serwerowa muszą same wołać `requireAdm
 - RLS na wszystkich 17 tabelach; `anon` nie ma żadnych uprawnień do tabel ani funkcji aplikacji.
 - Macierz dostępu i funkcje: `DATABASE_SCHEMA.md`.
 - Historia, audyt, diagnostyka, prace i dokumenty: `update`, `delete` i `truncate` blokują wyzwalacze, także dla właściciela bazy i `service_role`.
-- Audyt zapisuje nazwy zmienionych kolumn, nie wartości.
+- Audyt zapisuje nazwy zmienionych kolumn, nie wartości. Na karcie klienta widać datę i nazwy zmienionych pól (D26).
+- Czyszczenie (`truncate`) historii przypisań blokuje wyzwalacz, tak jak pozostałych tabel historii (P0.13).
+- Nieudane zapisy trafiają do logów serwera jako nazwa operacji i kod błędu (`src/lib/log-error.ts`). Treść komunikatu bazy, dane klientów i sekrety nie są wypisywane.
+- Technika nie można zmienić w zleceniu zakończonym, anulowanym ani nieopłacalnym (D27); sprawdza to baza.
+- `private.consistency_problems` (kontrola spójności) czyta tylko właściciel bazy; role aplikacji nie mają do niej dostępu.
 - Brak pola na hasła, PIN-y i kody blokady. Pól opisowych (`notes`, `fault_description`) baza nie filtruje, więc nie wolno ich tam wpisywać.
 
 - Zlecenia i przypisania zapisują tylko funkcje `security definer`; sprawdzone, że `anon`, konto bez roli i konto z rolą w `user_metadata` dostają `42501`.

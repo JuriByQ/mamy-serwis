@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth/require-admin";
+import { logError } from "@/lib/log-error";
 import { createClient } from "@/lib/supabase/server";
 import { needsReason, offered, STATUS_LABELS, type OrderStatus } from "./status";
 
@@ -47,6 +48,7 @@ export async function changeStatus(
     p_reason: input.data.reason || null,
   });
   if (error) {
+    logError("change_order_status", error);
     const messages: Record<string, string> = {
       SD002: "Takie przejście nie jest dozwolone.",
       SD003: "Status zmienił się w międzyczasie. Odśwież stronę.",
@@ -79,7 +81,12 @@ export async function setTechnician(
     p_employee_id: input.data.technician || null,
   });
   if (error) {
-    return { error: error.code === "P0001" ? "Ten pracownik jest już nieaktywny." : FAILED };
+    logError("assign_technician", error);
+    const messages: Record<string, string> = {
+      P0001: "Ten pracownik jest już nieaktywny.",
+      SD002: "Zlecenie zmieniło się w międzyczasie. Odśwież stronę.",
+    };
+    return { error: messages[error.code] ?? FAILED };
   }
   refresh(input.data.orderId);
   return { saved: true };

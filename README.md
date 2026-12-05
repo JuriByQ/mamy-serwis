@@ -2,7 +2,7 @@
 
 Prywatna aplikacja do zarządzania zleceniami serwisowymi. Interfejs po polsku, strefa `Europe/Warsaw`.
 
-**Stan:** P0.1 (szkielet) oraz lokalne części P0.3 (logowanie administratora), P0.4 (tabele, RLS, audyt), P0.5 (baza klientów, pracownicy), P0.6 (formularz urządzenia, usługi, lista części) i P0.7 (zapis zleceń i numeracja w bazie). Działa też P0.8 (przyjęcie zlecenia z ekranu, ekran zlecenia) i P0.9 (listy z filtrami, kolejki, statusy z historią, wyszukiwarka, panel główny). Działa też P0.10 (kontrola jakości, wydanie i zwrot, wydruki A4 przyjęcia i wydania). Działa też P0.11 (raporty diagnostyczne) oraz P0.12 (dziennik pracy, stoper kroków serwisu i wybór treści wydruku wydania).
+**Stan:** P0.1 (szkielet) oraz lokalne części P0.3 (logowanie administratora), P0.4 (tabele, RLS, audyt), P0.5 (baza klientów, pracownicy), P0.6 (formularz urządzenia, usługi, lista części) i P0.7 (zapis zleceń i numeracja w bazie). Działa też P0.8 (przyjęcie zlecenia z ekranu, ekran zlecenia) i P0.9 (listy z filtrami, kolejki, statusy z historią, wyszukiwarka, panel główny). Działa też P0.10 (kontrola jakości, wydanie i zwrot, wydruki A4 przyjęcia i wydania). Działa też P0.11 (raporty diagnostyczne) oraz P0.12 (dziennik pracy, stoper kroków serwisu i wybór treści wydruku wydania). Działa też P0.13 (oś czasu zlecenia, historia zmian klienta, kontrola spójności i zapis błędów).
 
 ## Wymagania
 

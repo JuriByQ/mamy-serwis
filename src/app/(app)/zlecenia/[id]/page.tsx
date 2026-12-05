@@ -305,11 +305,17 @@ export default async function OrderPage({
               status={order.status}
               noFault={order.diagnostics[0]?.result === "no_fault_found"}
             />
-            <TechnicianForm
-              orderId={order.id}
-              current={order.assigned_technician ?? ""}
-              employees={employees}
-            />
+            {CLOSED.includes(order.status) ? (
+              <p className="text-muted-foreground rounded-md border p-4 text-sm">
+                Zlecenie jest zamknięte, nie można zmienić technika.
+              </p>
+            ) : (
+              <TechnicianForm
+                orderId={order.id}
+                current={order.assigned_technician ?? ""}
+                employees={employees}
+              />
+            )}
           </div>
           <Details sections={summary(order)} />
         </>

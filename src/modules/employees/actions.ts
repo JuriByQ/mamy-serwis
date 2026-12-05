@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth/require-admin";
+import { logError } from "@/lib/log-error";
 import { createClient } from "@/lib/supabase/server";
 
 export type EmployeeState = { error?: string; name: string };
@@ -27,7 +28,10 @@ export async function addEmployee(
 
   const supabase = await createClient();
   const { error } = await supabase.from("employees").insert({ name: parsed.data });
-  if (error) return { name, error: message(error.code) };
+  if (error) {
+    logError("employees.add", error);
+    return { name, error: message(error.code) };
+  }
   revalidatePath("/ustawienia");
   return { name: "" };
 }
@@ -60,7 +64,10 @@ export async function updateEmployee(
     .eq("id", parsed.data.id)
     .select("name")
     .single();
-  if (error) return { name, error: message(error.code) };
+  if (error) {
+    logError("employees.update", error);
+    return { name, error: message(error.code) };
+  }
   revalidatePath("/ustawienia");
   return { name: data.name };
 }

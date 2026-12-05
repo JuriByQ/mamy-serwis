@@ -129,7 +129,7 @@
 
 ## Decyzje do zatwierdzenia
 
-Zatwierdzone 2026-12-05: D1–D7, D11–D16, D19–D22. Reszta czeka. D1–D10 odpowiadają pytaniom z promptu, D11–D18 wynikły z audytu.
+Zatwierdzone 2026-12-05: D1–D7, D11–D16, D19–D27. Reszta czeka. D1–D10 odpowiadają pytaniom z promptu, D11–D18 wynikły z audytu.
 
 | ID | Pytanie | Rekomendacja | Potrzebne przed |
 |---|---|---|---|
@@ -155,6 +155,11 @@ Zatwierdzone 2026-12-05: D1–D7, D11–D16, D19–D22. Reszta czeka. D1–D10 o
 | D20 | Wymagane dane klienta | **Zatwierdzone:** wystarczy jedno z: imię, nazwisko, telefon, e-mail | P0.10 |
 | D21 | Obowiązkowe pola raportu | **Zatwierdzone:** tylko technik i wynik | P0.11 |
 | D22 | Kiedy można dodać raport | **Zatwierdzone:** w każdym otwartym statusie, nie po `completed`, `cancelled`, `uneconomical` | P0.11 |
+| D23 | Wpis dziennika pracy | **Zatwierdzone:** pracownik, rodzaj i notatka, czas opcjonalny, tylko w otwartym zleceniu, korekta dowolnego aktualnego wpisu | P0.12 |
+| D24 | Treść wydruku wydania | **Zatwierdzone:** dla każdego wpisu krok, notatka i czas; z ostatniego raportu ustalenia i rekomendacje; domyślnie nic | P0.12 |
+| D25 | Stoper | **Zatwierdzone:** play i pauza mierzą czas kroku, zakończenie z notatką tworzy wpis; zlecenia z otwartym pomiarem nie można zamknąć | P0.12 |
+| D26 | Widok historii | **Zatwierdzone:** oś czasu zlecenia i lista zmienionych pól klienta; bez starych wartości i bez ekranu surowego audytu | P0.13 |
+| D27 | Technik w zamkniętym zleceniu | **Zatwierdzone:** bez zmian | P0.13 |
 
 ## Ryzyka
 

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth/require-admin";
+import { logError } from "@/lib/log-error";
 import { createClient } from "@/lib/supabase/server";
 import { customerSchema } from "./schema";
 
@@ -53,7 +54,10 @@ export async function createCustomer(
       .eq("phone_normalized", phone)
       .order("last_name")
       .limit(20);
-    if (error) return { values, error: SAVE_FAILED };
+    if (error) {
+      logError("customers.duplicates", error);
+      return { values, error: SAVE_FAILED };
+    }
     if (data.length > 0) return { values, duplicates: data, duplicatePhone: phone };
   }
 
@@ -62,7 +66,10 @@ export async function createCustomer(
     .insert(parsed.data)
     .select("id")
     .single();
-  if (error) return { values, error: SAVE_FAILED };
+  if (error) {
+    logError("customers.create", error);
+    return { values, error: SAVE_FAILED };
+  }
   revalidatePath("/klienci");
   redirect(`/klienci/${data.id}`);
 }
@@ -84,7 +91,10 @@ export async function updateCustomer(
     .eq("id", id)
     .select("id")
     .single();
-  if (error) return { values, error: SAVE_FAILED };
+  if (error) {
+    logError("customers.update", error);
+    return { values, error: SAVE_FAILED };
+  }
   revalidatePath("/klienci");
   revalidatePath(`/klienci/${id}`);
   return { values, saved: true };

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { createClient } from "@/lib/supabase/server";
+import { customerChanges, type AuditEntry } from "./changes";
 import { nameFilter, parseSearch } from "./search";
 
 export const LIST_LIMIT = 50;
@@ -55,4 +56,22 @@ export async function findCustomersByPhone(phoneNormalized: string): Promise<Cus
     .limit(20);
   if (error) throw new Error("Nie udało się odczytać klientów.");
   return data;
+}
+
+export const CHANGE_LIMIT = 50;
+
+/** Od najnowszej. */
+export async function listCustomerChanges(id: string) {
+  await requireAdmin();
+  if (!z.guid().safeParse(id).success) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("audit_logs")
+    .select("id, action, created_at, details")
+    .eq("entity_type", "customers")
+    .eq("entity_id", id)
+    .order("id", { ascending: false })
+    .limit(CHANGE_LIMIT);
+  if (error) throw new Error("Nie udało się odczytać historii klienta.");
+  return customerChanges(data as AuditEntry[]);
 }

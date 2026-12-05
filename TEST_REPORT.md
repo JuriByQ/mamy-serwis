@@ -1,5 +1,19 @@
 # Raport testów
 
+## P0.13 audyt i historia (lokalnie), 2026-12-05, gałąź `feature/p0-13-audit-history`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| TypeScript, lint, format, build | PASS | kod 0 |
+| Unit | PASS | 123/123; nowe najpierw FAIL |
+| Testy bazy (pgTAP) | PASS | 234/234; blokada czyszczenia, D27 i kontrola spójności najpierw FAIL; testy śladu audytu sprawdzają istniejące zachowanie i przeszły od razu |
+| Czysta jednorazowa baza (11 migracji), kontrola spójności pusta | PASS | 234/234 |
+| Integracyjne | PASS | 44/44 |
+| E2E | PASS | 64/64; test historii wykrył błędną kolejność zdarzeń z jednej sekundy, poprawione |
+| Historia i karta klienta przy 1100 i 390 px | PASS | bez przepełnienia i błędów strony |
+| Wpis w logu serwera | PASS | `[servicedesk] change_order_status code=SD005` w lokalnym serwerze |
+| Chmura, CI | NOT RUN |  |
+
 ## Chmura Development, migracja stopera, 2026-12-05
 
 | Sprawdzenie | Wynik |

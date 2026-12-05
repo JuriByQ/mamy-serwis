@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth/require-admin";
+import { logError } from "@/lib/log-error";
 import { createClient } from "@/lib/supabase/server";
 
 export async function setServiceActive(id: string, active: boolean): Promise<{ error?: string }> {
@@ -18,7 +19,10 @@ export async function setServiceActive(id: string, active: boolean): Promise<{ e
     .eq("id", parsed.data.id)
     .select("id")
     .single();
-  if (error) return failed;
+  if (error) {
+    logError("services.set_active", error);
+    return failed;
+  }
   revalidatePath("/ustawienia");
   revalidatePath("/zlecenia/nowe");
   return {};

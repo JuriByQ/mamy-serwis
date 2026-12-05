@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth/require-admin";
+import { logError } from "@/lib/log-error";
 import { createClient } from "@/lib/supabase/server";
 import { printSchema, readPrint } from "./print";
 import { QUALITY_ITEMS, qualitySchema, releaseSchema } from "./schema";
@@ -20,6 +21,7 @@ async function call(
   const supabase = await createClient();
   const { error } = await supabase.rpc(name, { p_order_id: orderId, ...args });
   if (error) {
+    logError(name, error);
     const messages: Record<string, string> = {
       SD002: "Zlecenie zmieniło się w międzyczasie. Odśwież stronę.",
       SD005: "Najpierw zakończ albo odrzuć pomiar czasu (sekcja „Stoper”).",

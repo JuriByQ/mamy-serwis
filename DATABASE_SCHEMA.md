@@ -1,6 +1,6 @@
 # Schemat bazy
 
-Stan po P0.12 (lokalnie). Źródło prawdy: `supabase/migrations/`.
+Stan po P0.13 (lokalnie). Źródło prawdy: `supabase/migrations/`.
 
 ## Tabele
 
@@ -64,7 +64,7 @@ Funkcje zapisujące są `security definer` z pustym `search_path`, sprawdzają `
 | `finish_timer(p_timer_id uuid, p_payload jsonb)` → id wpisu | zatrzymuje, tworzy wpis dziennika (`employee_id`, `description`, opcjonalnie poprawione `minutes`) i zamyka pomiar |
 | `discard_timer(p_timer_id uuid)` | zamyka pomiar bez wpisu |
 | `issue_document(p_order_id uuid, p_type document_type, p_print jsonb default null)` → id dokumentu | nowa wersja dokumentu z kopią bieżących danych; wydanie wymaga wpisu w `order_releases` i przyjmuje wybór treści `p_print` (D24): `steps` (`id`, `note`, `time`), `diagnostic` (`id`, `findings`, `recommendations`); `release_order` bierze go z `p_payload.print` |
-| `assign_technician(p_order_id uuid, p_employee_id uuid)` → `boolean` | D4: ten sam technik nic nie zmienia (`false`), zmiana zamyka stary wpis i otwiera nowy, `null` zdejmuje przypisanie |
+| `assign_technician(p_order_id uuid, p_employee_id uuid)` → `boolean` | D4: ten sam technik nic nie zmienia (`false`), zmiana zamyka stary wpis i otwiera nowy, `null` zdejmuje przypisanie; w zamkniętym zleceniu zmiana kończy się `SD002` (D27) |
 | `change_order_status(p_order_id uuid, p_expected_from order_status, p_to order_status, p_reason text)` | blokuje wiersz, sprawdza oczekiwany status i listę przejść, zapisuje historię z autorem; notatka obowiązkowa dla `waiting_customer` i `cancelled` |
 | `search_orders(p_text text, p_digits text)` → wiersze `order_list` | `security invoker`; numer zlecenia, imię i nazwisko, e-mail, producent i model, numer seryjny (dosłownie, bez znaków wieloznacznych) oraz cyfry telefonu |
 
@@ -106,13 +106,22 @@ Numer: `private.next_order_number()` zwiększa `monthly_counters` jednym `insert
 | `require_active_service()` | blokuje nieaktywną usługę w `order_services` |
 | `write_audit()` | `security definer`, pusty `search_path`; zapisuje autora, akcję, tabelę, identyfikator i **nazwy** zmienionych kolumn, nigdy wartości |
 
+## Kontrola spójności (P0.13)
+
+W SQL Editorze, jako właściciel bazy:
+
+```sql
+select order_number, problem from private.consistency_problems;
+```
+
+Pusty wynik oznacza, że status zgadza się z historią, technik z aktywnym przypisaniem, zakończone zlecenie ma wydanie i dokument, a zamknięte nie ma otwartego pomiaru. Widok tylko czyta.
+
 ## Do domknięcia w etapach z zapisem
 
 - treść i wersja warunków przyjęcia w snapshocie (D8);
-- czy wolno zmieniać technika po zamknięciu zlecenia (dziś funkcja tego nie blokuje; do decyzji właściciela);
 - pola urządzenia spoza typu odrzuca schemat aplikacji, nie baza;
 - prywatny bucket Storage dla dokumentów, jeśli będzie potrzebny (D9).
 
 ## Sprawdzanie
 
-`npm run test:db` (pgTAP, 205 asercji) i `npm run test:integration`. Zmiany schematu tylko nową migracją: `supabase migration new <nazwa> < /dev/null`, potem `supabase migration up`.
+`npm run test:db` (pgTAP, 234 asercje) i `npm run test:integration`. Zmiany schematu tylko nową migracją: `supabase migration new <nazwa> < /dev/null`, potem `supabase migration up`.

@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { updateCustomer } from "@/modules/customers/actions";
+import { ChangeList } from "@/modules/customers/change-list";
 import { CustomerForm } from "@/modules/customers/customer-form";
 import { displayName } from "@/modules/customers/display-name";
-import { getCustomer } from "@/modules/customers/queries";
+import { getCustomer, listCustomerChanges } from "@/modules/customers/queries";
 
 export const metadata: Metadata = { title: "Klient" };
 
@@ -12,6 +13,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
   const { id } = await params;
   const customer = await getCustomer(id);
   if (!customer) notFound();
+  const changes = await listCustomerChanges(customer.id);
 
   return (
     <section>
@@ -33,6 +35,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
           notes: customer.notes ?? "",
         }}
       />
+      <ChangeList changes={changes} />
     </section>
   );
 }

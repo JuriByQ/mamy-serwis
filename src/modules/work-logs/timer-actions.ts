@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth/require-admin";
+import { logError } from "@/lib/log-error";
 import { createClient } from "@/lib/supabase/server";
 import { ACTIVITIES, type Activity } from "./activities";
 import type { FormResult } from "./actions";
@@ -23,6 +24,7 @@ async function call(
   revalidatePath(`/zlecenia/${orderId}`);
   revalidatePath("/dziennik");
   if (!error) return { saved: true };
+  logError(name, error);
   const messages: Record<string, string> = {
     SD002: "Pomiar zmienił się w międzyczasie. Odśwież stronę.",
     P0001: "Wybrany pracownik jest już nieaktywny. Odśwież stronę.",

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth/require-admin";
+import { logError } from "@/lib/log-error";
 import { createClient } from "@/lib/supabase/server";
 import { TEXTS } from "./results";
 import { diagnosticSchema } from "./schema";
@@ -34,6 +35,7 @@ export async function addReport(
     p_payload: parsed.data,
   });
   if (error) {
+    logError("record_diagnostic", error);
     const messages: Record<string, string> = {
       SD002: "Zlecenie zmieniło się w międzyczasie. Odśwież stronę.",
       P0001: "Wybrany pracownik jest już nieaktywny. Odśwież stronę.",

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { Section } from "@/components/details";
 import { requireAdmin } from "@/lib/auth/require-admin";
+import { logError } from "@/lib/log-error";
 import { createClient } from "@/lib/supabase/server";
 import { displayName } from "@/modules/customers/display-name";
 import { findCustomersByPhone, getCustomer, listCustomers } from "@/modules/customers/queries";
@@ -187,6 +188,7 @@ export async function createOrder(
     p_payload: result.payload,
   });
   if (error) {
+    logError("create_service_order", error);
     const messages: Record<string, string> = {
       SD001:
         "To zgłoszenie mogło już zostać zapisane przed zmianami. Sprawdź klienta, zanim wypełnisz nowe.",

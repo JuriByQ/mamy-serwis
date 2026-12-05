@@ -1,6 +1,6 @@
 # Architektura
 
-Modularny monolit Next.js (App Router). Opisuje stan faktyczny po lokalnej części P0.12.
+Modularny monolit Next.js (App Router). Opisuje stan faktyczny po lokalnej części P0.13.
 
 ## Co jest
 
@@ -10,14 +10,14 @@ Modularny monolit Next.js (App Router). Opisuje stan faktyczny po lokalnej czę�
 | `src/app/logowanie/`, `src/modules/auth/` | ekran, formularz i akcje logowania i wylogowania |
 | `src/modules/customers/`, `src/modules/employees/` | walidacja, odczyty, akcje i formularze; każdy odczyt i akcja woła `requireAdmin()` |
 | `src/modules/devices/`, `src/modules/intake/`, `src/modules/services/` | listy i walidacja urządzeń, formularz przyjęcia z zapisem, katalog usług, części |
-| `src/modules/orders/` | dane przyjęcia, statusy i dozwolone przejścia, listy z filtrami, wyszukiwanie, zmiana statusu i technika, historia |
+| `src/modules/orders/` | dane przyjęcia, statusy i dozwolone przejścia, listy z filtrami, wyszukiwanie, zmiana statusu i technika, oś czasu zlecenia (`timeline.ts`) |
 | `src/modules/diagnostics/` | raporty diagnostyczne: walidacja, zapis, formularz i lista |
 | `src/modules/work-logs/` | dziennik pracy i stoper: walidacja, zapis, formularze i lista |
 | `src/modules/documents/` | kontrola jakości, wydanie i zwrot, dokumenty: opis snapshotu, lista, kartka A4 do druku |
 | `src/proxy.ts`, `src/lib/auth/`, `src/lib/supabase/` | odświeżanie sesji i kontrola dostępu |
 | `supabase/config.toml` | lokalny Supabase `mamy-serwis`, porty `553xx` |
 | `src/components/` | `AppShell`, `GlobalSearch`, `SidebarNav`, `ModulePlaceholder`, `ui/` (shadcn, baza Base UI) |
-| `src/lib/` | `navigation.ts` (pozycje menu i `activeHref`), `utils.ts` |
+| `src/lib/` | `navigation.ts` (pozycje menu i `activeHref`), `utils.ts`, `log-error.ts` (zapis błędów: tylko operacja i kod) |
 | `tests/unit/`, `e2e/` | Vitest i Playwright |
 
 Model danych: `supabase/migrations/`, testy bazy w `supabase/tests/`, opis w `DATABASE_SCHEMA.md`. Aplikacja czyta i zapisuje klientów oraz pracowników.
@@ -31,7 +31,7 @@ Model danych: `supabase/migrations/`, testy bazy w `supabase/tests/`, opis w `DA
 
 ## Zaplanowane, jeszcze niezbudowane
 
-Domknięcie audytu i historii (P0.13) oraz kolejne etapy. Szczegóły w `IMPLEMENTATION_PLAN.md`.
+Testy końcowe i odbiór (P0.14) oraz wdrożenie produkcyjne. Szczegóły w `IMPLEMENTATION_PLAN.md`.
 
 ## Środowiska
 

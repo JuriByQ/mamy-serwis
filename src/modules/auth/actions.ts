@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { isAdmin } from "@/lib/auth/is-admin";
+import { logError } from "@/lib/log-error";
 import { createClient } from "@/lib/supabase/server";
 
 export type LoginState = { error: string | null; email: string };
@@ -19,6 +20,7 @@ export async function login(_previous: LoginState, formData: FormData): Promise<
   const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) {
     const unavailable = !error.status || error.status >= 500 || error.status === 429;
+    if (unavailable) logError("auth.login", error);
     return {
       error: unavailable
         ? "Logowanie jest chwilowo niedostępne. Spróbuj później."

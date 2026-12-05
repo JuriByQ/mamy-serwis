@@ -257,3 +257,13 @@
 - **Problemy:** brak.
 - **Pozostałe zadania:** sprawdzenie dziennika, stopera i wydruku w podglądzie, D8, D9, D17, P0.13, P0.14, CI, produkcja.
 - **Stan git:** commit i push na `feature/p0-12-stopwatch` za zgodą właściciela.
+
+## 2026-12-05: P0.13 audyt i historia (lokalnie)
+
+- **Decyzje właściciela:** D26 (wariant A: oś czasu i lista zmian klienta), D27 (bez zmiany technika w zamkniętym zleceniu).
+- **Zakres:** migracja `audit_history` (blokada `truncate` na przypisaniach, D27, widok `private.consistency_problems`), oś czasu, historia zmian klienta, zapis błędów w akcjach zapisu.
+- **Zmienione pliki:** `supabase/migrations/*_audit_history.sql`, `supabase/tests/audit-history.test.sql`, `src/modules/orders/{timeline.ts,history.tsx,queries.ts,actions.ts}`, `src/modules/customers/{changes.ts,change-list.tsx,queries.ts,actions.ts}`, `src/lib/log-error.ts`, pozostałe `actions.ts`, strony zlecenia i klienta, testy unit i E2E, `playwright.config.ts`, dokumentacja.
+- **Testy:** patrz `TEST_REPORT.md`.
+- **Problemy:** kolejność zdarzeń liczona początkowo do sekundy mieszała osobne operacje; teraz decyduje dokładny czas, rodzaj tylko przy remisie, a kontrola jakości stoi przed wywołaną przez nią zmianą statusu.
+- **Pozostałe zadania:** migracja P0.13 w chmurze (po zgodzie), sprawdzenie podglądu, D8, D9, D17, P0.14, CI, produkcja.
+- **Stan git:** commit i push na `feature/p0-13-audit-history` za zgodą właściciela.
