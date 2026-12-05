@@ -1,6 +1,6 @@
 # Schemat bazy
 
-Stan po P0.10 (lokalnie). Źródło prawdy: `supabase/migrations/`.
+Stan po P0.11 (lokalnie). Źródło prawdy: `supabase/migrations/`.
 
 ## Tabele
 
@@ -17,7 +17,7 @@ Stan po P0.10 (lokalnie). Źródło prawdy: `supabase/migrations/`.
 | `order_status_history` | historia statusów | anulowanie wymaga uzasadnienia; tylko dopisywanie |
 | `order_assignments` | przypisania techników | najwyżej jedno aktywne; wpis można tylko raz zamknąć |
 | `audit_logs` | audyt | tylko dopisywanie |
-| `diagnostics` | diagnostyka | tylko dopisywanie; korekta to nowy wpis z `corrects_id` |
+| `diagnostics` | diagnostyka | technik i wynik wymagane, opisy mogą być puste (D21); tylko dopisywanie; korekta to nowy wpis z `corrects_id` |
 | `work_logs` | wykonane prace | jak wyżej; `minutes` dodatnie albo puste |
 | `documents` | snapshoty dokumentów | wersja unikalna dla zlecenia i typu; tylko dopisywanie |
 | `quality_checks` | kontrole jakości (D6) | cztery punkty, `passed` liczone przez bazę; tylko dopisywanie |
@@ -56,6 +56,7 @@ Funkcje zapisujące są `security definer` z pustym `search_path`, sprawdzają `
 | `create_service_order(p_idempotency_key uuid, p_payload jsonb)` → `order_id`, `order_number` | w jednej transakcji: klient (istniejący lub nowy), numer, zlecenie, urządzenie, usługi, historia, przypisanie, części i dokument przyjęcia; audyt robią wyzwalacze |
 | `record_quality_check(p_order_id uuid, p_payload jsonb)` → `order_status` | tylko w `quality_check`; zaliczona daje `ready_for_pickup`, niezaliczona `in_progress` |
 | `release_order(p_order_id uuid, p_payload jsonb)` → id dokumentu | z `ready_for_pickup` zapisuje wydanie i `completed`; z `cancelled` i `uneconomical` zapisuje zwrot bez zmiany statusu (D11); od razu wystawia dokument wydania |
+| `record_diagnostic(p_order_id uuid, p_payload jsonb)` → id raportu | tylko w otwartym zleceniu (D22); korekta wyłącznie ostatniego raportu; nie zmienia statusu |
 | `issue_document(p_order_id uuid, p_type document_type)` → id dokumentu | nowa wersja dokumentu z kopią bieżących danych; wydanie wymaga wpisu w `order_releases` |
 | `assign_technician(p_order_id uuid, p_employee_id uuid)` → `boolean` | D4: ten sam technik nic nie zmienia (`false`), zmiana zamyka stary wpis i otwiera nowy, `null` zdejmuje przypisanie |
 | `change_order_status(p_order_id uuid, p_expected_from order_status, p_to order_status, p_reason text)` | blokuje wiersz, sprawdza oczekiwany status i listę przejść, zapisuje historię z autorem; notatka obowiązkowa dla `waiting_customer` i `cancelled` |
@@ -76,7 +77,7 @@ Widok `order_list` (`security_invoker = true`) łączy zlecenie, klienta, urząd
 | `quality_check` | `in_progress`, `ready_for_pickup`², `cancelled` |
 | `ready_for_pickup` | `completed`² |
 
-¹ tylko gdy ostatni raport diagnostyczny ma wynik `no_fault_found` (raporty z ekranu dopiero w P0.11). ² tylko przez `record_quality_check` i `release_order`; `change_order_status` je odrzuca (`SD004`).
+¹ tylko gdy ostatni raport diagnostyczny ma wynik `no_fault_found`. ² tylko przez `record_quality_check` i `release_order`; `change_order_status` je odrzuca (`SD004`).
 
 `p_payload`: `customer_id` albo `customer`, `received_by`, `technician`, `fault_description`, `priority`, `due_date`, `device` (kolumny `devices`), `services` (`code`, `description`), `parts`. W bazie zostaje tylko skrót SHA-256 treści.
 
@@ -101,11 +102,11 @@ Numer: `private.next_order_number()` zwiększa `monthly_counters` jednym `insert
 ## Do domknięcia w etapach z zapisem
 
 - treść i wersja warunków przyjęcia w snapshocie (D8);
-- `corrects_id` ma wskazywać wpis tego samego zlecenia;
+- `work_logs.corrects_id` ma wskazywać wpis tego samego zlecenia (P0.12);
 - czy wolno zmieniać technika po zamknięciu zlecenia (dziś funkcja tego nie blokuje; do decyzji właściciela);
 - pola urządzenia spoza typu odrzuca schemat aplikacji, nie baza;
 - prywatny bucket Storage dla dokumentów, jeśli będzie potrzebny (D9).
 
 ## Sprawdzanie
 
-`npm run test:db` (pgTAP, 140 asercji) i `npm run test:integration`. Zmiany schematu tylko nową migracją: `supabase migration new <nazwa> < /dev/null`, potem `supabase migration up`.
+`npm run test:db` (pgTAP, 158 asercji) i `npm run test:integration`. Zmiany schematu tylko nową migracją: `supabase migration new <nazwa> < /dev/null`, potem `supabase migration up`.

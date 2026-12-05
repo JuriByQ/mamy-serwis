@@ -2,6 +2,7 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { createClient } from "@/lib/supabase/server";
 import type { DeviceRow } from "@/modules/devices/describe";
+import type { Report } from "@/modules/diagnostics/results";
 import type { OrderStatus, Priority } from "./status";
 
 export type Order = {
@@ -21,6 +22,8 @@ export type Order = {
   };
   documents: { id: string; type: "intake" | "release"; version: number; created_at: string }[];
   order_releases: { id: string } | null;
+  /** Od najnowszego. */
+  diagnostics: Report[];
   assigned_technician: string | null;
   receiver: { name: string };
   technician: { name: string } | null;
@@ -57,6 +60,8 @@ const COLUMNS = `id, order_number, status, priority, due_date, received_at, faul
   customers(id, first_name, last_name, phone, email),
   documents(id, type, version, created_at),
   order_releases(id),
+  diagnostics(id, result, symptoms, tests_performed, findings, recommendations, corrects_id,
+    created_at, employees(name)),
   receiver:employees!service_orders_received_by_fkey(name),
   technician:employees!service_orders_assigned_technician_fkey(name),
   devices(*),
@@ -74,6 +79,7 @@ export async function getOrder(id: string): Promise<Order | null> {
     .order("position", { referencedTable: "order_parts" })
     .order("id", { referencedTable: "order_status_history" })
     .order("id", { referencedTable: "order_assignments" })
+    .order("created_at", { referencedTable: "diagnostics", ascending: false })
     .order("type", { referencedTable: "documents" })
     .order("version", { referencedTable: "documents" })
     .maybeSingle();

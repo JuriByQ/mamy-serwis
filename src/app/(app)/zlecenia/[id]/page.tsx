@@ -7,6 +7,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { displayName, extraPhone, fullName } from "@/modules/customers/display-name";
 import { describeDevice } from "@/modules/devices/describe";
 import { ACCESSORIES } from "@/modules/devices/options";
+import { ReportForm } from "@/modules/diagnostics/report-form";
+import { ReportList } from "@/modules/diagnostics/report-list";
 import { DOCUMENT_TITLES } from "@/modules/documents/describe";
 import { DocumentList } from "@/modules/documents/document-list";
 import { IssueButton } from "@/modules/documents/issue-button";
@@ -17,6 +19,7 @@ import { History } from "@/modules/orders/history";
 import { StatusForm, TechnicianForm } from "@/modules/orders/order-forms";
 import { getOrder, type Order } from "@/modules/orders/queries";
 import {
+  CLOSED,
   formatDay,
   isOverdue,
   priorityLabel,
@@ -60,6 +63,7 @@ function summary(order: Order): Section[] {
 const TABS = [
   ["", "Podsumowanie"],
   ["urzadzenie", "Urządzenie"],
+  ["diagnostyka", "Diagnostyka"],
   ["historia", "Historia"],
   ["dokumenty", "Dokumenty"],
 ] as const;
@@ -86,6 +90,33 @@ function Documents({ order }: { order: Order }) {
           </IssueButton>
         )}
       </div>
+    </div>
+  );
+}
+
+function Diagnostics({
+  order,
+  employees,
+}: {
+  order: Order;
+  employees: { id: string; name: string }[];
+}) {
+  const assigned = employees.find((employee) => employee.id === order.assigned_technician);
+  return (
+    <div className="space-y-4">
+      {CLOSED.includes(order.status) ? (
+        <p className="text-muted-foreground text-sm">
+          Zlecenie jest zamknięte, nie można dodać raportu.
+        </p>
+      ) : (
+        <ReportForm
+          orderId={order.id}
+          employees={employees}
+          technician={assigned?.id ?? ""}
+          latest={order.diagnostics[0]}
+        />
+      )}
+      <ReportList reports={order.diagnostics} />
     </div>
   );
 }
@@ -128,7 +159,7 @@ export default async function OrderPage({
   if (!order) notFound();
 
   const current = TABS.find(([key]) => key === zakladka)?.[0] ?? "";
-  const everyone = current ? [] : await listEmployees();
+  const everyone = current === "" || current === "diagnostyka" ? await listEmployees() : [];
   const employees = everyone.filter(
     (employee) => employee.is_active || employee.id === order.assigned_technician,
   );
@@ -203,13 +234,19 @@ export default async function OrderPage({
       {current === "urzadzenie" && (
         <Details sections={[{ title: "Urządzenie", rows: describeDevice(order.devices) }]} />
       )}
+      {current === "diagnostyka" && <Diagnostics order={order} employees={active} />}
       {current === "historia" && <History order={order} />}
       {current === "dokumenty" && <Documents order={order} />}
       {current === "" && (
         <>
           <Closing order={order} employees={active} />
           <div className="grid items-start gap-4 sm:grid-cols-2">
-            <StatusForm key={order.status} orderId={order.id} status={order.status} />
+            <StatusForm
+              key={order.status}
+              orderId={order.id}
+              status={order.status}
+              noFault={order.diagnostics[0]?.result === "no_fault_found"}
+            />
             <TechnicianForm
               orderId={order.id}
               current={order.assigned_technician ?? ""}

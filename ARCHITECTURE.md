@@ -1,6 +1,6 @@
 # Architektura
 
-Modularny monolit Next.js (App Router). Opisuje stan faktyczny po lokalnej części P0.10.
+Modularny monolit Next.js (App Router). Opisuje stan faktyczny po lokalnej części P0.11.
 
 ## Co jest
 
@@ -11,6 +11,7 @@ Modularny monolit Next.js (App Router). Opisuje stan faktyczny po lokalnej czę�
 | `src/modules/customers/`, `src/modules/employees/` | walidacja, odczyty, akcje i formularze; każdy odczyt i akcja woła `requireAdmin()` |
 | `src/modules/devices/`, `src/modules/intake/`, `src/modules/services/` | listy i walidacja urządzeń, formularz przyjęcia z zapisem, katalog usług, części |
 | `src/modules/orders/` | dane przyjęcia, statusy i dozwolone przejścia, listy z filtrami, wyszukiwanie, zmiana statusu i technika, historia |
+| `src/modules/diagnostics/` | raporty diagnostyczne: walidacja, zapis, formularz i lista |
 | `src/modules/documents/` | kontrola jakości, wydanie i zwrot, dokumenty: opis snapshotu, lista, kartka A4 do druku |
 | `src/proxy.ts`, `src/lib/auth/`, `src/lib/supabase/` | odświeżanie sesji i kontrola dostępu |
 | `supabase/config.toml` | lokalny Supabase `mamy-serwis`, porty `553xx` |
@@ -29,8 +30,8 @@ Model danych: `supabase/migrations/`, testy bazy w `supabase/tests/`, opis w `DA
 
 ## Zaplanowane, jeszcze niezbudowane
 
-Diagnostyka i dziennik pracy. Szczegóły w `IMPLEMENTATION_PLAN.md`.
+Dziennik pracy. Szczegóły w `IMPLEMENTATION_PLAN.md`.
 
 ## Środowiska
 
-Chmurowy projekt Supabase na osobnym koncie (`ggtgmkumhxteorjnngia`, `eu-west-1`) ma pełnić rolę Development pod nazwą `mamy-serwis`. Ma zastosowane migracje P0.4–P0.9 (bez P0.10); podgląd gałęzi na Vercelu łączy się z nim i logowanie administratora działa. Vercel: właściciel podpiął repozytorium do dwóch projektów (`mamy-serwis`, `mamyserwis`); `vercel.json` ustawia Next.js i budowanie przechodzi. Zmienne środowiskowe ma tylko `mamy-serwis`; zbędny `mamyserwis` ich nie ma. Produkcji z działającą aplikacją nie ma (`main` to P0.1).
+Chmurowy projekt Supabase na osobnym koncie (`ggtgmkumhxteorjnngia`, `eu-west-1`) ma pełnić rolę Development pod nazwą `mamy-serwis`. Ma zastosowane migracje P0.4–P0.10 (bez P0.11); podgląd gałęzi na Vercelu łączy się z nim i logowanie administratora działa. Vercel: właściciel podpiął repozytorium do dwóch projektów (`mamy-serwis`, `mamyserwis`); `vercel.json` ustawia Next.js i budowanie przechodzi. Zmienne środowiskowe ma tylko `mamy-serwis`; zbędny `mamyserwis` ich nie ma. Produkcji z działającą aplikacją nie ma (`main` to P0.1).

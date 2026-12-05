@@ -44,23 +44,21 @@ export const NEXT: Record<OrderStatus, readonly OrderStatus[]> = {
   uneconomical: [],
 };
 
-/** Dlaczego któryś krok z danego statusu nie jest jeszcze dostępny. */
-export const BLOCKED: Partial<Record<OrderStatus, string>> = {
-  diagnostics: "Kontrola jakości po diagnostyce wymaga raportu bez usterki (P0.11).",
-};
-
-/** Kroki, które zamiast listy statusów robi osobny formularz. */
+/** Czego brakuje na liście statusów i gdzie to zrobić. */
 export const HINTS: Partial<Record<OrderStatus, string>> = {
+  diagnostics:
+    "Prosto do kontroli jakości można tylko, gdy ostatni raport ma wynik „Nie stwierdzono usterki” (zakładka „Diagnostyka”).",
   quality_check: "„Gotowe do odbioru” ustawia zaliczona kontrola jakości (formularz powyżej).",
   ready_for_pickup: "Zlecenie zamyka formularz „Wydanie sprzętu” (powyżej).",
 };
 
-export const offered = (from: OrderStatus) =>
+/** `noFault`: ostatni raport diagnostyczny ma wynik `no_fault_found`. */
+export const offered = (from: OrderStatus, noFault = false) =>
   NEXT[from].filter(
     (to) =>
       to !== "ready_for_pickup" &&
       to !== "completed" &&
-      !(from === "diagnostics" && to === "quality_check"),
+      !(from === "diagnostics" && to === "quality_check" && !noFault),
   );
 
 export const needsReason = (to: OrderStatus) => to === "waiting_customer" || to === "cancelled";

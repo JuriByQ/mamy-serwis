@@ -5,7 +5,7 @@ import { startTransition, useActionState, useState, type FormEvent } from "react
 import { Button } from "@/components/ui/button";
 import { field } from "@/lib/field";
 import { changeStatus, setTechnician, type FormResult } from "./actions";
-import { BLOCKED, HINTS, needsReason, offered, STATUS_LABELS, type OrderStatus } from "./status";
+import { HINTS, needsReason, offered, STATUS_LABELS, type OrderStatus } from "./status";
 
 const label = "block text-sm font-medium";
 const box = "space-y-3 rounded-md border p-4";
@@ -41,10 +41,19 @@ function Message({
   return state.saved ? <p className="text-sm">{saved}</p> : null;
 }
 
-export function StatusForm({ orderId, status }: { orderId: string; status: OrderStatus }) {
+export function StatusForm({
+  orderId,
+  status,
+  noFault,
+}: {
+  orderId: string;
+  status: OrderStatus;
+  noFault: boolean;
+}) {
   const { state, submit, pending } = useForm(changeStatus.bind(null, orderId, status));
   const [to, setTo] = useState("");
-  const options = offered(status);
+  const options = offered(status, noFault);
+  const hint = status === "diagnostics" && noFault ? undefined : HINTS[status];
 
   return (
     <section className={box} aria-labelledby="status-heading">
@@ -74,11 +83,9 @@ export function StatusForm({ orderId, status }: { orderId: string; status: Order
           <Message state={state} pending={pending} saved="Status zapisany." />
         </form>
       ) : (
-        !HINTS[status] && <p className="text-muted-foreground text-sm">To status końcowy.</p>
+        !hint && <p className="text-muted-foreground text-sm">To status końcowy.</p>
       )}
-      {(BLOCKED[status] ?? HINTS[status]) && (
-        <p className="text-muted-foreground text-sm">{BLOCKED[status] ?? HINTS[status]}</p>
-      )}
+      {hint && <p className="text-muted-foreground text-sm">{hint}</p>}
     </section>
   );
 }

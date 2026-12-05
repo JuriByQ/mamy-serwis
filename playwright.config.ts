@@ -12,7 +12,8 @@ export default defineConfig({
     { name: "auth", testMatch: /auth\.spec\.ts/, use: { ...devices["Desktop Chrome"] } },
     {
       name: "app",
-      testMatch: /(layout|customers|employees|intake|orders|workflow|documents)\.spec\.ts/,
+      testMatch:
+        /(layout|customers|employees|intake|orders|workflow|documents|diagnostics)\.spec\.ts/,
       dependencies: ["setup"],
       use: { ...devices["Desktop Chrome"], storageState: ADMIN_STATE },
     },

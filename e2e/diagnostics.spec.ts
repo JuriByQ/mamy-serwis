@@ -1,0 +1,73 @@
+import { expect, test, type Page } from "@playwright/test";
+import { fillOrder, saveOrder, unique } from "./order-form";
+
+async function newOrder(page: Page) {
+  const id = unique();
+  await page.goto("/zlecenia/nowe");
+  await fillOrder(page, { type: "laptop", lastName: `Diagnoza${id}`, phone: `4${id}` });
+  await page.getByLabel("Naprawa", { exact: true }).check();
+  await page.getByLabel("Opis: Naprawa").fill("x");
+  await saveOrder(page);
+  const number = await page.getByRole("heading", { level: 1 }).innerText();
+  return { number, url: page.url().split("?")[0]! };
+}
+
+async function changeStatus(page: Page, label: string, note = "") {
+  await page.getByLabel("Nowy status").selectOption({ label });
+  await page.getByRole("region", { name: "Status" }).getByLabel("Notatka").fill(note);
+  await page.getByRole("button", { name: "Zmień status" }).click();
+  await expect(page.getByTestId("order-status")).toHaveText(label);
+}
+
+const form = (page: Page) => page.getByRole("region", { name: "Nowy raport" });
+const reports = (page: Page) => page.getByRole("region", { name: "Raporty" }).getByRole("article");
+
+async function addReport(page: Page, result: string, findings = "") {
+  await form(page).getByLabel("Technik").selectOption({ label: "Mateusz" });
+  await form(page).getByLabel("Wynik").selectOption({ label: result });
+  if (findings) await form(page).getByLabel("Ustalenia").fill(findings);
+  await form(page).getByRole("button", { name: "Zapisz raport" }).click();
+  await expect(form(page)).toContainText("Raport zapisany.");
+}
+
+test("T19, T20: raporty, korekta i skrót do kontroli jakości", async ({ page }) => {
+  const order = await newOrder(page);
+  await changeStatus(page, "Oczekuje na diagnostykę");
+  await changeStatus(page, "W diagnostyce");
+  await expect(page.getByLabel("Nowy status")).not.toContainText("Kontrola jakości");
+
+  await page
+    .getByRole("navigation", { name: "Zakładki zlecenia" })
+    .getByRole("link", { name: "Diagnostyka" })
+    .click();
+  await form(page).getByRole("button", { name: "Zapisz raport" }).click();
+  await expect(form(page).getByRole("alert")).toContainText("Wybierz technika.");
+
+  await addReport(page, "Możliwa naprawa", "zimny lut");
+  await expect(reports(page)).toHaveCount(1);
+
+  await form(page).getByLabel("To korekta ostatniego raportu").check();
+  await expect(form(page).getByLabel("Ustalenia")).toHaveValue("zimny lut");
+  await form(page).getByLabel("Ustalenia").fill("");
+  await addReport(page, "Nie stwierdzono usterki");
+  await expect(reports(page)).toHaveCount(2);
+  await expect(reports(page).first()).toContainText("Korekta poprzedniego raportu");
+  await expect(reports(page).last()).toContainText("zimny lut");
+  await expect(reports(page).last()).toContainText("Poprawiony nowszym wpisem");
+
+  await page.goto("/diagnostyka");
+  await expect(
+    page.getByRole("main").getByRole("link", { name: order.number }).first(),
+  ).toBeVisible();
+
+  await page.goto(order.url);
+  await changeStatus(page, "Kontrola jakości");
+});
+
+test("D22: zamknięte zlecenie nie przyjmuje raportów", async ({ page }) => {
+  const order = await newOrder(page);
+  await changeStatus(page, "Anulowane", "rezygnacja");
+  await page.goto(`${order.url}?zakladka=diagnostyka`);
+  await expect(page.getByRole("main")).toContainText("Zlecenie jest zamknięte");
+  await expect(page.getByRole("button", { name: "Zapisz raport" })).toHaveCount(0);
+});

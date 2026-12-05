@@ -31,7 +31,8 @@ export async function changeStatus(
     .object({ orderId: z.guid(), expected: status, reason: z.string().trim().max(1000) })
     .safeParse({ orderId, expected, reason: String(formData.get("reason") ?? "") });
   if (!input.success) return { error: FAILED };
-  if (!offered(input.data.expected).includes(to.data)) {
+  // Warunek raportu przed kontrolą jakości sprawdza baza.
+  if (!offered(input.data.expected, true).includes(to.data)) {
     return { error: "Takie przejście nie jest dozwolone." };
   }
   if (needsReason(to.data) && !input.data.reason) {
@@ -49,7 +50,10 @@ export async function changeStatus(
     const messages: Record<string, string> = {
       SD002: "Takie przejście nie jest dozwolone.",
       SD003: "Status zmienił się w międzyczasie. Odśwież stronę.",
-      SD004: "Ten krok nie jest jeszcze dostępny.",
+      SD004:
+        to.data === "quality_check"
+          ? "Najpierw dodaj raport z wynikiem „Nie stwierdzono usterki”."
+          : "Ten krok nie jest jeszcze dostępny.",
     };
     return { error: messages[error.code] ?? FAILED };
   }

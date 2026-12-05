@@ -98,9 +98,9 @@
 - **Zależności:** P0.9, D6, D7, D8, D9.
 
 ### P0.11 Diagnostyka
-- **Zadania:** formularz, lista, wyniki, korekta nowym wpisem.
+- **Zadania:** formularz, lista, wyniki, korekta nowym wpisem (poprawia się ostatni raport).
 - **Gotowe gdy:** T19, T20.
-- **Zależności:** P0.7.
+- **Zależności:** P0.7, D21, D22.
 
 ### P0.12 Work Logs
 - **Zadania:** formularz, typy, czas opcjonalny, korekta nowym wpisem, widok dziennika.
@@ -129,7 +129,7 @@
 
 ## Decyzje do zatwierdzenia
 
-Zatwierdzone 2026-12-05: D1–D7, D11–D16, D19, D20. Reszta czeka. D1–D10 odpowiadają pytaniom z promptu, D11–D18 wynikły z audytu.
+Zatwierdzone 2026-12-05: D1–D7, D11–D16, D19–D22. Reszta czeka. D1–D10 odpowiadają pytaniom z promptu, D11–D18 wynikły z audytu.
 
 | ID | Pytanie | Rekomendacja | Potrzebne przed |
 |---|---|---|---|
@@ -153,6 +153,8 @@ Zatwierdzone 2026-12-05: D1–D7, D11–D16, D19, D20. Reszta czeka. D1–D10 od
 | D18 | Repozytorium | prywatne `servicedesk` na koncie `JuriByQ` | P0.2 |
 | D19 | Składanie komputera | **Zatwierdzone:** usługa z listą części z cenami i sumą; zapis części razem ze zleceniem | P0.6, P0.7 |
 | D20 | Wymagane dane klienta | **Zatwierdzone:** wystarczy jedno z: imię, nazwisko, telefon, e-mail | P0.10 |
+| D21 | Obowiązkowe pola raportu | **Zatwierdzone:** tylko technik i wynik | P0.11 |
+| D22 | Kiedy można dodać raport | **Zatwierdzone:** w każdym otwartym statusie, nie po `completed`, `cancelled`, `uneconomical` | P0.11 |
 
 ## Ryzyka
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { searchArgs } from "@/modules/orders/search";
-import { BLOCKED, NEXT, needsReason, offered } from "@/modules/orders/status";
+import { HINTS, NEXT, needsReason, offered } from "@/modules/orders/status";
 
 describe("przejścia statusów w aplikacji", () => {
   it("dwadzieścia dostępnych teraz przejść", () => {
@@ -17,7 +17,7 @@ describe("przejścia statusów w aplikacji", () => {
   it("gotowość i wydanie ustawiają tylko osobne formularze", () => {
     expect(offered("quality_check")).toEqual(["in_progress", "cancelled"]);
     expect(offered("ready_for_pickup")).toEqual([]);
-    expect(BLOCKED.quality_check).toBeUndefined();
+    expect(HINTS.quality_check).toContain("formularz");
   });
 
   it("D2: notatka przy oczekiwaniu na klienta i anulowaniu", () => {

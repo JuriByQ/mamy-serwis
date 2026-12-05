@@ -737,7 +737,7 @@ Można utworzyć zlecenie dla każdego rodzaju urządzenia.
 
 ## P0.9 — Kolejki i statusy
 
-Status: PARTIAL (2026-12-05). Lokalnie DONE (T13, T17, T18, T32), chmura: migracje zastosowane, aplikacja niesprawdzona. D2 zatwierdzone. `diagnostics → quality_check` zablokowane do P0.11.
+Status: PARTIAL (2026-12-05). Lokalnie DONE (T13, T17, T18, T32), chmura: migracje zastosowane, aplikacja niesprawdzona. D2 zatwierdzone. `diagnostics → quality_check` odblokowane w P0.11.
 
 Zadania:
 - Lista wszystkich zleceń.
@@ -757,7 +757,7 @@ Niedozwolone przejścia statusów są blokowane po stronie serwera.
 
 ## P0.10 — Dokumenty A4
 
-Status: PARTIAL (2026-12-05). Lokalnie DONE (T23–T25, T31): kontrola jakości (D6), wydanie i zwrot (D7), wydruki ze snapshotu. Brakuje treści warunków przyjęcia (D8), więc dokument jej nie zawiera. D9 niezatwierdzone: tylko wydruk HTML. Chmura: migracja niezastosowana.
+Status: PARTIAL (2026-12-05). Lokalnie DONE (T23–T25, T31): kontrola jakości (D6), wydanie i zwrot (D7), wydruki ze snapshotu. Brakuje treści warunków przyjęcia (D8), więc dokument jej nie zawiera. D9 niezatwierdzone: tylko wydruk HTML. Chmura: migracja zastosowana, właściciel zgłosił, że podgląd działa.
 
 D20 (2026-12-05): klient wymaga co najmniej jednej z danych: imię, nazwisko, telefon lub e-mail.
 
@@ -777,6 +777,8 @@ Bramka:
 Zmiana danych klienta nie modyfikuje wcześniej wystawionego dokumentu.
 
 ## P0.11 — Diagnostyka
+
+Status: PARTIAL (2026-12-05). Lokalnie DONE (T19, T20). D21: obowiązkowe tylko technik i wynik. D22: raport w każdym otwartym statusie. Chmura: migracja niezastosowana.
 
 Zadania:
 - Formularz raportu.

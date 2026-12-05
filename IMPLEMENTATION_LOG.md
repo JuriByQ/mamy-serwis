@@ -173,3 +173,24 @@
 - **Problemy:** D8 bez treści warunków, więc dokument przyjęcia ich nie zawiera. D9 niezatwierdzone, przyjęto sam wydruk HTML. Zlecenia sprzed tej zmiany nie mają dokumentu; wystawia się go przyciskiem na ekranie zlecenia.
 - **Pozostałe zadania:** migracja w chmurze (po zgodzie), D8, D9, P0.11.
 - **Stan git:** commit i push gałęzi `feature/p0-10-documents` za zgodą właściciela.
+
+## 2026-12-05: P0.10 migracja w chmurze Development
+
+- **Decyzje właściciela:** zgoda na zastosowanie migracji P0.10 w projekcie `mamy-serwis`.
+- **Zakres:** próba na jednorazowej bazie, potem jedna transakcja ze strażnikiem stanu w SQL Editorze (wbudowana przeglądarka, sesja właściciela); w oknie ostrzeżenia wybrane „Run and enable RLS” (RLS i tak włącza sama migracja).
+- **Zmienione pliki:** `TEST_REPORT.md`, `SECURITY.md`, `ARCHITECTURE.md`, `SERVICEDESK_ROADMAP.md`, ten dziennik.
+- **Testy:** patrz `TEST_REPORT.md`; ekrany po zalogowaniu w podglądzie: NOT RUN.
+- **Problemy:** brak.
+- **Pozostałe zadania:** sprawdzenie ekranów w podglądzie po zalogowaniu, D8, D9, P0.11, CI, produkcja.
+- **Stan git:** bez commita (czeka na zgodę).
+- **Uzupełnienie:** właściciel zalogował się w podglądzie i zgłosił, że działa.
+
+## 2026-12-05: P0.11 Diagnostyka
+
+- **Decyzje właściciela:** D21 (w raporcie obowiązkowe tylko technik i wynik), D22 (raport w każdym otwartym statusie).
+- **Zakres:** migracja `20261205193301_diagnostics.sql` (`record_diagnostic`); zakładka „Diagnostyka”, ekran `/diagnostyka`, korekta ostatniego raportu, przejście `diagnostics → quality_check` po wyniku `no_fault_found`.
+- **Zmienione pliki:** migracja, `src/modules/diagnostics/` (nowy), moduł `orders`, strony zlecenia i diagnostyki, testy, dokumentacja, plan `docs/superpowers/plans/2026-12-05-p0-11-diagnostics.md`.
+- **Testy:** patrz `TEST_REPORT.md`: PASS lokalnie; chmura i CI: NOT RUN.
+- **Problemy:** brak.
+- **Pozostałe zadania:** migracja P0.11 w chmurze (po zgodzie), P0.12, D8, D9, D17, CI, produkcja.
+- **Stan git:** commit i push gałęzi `feature/p0-11-diagnostics` za zgodą właściciela.

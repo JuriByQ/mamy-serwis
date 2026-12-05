@@ -1,6 +1,6 @@
 # Bezpieczeństwo
 
-Stan po P0.10 (lokalnie). Opisuje to, co istnieje.
+Stan po P0.11 (lokalnie). Opisuje to, co istnieje.
 
 ## Dostęp
 
@@ -26,6 +26,7 @@ Każdy przyszły odczyt danych i akcja serwerowa muszą same wołać `requireAdm
 - Zlecenia i przypisania zapisują tylko funkcje `security definer`; sprawdzone, że `anon`, konto bez roli i konto z rolą w `user_metadata` dostają `42501`.
 - Status zmienia wyłącznie `change_order_status`; bezpośredni `update` przez Data API dostaje `42501`, także dla administratora. Widok i wyszukiwarka działają z prawami pytającego, więc obowiązuje RLS.
 - Kontrolę jakości, wydanie i dokumenty zapisują tylko funkcje `security definer` (P0.10). Funkcji tworzącej zlecenie bez dokumentu i funkcji kopii danych nie da się wywołać z API.
+- Raporty diagnostyczne zapisuje tylko `record_diagnostic` (`security definer`, kontrola roli, tylko otwarte zlecenie).
 - Dokument przechowuje kopię danych klienta z chwili wystawienia i nie można go zmienić ani usunąć. Ma to znaczenie przy anonimizacji (D17).
 
 ### Ograniczenia
@@ -36,9 +37,9 @@ Każdy przyszły odczyt danych i akcja serwerowa muszą same wołać `requireAdm
 
 ## Chmura (projekt Development `mamy-serwis`), stan z 2026-12-05
 
-- Migracje P0.4–P0.9 zastosowane; RLS na 14 tabelach, `anon` bez uprawnień do tabel i funkcji aplikacji.
+- Migracje P0.4–P0.10 zastosowane; RLS na 16 tabelach, `anon` bez uprawnień do tabel i funkcji aplikacji.
 - Wyłączone: rejestracja nowych użytkowników, logowania anonimowe, ręczne łączenie kont. Minimalna długość hasła: 12. Potwierdzanie e-maila włączone.
-- Security Advisor: 0 błędów, 3 ostrzeżenia „zalogowany może wywołać funkcję `security definer`” (`create_service_order`, `assign_technician`, `change_order_status`). Zamierzone: każda sprawdza w środku `auth.uid()` i rolę admina.
+- Security Advisor: 0 błędów, 7 ostrzeżeń. Sześć to „zalogowany może wywołać funkcję `security definer`” (`create_service_order`, `assign_technician`, `change_order_status`, `issue_document`, `record_quality_check`, `release_order`). Zamierzone: każda sprawdza w środku `auth.uid()` i rolę admina. Siódme to wyłączona ochrona przed hasłami z wycieków.
 - Ochrona przed hasłami z wycieków wymaga planu Pro: niewłączona.
 - Jedno konto, potwierdzone, z rolą admina w `app_metadata`. Założył je właściciel; hasła nie znamy.
 

@@ -1,5 +1,39 @@
 # Raport testów
 
+## P0.11 (lokalnie), 2026-12-05, gałąź `feature/p0-11-diagnostics`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| TypeScript, lint, build | PASS | kod 0 |
+| Format | PASS | pierwszy przebieg zgłosił `playwright.config.ts`; po `prettier --write` czysto |
+| Unit | PASS | 101/101 |
+| Testy bazy (pgTAP) | PASS | 158/158 |
+| Czysta baza od zera | PASS | wszystkie migracje, pgTAP 158/158 przez `psql` w kontenerze; stos usunięty |
+| Integration | PASS | 44/44 |
+| E2E (Chromium) | PASS | 60/60 |
+| Widok 1100 px i 390 px | PASS | zakładka i lista, długi ciąg bez spacji; bez poziomego przewijania i błędów konsoli |
+| Chmura, CI | NOT RUN | |
+
+| Test | Wynik |
+|---|---|
+| T19 dodanie diagnostyki, T20 kolejne raporty bez nadpisywania | PASS lokalnie |
+
+Testy unit i pgTAP były czerwone przed kodem; E2E napisano przed kodem, uruchomiono po nim.
+
+## Chmura Development, migracja P0.10, 2026-12-05
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| Plik migracji na jednorazowej bazie ze stanem P0.9 i klientem | PASS | zastosowany, ponowne uruchomienie odrzucone przez strażnika, pgTAP 140/140 |
+| Tekst w edytorze Supabase przed uruchomieniem | PASS | skrót SHA-256 (bez białych znaków) zgodny z plikiem |
+| Migracja w chmurze | PASS | 7 wersji w `supabase_migrations.schema_migrations` |
+| Zgodność schematu z czystą bazą z repozytorium | PASS | identyczne skróty kolumn, polityk, 18 funkcji, 38 wyzwalaczy i praw `authenticated` |
+| Dostęp `anon`, RLS | PASS | 0 uprawnień, 0 tabel bez RLS |
+| Dane | PASS | nadal 1 klient, 1 zlecenie, 4 pracowników, 4 usługi |
+| Security Advisor | PASS z uwagami | 0 błędów, 7 ostrzeżeń (`SECURITY.md`) |
+| Podgląd gałęzi na Vercelu | PASS | zgłoszone przez właściciela po zalogowaniu: „działa” (nie podano, które ekrany) |
+| pgTAP w chmurze, próby przez Data API | NOT RUN | |
+
 ## P0.10 (lokalnie), 2026-12-05, gałąź `feature/p0-10-documents`
 
 | Sprawdzenie | Wynik | Dowód |
