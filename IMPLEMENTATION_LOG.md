@@ -1,0 +1,44 @@
+# ServiceDesk 2.0: dziennik prac
+
+## 2026-12-05: audyt i plan (przed P0.1)
+
+- **Zakres:** audyt folderu, dysku, GitHub, Vercel, Supabase i narzędzi; zapis roadmapy z czatu; raport i plan.
+- **Zmienione pliki:** `SERVICEDESK_ROADMAP.md`, `AUDIT_REPORT.md`, `IMPLEMENTATION_PLAN.md`, `IMPLEMENTATION_LOG.md` (wszystkie nowe).
+- **Testy aplikacji:** TypeScript, lint, build, unit, integration, E2E, security: NOT RUN (brak aplikacji).
+- **Problemy:** brak istniejącego repozytorium; luki G1–G13; TypeScript 7 poza zakresem narzędzi lint; porty Supabase zajęte przez YoFit; limit darmowych projektów Supabase.
+- **Pozostałe zadania:** zgoda na P0.1; decyzje D1–D18.
+
+## 2026-12-05: poprawki specyfikacji po decyzjach (przed P0.1)
+
+- **Zakres:** zatwierdzone D11, D12, D16, tabele `quality_checks` i `order_releases`, TypeScript 6.0.3, osobne porty; użytek prywatny.
+- **Zmienione pliki:** `SERVICEDESK_ROADMAP.md` (1.1), `docs/SERVICEDESK_ROADMAP_v1.0.md` (kopia oryginału), `IMPLEMENTATION_PLAN.md`, `AUDIT_REPORT.md`, `IMPLEMENTATION_LOG.md`.
+- **Testy aplikacji:** NOT RUN (brak aplikacji). Dodane do zakresu T31, T32.
+- **Pozostałe zadania:** zgoda na P0.1; pola D6 i D7; D1–D5, D8–D10, D13–D15, D17, D18; konto Supabase.
+
+## 2026-12-05: drugie połączenie Supabase (przed P0.1)
+
+- **Zakres:** dodane połączenie MCP `supabase-servicedesk` (zakres lokalny, tylko ten folder, funkcje `account,database,debugging,development,docs`); właściciel autoryzował logowanie w przeglądarce. Zapisany prompt roboczy.
+- **Zmienione pliki:** `~/.claude.json` (przez `claude mcp add`), `docs/SERVICEDESK_PROMPT.md` (nowy), `IMPLEMENTATION_LOG.md`.
+- **Weryfikacja:** `claude mcp get` pokazuje „Connected”. Którą organizację widzi połączenie: NEEDS VERIFICATION (narzędzia niedostępne w sesji, w której je dodano).
+- **Pozostałe zadania:** sprawdzić organizację w nowej sesji; po zgodzie utworzyć `servicedesk-dev`; zawęzić adres do `project_ref`.
+
+## 2026-12-05: weryfikacja połączenia `supabase-servicedesk` (przed P0.1)
+
+- **Zakres:** tylko odczyt przez MCP `supabase-servicedesk` (lista organizacji, plan, lista projektów, tabele i migracje istniejącego projektu, dokumentacja limitów). W Supabase nic nie utworzono, nie zmieniono ani nie usunięto.
+- **Organizacja:** `JuriByQ` (`ypimlogmslfckmjnhacw`), plan `free`. Jedyna widoczna.
+- **Projekty:** jeden, `JuriByQ's Project` (`ggtgmkumhxteorjnngia`), `eu-west-1`, `ACTIVE_HEALTHY`, PostgreSQL 17, utworzony 2026-12-05T13:40Z. Brak tabel w schemacie `public`, brak migracji. Pozostałych schematów, Auth i Storage nie sprawdzano.
+- **YoFit:** na liście brak organizacji i projektu o tej nazwie, więc nie stwierdzono błędu autoryzacji.
+- **Limit planu Free** (dokumentacja Supabase, „Billing FAQ”): dwa aktywne darmowe projekty, liczone dla właścicieli i administratorów; wstrzymane się nie liczą.
+- **Zmienione pliki:** `IMPLEMENTATION_LOG.md`.
+- **Testy aplikacji:** NOT RUN (brak aplikacji).
+- **Propozycja (czeka na zgodę):** zamiast tworzyć nowy projekt, użyć istniejącego jako `servicedesk-dev` (zmiana nazwy w panelu), a drugie miejsce zostawić na produkcję.
+- **Pozostałe zadania:** decyzja o `servicedesk-dev`; potem zawęzić adres MCP do `project_ref`; zgoda na P0.1; pozostałe decyzje z planu.
+
+## 2026-12-05: P0.1 Bootstrap
+
+- **Decyzje właściciela:** kontynuować; projekt ma się nazywać `mamy-serwis` (istniejący projekt Supabase jako Development).
+- **Zakres:** `git init` (gałąź `main`, bez commitu), Next.js 16.5.0, TypeScript 6.0.3, Tailwind 4, shadcn/ui, ESLint 9, Prettier, Vitest, Playwright, 10 tras z polską nawigacją, strona 404.
+- **Zmienione pliki:** `package.json`, `package-lock.json`, konfiguracje w katalogu głównym, `src/`, `tests/`, `e2e/`, `.claude/launch.json`, `README.md`, `ARCHITECTURE.md`, `TEST_REPORT.md`, plan `docs/superpowers/plans/2026-12-05-p0-1-bootstrap.md`, roadmapa i plan.
+- **Testy:** typecheck, lint, format, build PASS; unit 9/9; E2E 13/13; widok sprawdzony na szerokości komputera i 375 px.
+- **Problemy:** zmiana nazwy projektu Supabase czeka na logowanie właściciela w panelu; menu na telefonie zajmuje około 45% ekranu (do poprawy przy P0.8); nieużywane jeszcze `src/modules/`.
+- **Pozostałe zadania:** commit i gałąź `develop`; P0.3 (potrzebne lokalne Supabase na portach `553xx`), przed P0.4 decyzja D1.
