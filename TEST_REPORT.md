@@ -1,5 +1,25 @@
 # Raport testów
 
+## P0.9 (lokalnie), 2026-12-05, gałąź `feature/p0-9-queues`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| TypeScript, lint, format, build | PASS | kod 0 |
+| Unit | PASS | 85/85 |
+| Testy bazy (pgTAP) | PASS | 110/110 |
+| Czysta baza od zera | PASS | wszystkie migracje, pgTAP 110/110 przez `psql` w kontenerze; stos usunięty |
+| Integration | PASS | 39/39 |
+| E2E (Chromium) | PASS | 53/53 |
+| Widok 1100 px i 390 px | PASS | panel, lista, kolejki, zlecenie, historia; bez poziomego przewijania i błędów konsoli |
+| Baza Development w chmurze, CI | NOT RUN | |
+
+| Test | Wynik |
+|---|---|
+| T13 kolejka nieprzypisanych, T17 historia technika, T18 historia statusów | PASS lokalnie |
+| T32 przejścia statusów | PASS lokalnie (pełna tabela 11×11 na bazie) |
+
+Testy unit i pgTAP były czerwone przed kodem; E2E napisano przed kodem, uruchomiono po nim. Testy integracyjne statusów dopisano po funkcjach.
+
 ## P0.8 (lokalnie), 2026-12-05, gałąź `feature/p0-8-intake`
 
 | Sprawdzenie | Wynik | Dowód |

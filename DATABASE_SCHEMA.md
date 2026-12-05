@@ -49,16 +49,35 @@ Zapisy do pozostałych tabel idą przez funkcje PostgreSQL; kolejne dojdą w swo
 
 ## Funkcje dostępne przez Data API
 
-Obie są `security definer` z pustym `search_path`, sprawdzają `auth.uid()` i rolę admina, a `execute` ma tylko `authenticated`.
+Funkcje zapisujące są `security definer` z pustym `search_path`, sprawdzają `auth.uid()` i rolę admina, a `execute` ma tylko `authenticated`.
 
 | Funkcja | Działanie |
 |---|---|
 | `create_service_order(p_idempotency_key uuid, p_payload jsonb)` → `order_id`, `order_number` | w jednej transakcji: klient (istniejący lub nowy), numer, zlecenie, urządzenie, usługi, historia, przypisanie, części; audyt robią wyzwalacze |
 | `assign_technician(p_order_id uuid, p_employee_id uuid)` → `boolean` | D4: ten sam technik nic nie zmienia (`false`), zmiana zamyka stary wpis i otwiera nowy, `null` zdejmuje przypisanie |
+| `change_order_status(p_order_id uuid, p_expected_from order_status, p_to order_status, p_reason text)` | blokuje wiersz, sprawdza oczekiwany status i listę przejść, zapisuje historię z autorem; notatka obowiązkowa dla `waiting_customer` i `cancelled` |
+| `search_orders(p_text text, p_digits text)` → wiersze `order_list` | `security invoker`; numer zlecenia, nazwisko, producent i model, numer seryjny (dosłownie, bez znaków wieloznacznych) oraz cyfry telefonu |
+
+Widok `order_list` (`security_invoker = true`) łączy zlecenie, klienta, urządzenie i technika; odczyt tylko `authenticated`, wiersze filtruje RLS.
+
+### Przejścia statusów
+
+| Z | Do |
+|---|---|
+| `received` | `waiting_diagnostics`, `cancelled` |
+| `waiting_diagnostics` | `diagnostics`, `cancelled` |
+| `diagnostics` | `waiting_customer`, `waiting_parts`, `in_progress`, `uneconomical`, `quality_check`¹, `cancelled` |
+| `waiting_customer` | `in_progress`, `uneconomical`, `cancelled` |
+| `waiting_parts` | `in_progress`, `cancelled` |
+| `in_progress` | `waiting_parts`, `waiting_customer`, `quality_check`, `cancelled` |
+| `quality_check` | `in_progress`, `ready_for_pickup`², `cancelled` |
+| `ready_for_pickup` | `completed`² |
+
+¹ tylko gdy ostatni raport diagnostyczny ma wynik `no_fault_found` (raporty z ekranu dopiero w P0.11). ² zablokowane (`SD004`) do P0.10.
 
 `p_payload`: `customer_id` albo `customer`, `received_by`, `technician`, `fault_description`, `priority`, `due_date`, `device` (kolumny `devices`), `services` (`code`, `description`), `parts`. W bazie zostaje tylko skrót SHA-256 treści.
 
-Błędy: `42501` brak uprawnień, `SD001` klucz użyty z inną treścią, `SD002` błędne dane; naruszenia ograniczeń zwracają standardowe kody PostgreSQL. Cała próba jest wtedy wycofana.
+Błędy: `42501` brak uprawnień, `SD001` klucz użyty z inną treścią, `SD002` błędne dane lub niedozwolone przejście, `SD003` status zmienił się w międzyczasie, `SD004` krok jeszcze zablokowany; naruszenia ograniczeń zwracają standardowe kody PostgreSQL. Cała próba jest wtedy wycofana.
 
 Numer: `private.next_order_number()` zwiększa `monthly_counters` jednym `insert … on conflict`, według `Europe/Warsaw`.
 
@@ -76,12 +95,12 @@ Numer: `private.next_order_number()` zwiększa `monthly_counters` jednym `insert
 
 ## Do domknięcia w etapach z zapisem
 
-- kontrola przejść statusów (P0.9);
+- zapis kontroli jakości i wydania, odblokowanie `ready_for_pickup` i `completed` (P0.10);
 - `corrects_id` ma wskazywać wpis tego samego zlecenia;
-- czy wolno zmieniać technika po zamknięciu zlecenia (dziś funkcja tego nie blokuje, P0.9);
+- czy wolno zmieniać technika po zamknięciu zlecenia (dziś funkcja tego nie blokuje; do decyzji właściciela);
 - pola urządzenia spoza typu odrzuca schemat aplikacji, nie baza;
 - prywatny bucket Storage dla dokumentów, jeśli będzie potrzebny (D9).
 
 ## Sprawdzanie
 
-`npm run test:db` (pgTAP, 92 asercje) i `npm run test:integration`. Zmiany schematu tylko nową migracją: `supabase migration new <nazwa> < /dev/null`, potem `supabase migration up`.
+`npm run test:db` (pgTAP, 110 asercji) i `npm run test:integration`. Zmiany schematu tylko nową migracją: `supabase migration new <nazwa> < /dev/null`, potem `supabase migration up`.

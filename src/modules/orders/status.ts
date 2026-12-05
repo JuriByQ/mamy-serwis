@@ -22,7 +22,48 @@ export type Priority = (typeof PRIORITIES)[number]["value"];
 export const priorityLabel = (value: Priority) =>
   PRIORITIES.find((item) => item.value === value)!.label;
 
-const NEVER_OVERDUE: readonly OrderStatus[] = [
+/** Przejścia ze specyfikacji; te same pilnuje `change_order_status` w bazie. */
+export const NEXT: Record<OrderStatus, readonly OrderStatus[]> = {
+  received: ["waiting_diagnostics", "cancelled"],
+  waiting_diagnostics: ["diagnostics", "cancelled"],
+  diagnostics: [
+    "waiting_customer",
+    "waiting_parts",
+    "in_progress",
+    "uneconomical",
+    "quality_check",
+    "cancelled",
+  ],
+  waiting_customer: ["in_progress", "uneconomical", "cancelled"],
+  waiting_parts: ["in_progress", "cancelled"],
+  in_progress: ["waiting_parts", "waiting_customer", "quality_check", "cancelled"],
+  quality_check: ["in_progress", "ready_for_pickup", "cancelled"],
+  ready_for_pickup: ["completed"],
+  completed: [],
+  cancelled: [],
+  uneconomical: [],
+};
+
+/** Dlaczego któryś krok z danego statusu nie jest jeszcze dostępny. */
+export const BLOCKED: Partial<Record<OrderStatus, string>> = {
+  diagnostics: "Kontrola jakości po diagnostyce wymaga raportu bez usterki (P0.11).",
+  quality_check: "„Gotowe do odbioru” pojawi się razem z zapisem kontroli jakości (P0.10).",
+  ready_for_pickup: "Wydanie klientowi powstanie na etapie P0.10.",
+};
+
+export const offered = (from: OrderStatus) =>
+  NEXT[from].filter(
+    (to) =>
+      to !== "ready_for_pickup" &&
+      to !== "completed" &&
+      !(from === "diagnostics" && to === "quality_check"),
+  );
+
+export const needsReason = (to: OrderStatus) => to === "waiting_customer" || to === "cancelled";
+
+export const CLOSED: readonly OrderStatus[] = ["completed", "cancelled", "uneconomical"];
+
+export const NEVER_OVERDUE: readonly OrderStatus[] = [
   "ready_for_pickup",
   "completed",
   "cancelled",

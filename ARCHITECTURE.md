@@ -1,6 +1,6 @@
 # Architektura
 
-Modularny monolit Next.js (App Router). Opisuje stan faktyczny po lokalnej części P0.8.
+Modularny monolit Next.js (App Router). Opisuje stan faktyczny po lokalnej części P0.9.
 
 ## Co jest
 
@@ -10,10 +10,10 @@ Modularny monolit Next.js (App Router). Opisuje stan faktyczny po lokalnej czę�
 | `src/app/logowanie/`, `src/modules/auth/` | ekran, formularz i akcje logowania i wylogowania |
 | `src/modules/customers/`, `src/modules/employees/` | walidacja, odczyty, akcje i formularze; każdy odczyt i akcja woła `requireAdmin()` |
 | `src/modules/devices/`, `src/modules/intake/`, `src/modules/services/` | listy i walidacja urządzeń, formularz przyjęcia z zapisem, katalog usług, części |
-| `src/modules/orders/` | dane przyjęcia, statusy i przeterminowanie, odczyt zlecenia |
+| `src/modules/orders/` | dane przyjęcia, statusy i dozwolone przejścia, listy z filtrami, wyszukiwanie, zmiana statusu i technika, historia |
 | `src/proxy.ts`, `src/lib/auth/`, `src/lib/supabase/` | odświeżanie sesji i kontrola dostępu |
 | `supabase/config.toml` | lokalny Supabase `mamy-serwis`, porty `553xx` |
-| `src/components/` | `AppShell`, `SidebarNav`, `ModulePlaceholder`, `ui/` (shadcn, baza Base UI) |
+| `src/components/` | `AppShell`, `GlobalSearch`, `SidebarNav`, `ModulePlaceholder`, `ui/` (shadcn, baza Base UI) |
 | `src/lib/` | `navigation.ts` (pozycje menu i `activeHref`), `utils.ts` |
 | `tests/unit/`, `e2e/` | Vitest i Playwright |
 
@@ -27,7 +27,7 @@ Model danych: `supabase/migrations/`, testy bazy w `supabase/tests/`, opis w `DA
 
 ## Zaplanowane, jeszcze niezbudowane
 
-Reguły spójności (numeracja, tworzenie zleceń, statusy, przypisania, wydanie) jako funkcje PostgreSQL, Server Actions z walidacją Zod. Szczegóły w `IMPLEMENTATION_PLAN.md`.
+Kontrola jakości i wydanie z dokumentem jako funkcje PostgreSQL, diagnostyka i dziennik pracy. Szczegóły w `IMPLEMENTATION_PLAN.md`.
 
 ## Środowiska
 

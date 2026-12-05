@@ -5,7 +5,10 @@ import { notFound } from "next/navigation";
 import { Details, type Section } from "@/components/details";
 import { displayName } from "@/modules/customers/display-name";
 import { describeDevice } from "@/modules/devices/describe";
+import { listEmployees } from "@/modules/employees/queries";
 import { describeParts } from "@/modules/intake/describe-part";
+import { History } from "@/modules/orders/history";
+import { StatusForm, TechnicianForm } from "@/modules/orders/order-forms";
 import { getOrder, type Order } from "@/modules/orders/queries";
 import {
   formatDay,
@@ -48,6 +51,12 @@ function summary(order: Order): Section[] {
   return sections;
 }
 
+const TABS = [
+  ["", "Podsumowanie"],
+  ["urzadzenie", "Urządzenie"],
+  ["historia", "Historia"],
+] as const;
+
 export default async function OrderPage({
   params,
   searchParams,
@@ -59,7 +68,12 @@ export default async function OrderPage({
   const order = await getOrder(id);
   if (!order) notFound();
 
-  const device = zakladka === "urzadzenie";
+  const current = zakladka === "urzadzenie" || zakladka === "historia" ? zakladka : "";
+  const employees = current
+    ? []
+    : (await listEmployees()).filter(
+        (employee) => employee.is_active || employee.id === order.assigned_technician,
+      );
   const tab = (active: boolean) =>
     cn("flex min-h-11 items-center border-b-2 px-3 text-sm", {
       "border-primary font-semibold": active,
@@ -75,7 +89,9 @@ export default async function OrderPage({
       )}
       <h1 className="text-lg font-semibold break-all sm:text-2xl">{order.order_number}</h1>
       <p className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="rounded-md border px-2 py-1">{STATUS_LABELS[order.status]}</span>
+        <span data-testid="order-status" className="rounded-md border px-2 py-1">
+          {STATUS_LABELS[order.status]}
+        </span>
         <span className="rounded-md border px-2 py-1">{priorityLabel(order.priority)}</span>
         {isOverdue(order.due_date, order.status, todayInWarsaw()) && (
           <span className="border-destructive text-destructive rounded-md border px-2 py-1">
@@ -86,28 +102,39 @@ export default async function OrderPage({
           {displayName(order.customers)}
         </Link>
         <span>{order.customers.phone}</span>
+        <span data-testid="order-technician" className="text-muted-foreground">
+          Technik: {order.technician?.name ?? "brak"}
+        </span>
       </p>
-      <nav aria-label="Zakładki zlecenia" className="flex border-b">
-        <Link
-          href={`/zlecenia/${order.id}`}
-          className={tab(!device)}
-          aria-current={!device ? "true" : undefined}
-        >
-          Podsumowanie
-        </Link>
-        <Link
-          href={`/zlecenia/${order.id}?zakladka=urzadzenie`}
-          className={tab(device)}
-          aria-current={device ? "true" : undefined}
-        >
-          Urządzenie
-        </Link>
+      <nav aria-label="Zakładki zlecenia" className="flex flex-wrap border-b">
+        {TABS.map(([key, label]) => (
+          <Link
+            key={key}
+            href={key ? `/zlecenia/${order.id}?zakladka=${key}` : `/zlecenia/${order.id}`}
+            className={tab(current === key)}
+            aria-current={current === key ? "true" : undefined}
+          >
+            {label}
+          </Link>
+        ))}
       </nav>
-      <Details
-        sections={
-          device ? [{ title: "Urządzenie", rows: describeDevice(order.devices) }] : summary(order)
-        }
-      />
+      {current === "urzadzenie" && (
+        <Details sections={[{ title: "Urządzenie", rows: describeDevice(order.devices) }]} />
+      )}
+      {current === "historia" && <History order={order} />}
+      {current === "" && (
+        <>
+          <div className="grid items-start gap-4 sm:grid-cols-2">
+            <StatusForm key={order.status} orderId={order.id} status={order.status} />
+            <TechnicianForm
+              orderId={order.id}
+              current={order.assigned_technician ?? ""}
+              employees={employees}
+            />
+          </div>
+          <Details sections={summary(order)} />
+        </>
+      )}
     </section>
   );
 }

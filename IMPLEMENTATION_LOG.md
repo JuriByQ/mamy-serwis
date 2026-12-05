@@ -108,3 +108,13 @@
 - **Pozostałe zadania:** chmura (P0.2); D2 przed P0.9.
 - **Stan git:** commit i push gałęzi `feature/p0-8-intake` za zgodą właściciela.
 
+
+## 2026-12-05: P0.9 Kolejki, statusy, wyszukiwarka, panel, część lokalna
+
+- **Decyzje właściciela:** D2 zatwierdzone: `waiting_customer` to dowolna oczekiwana decyzja klienta, z krótką notatką. Gałąź P0.8 wypchnięta.
+- **Zakres:** `change_order_status`, widok `order_list`, `search_orders`; lista z filtrami, nieprzypisane, kolejki techników, zmiana statusu i technika, historia, wyszukiwarka z Ctrl/Cmd+K, panel główny. Przyjęte założenia: „Realizowane” to `in_progress`; „Do zwrotu” to `cancelled` i `uneconomical` (do czasu zapisu wydania w P0.10).
+- **Zmienione pliki:** `supabase/migrations/20261205160636_workflow.sql`, `supabase/tests/workflow.test.sql`, `tests/unit/workflow.test.ts`, `tests/integration/workflow.test.ts`, `e2e/workflow.spec.ts`, `playwright.config.ts`, `src/modules/orders/`, `src/components/global-search.tsx`, `src/components/app-shell.tsx`, strony `/`, `zlecenia`, `zlecenia/nieprzypisane`, `zlecenia/[id]`, `kolejki`, plan P0.9, dokumentacja.
+- **Testy:** typecheck, lint, format, build PASS; unit 85/85; pgTAP 110/110 (także na czystej bazie); integration 39/39; E2E 53/53.
+- **Problemy:** dwa błędy w sortowaniu testu pgTAP; funkcja `async` zwracająca zapytanie wykonywała je za wcześnie (wykryte przez typy); kolejki miały wspólny limit, przez który duża liczba nieprzypisanych mogła ukryć przypisane (teraz osobne zapytanie na technika). Wszystko poprawione.
+- **Pozostałe zadania:** chmura (P0.2); D6–D9 przed P0.10; decyzja, czy wolno zmieniać technika w zamkniętym zleceniu.
+- **Stan git:** commit i push gałęzi `feature/p0-9-queues` za zgodą właściciela.

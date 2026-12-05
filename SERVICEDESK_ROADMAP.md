@@ -737,6 +737,8 @@ Można utworzyć zlecenie dla każdego rodzaju urządzenia.
 
 ## P0.9 — Kolejki i statusy
 
+Status: PARTIAL (2026-12-05). Lokalnie DONE (T13, T17, T18, T32), chmura NOT DONE. D2 zatwierdzone. „Gotowe do odbioru” i „Wydane” zablokowane do P0.10, `diagnostics → quality_check` do P0.11.
+
 Zadania:
 - Lista wszystkich zleceń.
 - Filtry.

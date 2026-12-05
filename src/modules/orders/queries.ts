@@ -13,8 +13,22 @@ export type Order = {
   received_at: string;
   fault_description: string;
   customers: { id: string; first_name: string | null; last_name: string; phone: string };
+  assigned_technician: string | null;
   receiver: { name: string };
   technician: { name: string } | null;
+  order_status_history: {
+    id: number;
+    from_status: OrderStatus | null;
+    to_status: OrderStatus;
+    reason: string | null;
+    created_at: string;
+  }[];
+  order_assignments: {
+    id: number;
+    assigned_at: string;
+    unassigned_at: string | null;
+    employees: { name: string };
+  }[];
   devices: DeviceRow;
   order_services: { description: string; service_catalog: { name: string } }[];
   order_parts: {
@@ -29,6 +43,9 @@ export type Order = {
 };
 
 const COLUMNS = `id, order_number, status, priority, due_date, received_at, fault_description,
+  assigned_technician,
+  order_status_history(id, from_status, to_status, reason, created_at),
+  order_assignments(id, assigned_at, unassigned_at, employees(name)),
   customers(id, first_name, last_name, phone),
   receiver:employees!service_orders_received_by_fkey(name),
   technician:employees!service_orders_assigned_technician_fkey(name),
@@ -45,6 +62,8 @@ export async function getOrder(id: string): Promise<Order | null> {
     .select(COLUMNS)
     .eq("id", id)
     .order("position", { referencedTable: "order_parts" })
+    .order("id", { referencedTable: "order_status_history" })
+    .order("id", { referencedTable: "order_assignments" })
     .maybeSingle();
   if (error) throw new Error("Nie udało się odczytać zlecenia.");
   return data as unknown as Order | null;

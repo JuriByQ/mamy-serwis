@@ -1,3 +1,4 @@
+import { GlobalSearch } from "@/components/global-search";
 import { SidebarNav } from "@/components/sidebar-nav";
 import { Button } from "@/components/ui/button";
 import { logout } from "@/modules/auth/actions";
@@ -14,7 +15,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </form>
         </SidebarNav>
       </aside>
-      <main className="min-w-0 flex-1 p-4 md:p-8">{children}</main>
+      <div className="min-w-0 flex-1">
+        <header className="px-4 pt-4 md:px-8 md:pt-6 print:hidden">
+          <GlobalSearch />
+        </header>
+        <main className="p-4 md:p-8">{children}</main>
+      </div>
     </div>
   );
 }

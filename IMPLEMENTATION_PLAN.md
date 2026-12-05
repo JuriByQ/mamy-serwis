@@ -7,7 +7,7 @@
 **Stos:** Next.js App Router, TypeScript strict, Tailwind, shadcn/ui, React Hook Form, Zod, Supabase (PostgreSQL, Auth, Storage), Vitest, Playwright, GitHub, Vercel.
 **Specyfikacja:** `SERVICEDESK_ROADMAP.md` w wersji 1.1. **Stan wyjściowy:** `AUDIT_REPORT.md`.
 
-**Aktualny etap:** P0.1 DONE. P0.3–P0.8 DONE lokalnie, chmura NOT DONE. Następny: P0.2 (CI, Vercel, chmura) i P0.9 (czeka na D2). D18 rozstrzygnięte: publiczne repozytorium `JuriByQ/mamy-serwis`.
+**Aktualny etap:** P0.1 DONE. P0.3–P0.9 DONE lokalnie, chmura NOT DONE. Następny: P0.2 (CI, Vercel, chmura) i P0.10 (czeka na D6–D9). D18 rozstrzygnięte: publiczne repozytorium `JuriByQ/mamy-serwis`.
 
 ## Zasady obowiązujące w każdym etapie
 
@@ -134,7 +134,7 @@ Zatwierdzone 2026-12-05: D1, D3, D4, D5, D11, D13, D12, D14, D15, D16, D19 oraz 
 | ID | Pytanie | Rekomendacja | Potrzebne przed |
 |---|---|---|---|
 | D1 | Wartości `data_policy` | **Zatwierdzone:** `preserve`, `erase_allowed`, `not_applicable`, wybór obowiązkowy | P0.4 |
-| D2 | Znaczenie `waiting_customer` | dowolna decyzja klienta, obowiązkowa notatka | P0.9 |
+| D2 | Znaczenie `waiting_customer` | **Zatwierdzone:** dowolna decyzja klienta (koszt, sposób naprawy, dane), obowiązkowa notatka | P0.9 |
 | D3 | Nieaktywni pracownicy | **Zatwierdzone:** niewybieralni w nowych wpisach, widoczni w historii | P0.5 |
 | D4 | Przypisania | **Zatwierdzone:** ten sam aktywny technik nic nie zmienia, powrót to nowy wpis, zdjęcie przypisania zamyka wpis | P0.7 |
 | D5 | Technik przy przyjęciu | **Zatwierdzone:** opcjonalny | P0.8 |

@@ -1,0 +1,81 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { requireAdmin } from "@/lib/auth/require-admin";
+import { createClient } from "@/lib/supabase/server";
+import { needsReason, offered, STATUS_LABELS, type OrderStatus } from "./status";
+
+export type FormResult = { error?: string; saved?: boolean };
+
+const status = z.enum(Object.keys(STATUS_LABELS) as [OrderStatus, ...OrderStatus[]]);
+const FAILED = "Nie udało się zapisać. Spróbuj ponownie.";
+
+function refresh(id: string) {
+  revalidatePath(`/zlecenia/${id}`);
+  revalidatePath("/zlecenia");
+  revalidatePath("/kolejki");
+  revalidatePath("/");
+}
+
+export async function changeStatus(
+  orderId: string,
+  expected: OrderStatus,
+  _previous: FormResult,
+  formData: FormData,
+): Promise<FormResult> {
+  await requireAdmin();
+  const to = status.safeParse(formData.get("to"));
+  if (!to.success) return { error: "Wybierz nowy status." };
+  const input = z
+    .object({ orderId: z.guid(), expected: status, reason: z.string().trim().max(1000) })
+    .safeParse({ orderId, expected, reason: String(formData.get("reason") ?? "") });
+  if (!input.success) return { error: FAILED };
+  if (!offered(input.data.expected).includes(to.data)) {
+    return { error: "Takie przejście nie jest dozwolone." };
+  }
+  if (needsReason(to.data) && !input.data.reason) {
+    return { error: "Dodaj notatkę: bez niej nie można ustawić tego statusu." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("change_order_status", {
+    p_order_id: input.data.orderId,
+    p_expected_from: input.data.expected,
+    p_to: to.data,
+    p_reason: input.data.reason || null,
+  });
+  if (error) {
+    const messages: Record<string, string> = {
+      SD002: "Takie przejście nie jest dozwolone.",
+      SD003: "Status zmienił się w międzyczasie. Odśwież stronę.",
+      SD004: "Ten krok nie jest jeszcze dostępny.",
+    };
+    return { error: messages[error.code] ?? FAILED };
+  }
+  refresh(input.data.orderId);
+  return { saved: true };
+}
+
+export async function setTechnician(
+  orderId: string,
+  _previous: FormResult,
+  formData: FormData,
+): Promise<FormResult> {
+  await requireAdmin();
+  const input = z
+    .object({ orderId: z.guid(), technician: z.union([z.literal(""), z.guid()]) })
+    .safeParse({ orderId, technician: formData.get("technician") });
+  if (!input.success) return { error: FAILED };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("assign_technician", {
+    p_order_id: input.data.orderId,
+    p_employee_id: input.data.technician || null,
+  });
+  if (error) {
+    return { error: error.code === "P0001" ? "Ten pracownik jest już nieaktywny." : FAILED };
+  }
+  refresh(input.data.orderId);
+  return { saved: true };
+}

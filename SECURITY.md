@@ -24,6 +24,7 @@ Każdy przyszły odczyt danych i akcja serwerowa muszą same wołać `requireAdm
 - Brak pola na hasła, PIN-y i kody blokady. Pól opisowych (`notes`, `fault_description`) baza nie filtruje, więc nie wolno ich tam wpisywać.
 
 - Zlecenia i przypisania zapisują tylko funkcje `security definer`; sprawdzone, że `anon`, konto bez roli i konto z rolą w `user_metadata` dostają `42501`.
+- Status zmienia wyłącznie `change_order_status`; bezpośredni `update` przez Data API dostaje `42501`, także dla administratora. Widok i wyszukiwarka działają z prawami pytającego, więc obowiązuje RLS.
 
 ### Ograniczenia
 
@@ -40,8 +41,7 @@ Każdy przyszły odczyt danych i akcja serwerowa muszą same wołać `requireAdm
 ## Jeszcze niezrobione
 
 - Chmura: wyłączenie rejestracji, polityka haseł i konto administratora w projekcie `mamy-serwis` (przy P0.2).
-- Chmura: zastosowanie migracji P0.4–P0.8.
+- Chmura: zastosowanie migracji P0.4–P0.9.
 - Usuwanie i anonimizacja klientów: czeka na D17, przed danymi prawdziwych osób.
-- Zmiany statusów jako kontrolowana funkcja (P0.9).
 - MFA: do rozważenia przed produkcją.
 - Lokalny Supabase nasłuchuje na wszystkich interfejsach i używa domyślnych kluczy deweloperskich; nie trzymać w nim prawdziwych danych.
