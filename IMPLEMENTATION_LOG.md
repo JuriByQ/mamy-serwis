@@ -42,3 +42,18 @@
 - **Testy:** typecheck, lint, format, build PASS; unit 9/9; E2E 13/13; widok sprawdzony na szerokości komputera i 375 px.
 - **Problemy:** zmiana nazwy projektu Supabase czeka na logowanie właściciela w panelu; menu na telefonie zajmuje około 45% ekranu (do poprawy przy P0.8); nieużywane jeszcze `src/modules/`.
 - **Pozostałe zadania:** commit i gałąź `develop`; P0.3 (potrzebne lokalne Supabase na portach `553xx`), przed P0.4 decyzja D1.
+
+## 2026-12-05: pierwszy push
+
+- **Zakres:** commit `8b51d9d`, gałęzie `main` i `develop` wypchnięte do `JuriByQ/mamy-serwis`. Repozytorium publiczne za wyraźną zgodą właściciela. Autor commita z adresem `noreply`. `AGENTS.md` (generuje `next dev`) dodany do `.gitignore`.
+- **Testy:** świeży klon: `npm ci`, typecheck, lint, format, unit, build PASS.
+- **Supabase:** właściciel zgłosił zmianę nazwy projektu na `mamy-serwis` (nie weryfikowane z tej sesji).
+
+## 2026-12-05: P0.3 Supabase Auth, część lokalna
+
+- **Zakres:** lokalny Supabase `mamy-serwis` (porty `553xx`, obok działającego YoFit, którego nie ruszano), logowanie, wylogowanie, ochrona tras, wyłączona rejestracja, rola z `app_metadata`.
+- **Zmienione pliki:** `src/proxy.ts`, `src/lib/auth/`, `src/lib/supabase/`, `src/modules/auth/`, `src/app/` (grupa `(app)`, `logowanie`), `supabase/`, `scripts/local-test-users.mjs`, testy, konfiguracje, dokumentacja, nowy `SECURITY.md`.
+- **Testy:** typecheck, lint, format, build PASS; unit 15/15; integration 2/2; E2E 30/30.
+- **Problemy:** trzy testy E2E najpierw nie przeszły, bo selektor łapał też element `alert` Next.js; poprawiony selektor.
+- **Stan git:** gałąź `feature/p0-3-auth`, commit i push za zgodą właściciela.
+- **Pozostałe zadania:** konfiguracja Auth w chmurze; D1 przed P0.4; CI i Vercel (P0.2).

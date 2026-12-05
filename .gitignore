@@ -49,3 +49,6 @@ next-env.d.ts
 
 # plik generowany przez `next dev`
 /AGENTS.md
+
+# losowe hasla lokalnych kont testowych
+/tests/fixtures/*.local.json

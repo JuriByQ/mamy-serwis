@@ -575,7 +575,7 @@ Samo posiadanie backupu nie oznacza, że procedura odtworzenia działa.
 
 ## P0.1 — Bootstrap
 
-Status: DONE lokalnie (2026-12-05), bez commitu. Dowody w `TEST_REPORT.md`.
+Status: DONE (2026-12-05), na GitHubie. Dowody w `TEST_REPORT.md`.
 
 Cel:
 Przygotowanie poprawnej podstawy aplikacji.
@@ -615,6 +615,8 @@ Bramka:
 Preview i Production korzystają z właściwych konfiguracji.
 
 ## P0.3 — Supabase Auth
+
+Status: PARTIAL (2026-12-05). Lokalnie DONE (T01–T03), konfiguracja chmury NOT DONE.
 
 Zadania:
 - Konfiguracja Supabase.

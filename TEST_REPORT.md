@@ -1,5 +1,25 @@
 # Raport testów
 
+## P0.3 (lokalnie), 2026-12-05, gałąź `feature/p0-3-auth`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| TypeScript, lint, format, build | PASS | kod 0 |
+| Unit | PASS | 15/15 |
+| Integration (lokalny Supabase) | PASS | 2/2 |
+| E2E (Chromium) | PASS | 30/30; ostrzeżenia serwera pochodzą z testu zepsutego ciasteczka |
+| Security | PARTIAL | testy dostępu w E2E, `npm audit` 0, brak klucza serwisowego w `src/` i `.next/static`; brak jeszcze tabel i RLS |
+| CI | NOT RUN | P0.2 |
+
+| Test | Wynik |
+|---|---|
+| T01 logowanie administratora | PASS lokalnie |
+| T02 dostęp bez logowania zablokowany | PASS lokalnie |
+| T03 publiczna rejestracja niedostępna | PASS lokalnie |
+| T04–T32 | NOT RUN |
+
+Wszystkie powyższe do powtórzenia na środowisku w chmurze. Przed implementacją testy unit (brak modułu) i E2E logowania (17/17 porażek) były czerwone. T03 zależy od konfiguracji i przeszedł od pierwszego uruchomienia.
+
 ## P0.1, 2026-12-05 (lokalnie, macOS, Node 22.23.4)
 
 | Sprawdzenie | Wynik | Dowód |
