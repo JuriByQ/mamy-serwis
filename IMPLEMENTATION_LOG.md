@@ -296,3 +296,12 @@
 - **Problemy:** pierwsze odtworzenia zatrzymały się na ustawieniach ról platformy i danych Storage (nie są częścią kopii aplikacji); potem odtworzona baza okazała się otwarta dla `anon` przez domyślne prawa nowego projektu, poprawione i objęte porównaniem. Pobieranie adresu i hasła wydzielone do `scripts/cloud-url.sh`; po tej zmianie `cloud-db-push.sh` nie był uruchamiany na chmurze.
 - **Pozostałe zadania:** commit i push, wynik CI, T28, kopia chmury (T29), ekrany w podglądzie, produkcja (D8 i D17 przed prawdziwymi klientami).
 - **Stan git:** commit i push na `feature/p0-14-acceptance` za zgodą właściciela.
+
+## 2026-12-05: P0.14 pierwszy przebieg CI i T28
+
+- **Zakres:** sprawdzenie CI i wdrożenia po pushu `e6e6e4b`, odczyt liczby wierszy w chmurze Development (SQL Editor, tylko `select`), poprawka testu.
+- **Zmienione pliki:** `e2e/workflow.spec.ts`, `TEST_REPORT.md`, `SERVICEDESK_ROADMAP.md`, ten dziennik.
+- **Testy:** patrz `TEST_REPORT.md`.
+- **Problemy:** na wolniejszej maszynie CI test nacisnął Ctrl/Cmd+K, zanim uruchomiły się skrypty strony; test ponawia teraz skrót. Aplikacja bez zmian.
+- **Pozostałe zadania:** push poprawki i zielone CI, kopia chmury (T29), ekrany w podglądzie po zalogowaniu, produkcja (D8 i D17 przed prawdziwymi klientami).
+- **Stan git:** commit i push poprawki na `feature/p0-14-acceptance` za zgodą właściciela.

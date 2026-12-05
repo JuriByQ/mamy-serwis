@@ -15,8 +15,11 @@
 | `npm audit` zależności produkcyjnych | PASS | 0 podatności |
 | Przegląd bezpieczeństwa: 17/17 tabel z RLS, `anon` bez praw, funkcje `security definer` z pustym `search_path` i kontrolą administratora (wprost albo przez funkcję pomocniczą), `requireAdmin()` w akcjach i odczytach, rejestracja wyłączona, brak bucketów | PASS | zapytania do lokalnej bazy i przeszukanie `src/` |
 | T29 kopia i odtworzenie, baza lokalna | PASS | 30/30 pozycji odcisku zgodnych |
-| CI na GitHubie | NOT RUN | czeka na push |
-| T28 wdrożenie zachowuje dane | NOT RUN | czeka na push |
+| CI na GitHubie, pierwszy przebieg (commit `e6e6e4b`) | FAIL | wszystkie kroki przed E2E przeszły; E2E 64/65, nie przeszedł test skrótu Ctrl/Cmd+K |
+| Poprawka testu skrótu: odtworzony błąd przy spowolnionych skryptach, potem PASS; cały zestaw lokalnie | PASS | E2E 65/65, lint, typy |
+| CI na GitHubie po poprawce | NOT RUN | czeka na push |
+| Vercel, wdrożenie gałęzi `feature/p0-14-acceptance` | PASS | status `success` |
+| T28 wdrożenie zachowuje dane (podgląd na bazie Development) | PASS | przed i po: 1 klient, 2 zlecenia, 3 dokumenty, 1 raport, 0 prac, 1 przypisanie, 0 pomiarów, 11 migracji; kontrola spójności 0 |
 | T29 kopia i odtworzenie, baza w chmurze | NOT RUN | hasło bazy wpisuje właściciel |
 | Ekrany w podglądzie po zalogowaniu | NOT RUN |  |
 | Produkcja | NOT RUN |  |
@@ -34,7 +37,7 @@ Błąd znaleziony przy pierwszych próbach odtworzenia: baza odtworzona z samego
 | T17, T18, T32 historia i przejścia | PASS | E2E i pgTAP `workflow` |
 | T19–T22 diagnostyka i dziennik pracy | PASS | E2E i pgTAP |
 | T23–T25, T31 dokumenty | PASS | E2E, unit i pgTAP `documents` |
-| T28 wdrożenie zachowuje dane | NOT RUN | |
+| T28 wdrożenie zachowuje dane | PASS na podglądzie (Development), produkcja NOT RUN | liczby wierszy w chmurze |
 | T29 kopia i odtworzenie | PASS lokalnie, w chmurze NOT RUN | `scripts/db-restore-check.sh` |
 | T30 anonim bez dostępu | PASS | integracyjne `data-api`, pgTAP `security` |
 

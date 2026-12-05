@@ -87,9 +87,12 @@ test("druga karta ze starym statusem dostaje odmowę", async ({ page, context })
 test("wyszukiwarka: skrót klawiszowy i numer seryjny", async ({ page }) => {
   const order = await newOrder(page);
   await page.goto("/");
-  await page.keyboard.press("ControlOrMeta+k");
   const search = page.getByRole("searchbox", { name: "Szukaj zlecenia" });
-  await expect(search).toBeFocused();
+  // Skrót działa dopiero po uruchomieniu skryptów strony; na wolnej maszynie trzeba go ponowić.
+  await expect(async () => {
+    await page.keyboard.press("ControlOrMeta+k");
+    await expect(search).toBeFocused({ timeout: 250 });
+  }).toPass();
   await search.fill(`ser-${order.id}`);
   await search.press("Enter");
   await expect(page).toHaveURL(/\/zlecenia\?q=/);
