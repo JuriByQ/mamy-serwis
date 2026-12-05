@@ -43,7 +43,7 @@ Każdy przyszły odczyt danych i akcja serwerowa muszą same wołać `requireAdm
 
 ## Chmura (projekt Development `mamy-serwis`), stan z 2026-12-05
 
-- Migracje P0.4–P0.12 i stopera zastosowane; RLS na 17 tabelach, `anon` bez uprawnień do tabel i funkcji aplikacji.
+- Migracje P0.4–P0.13 (ze stoperem) zastosowane; RLS na 17 tabelach, `anon` bez uprawnień do tabel i funkcji aplikacji.
 - Wyłączone: rejestracja nowych użytkowników, logowania anonimowe, ręczne łączenie kont. Minimalna długość hasła: 12. Potwierdzanie e-maila włączone.
 - Security Advisor: 0 błędów, 13 ostrzeżeń. Dwanaście to „zalogowany może wywołać funkcję `security definer`” (`create_service_order`, `assign_technician`, `change_order_status`, `issue_document`, `record_quality_check`, `release_order`, `record_diagnostic`, `record_work_log`, `start_timer`, `pause_timer`, `finish_timer`, `discard_timer`). Zamierzone: każda sprawdza w środku `auth.uid()` i rolę admina. Trzynaste to wyłączona ochrona przed hasłami z wycieków.
 - Ochrona przed hasłami z wycieków wymaga planu Pro: niewłączona.

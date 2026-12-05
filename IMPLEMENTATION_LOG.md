@@ -276,3 +276,13 @@
 - **Testy:** NOT RUN (tylko dokumenty).
 - **Pozostałe zadania:** zatwierdzenie projektu technicznego, potwierdzenie, kto edytuje dane zlecenia i publikuje komunikaty, limity SLA; potem E1a.
 - **Stan git:** commit na `feature/p0-13-audit-history` za zgodą właściciela, bez pusha.
+
+## 2026-12-05: migracja P0.13 w chmurze Development
+
+- **Decyzje właściciela:** zgoda na zastosowanie migracji `audit_history` w projekcie `mamy-serwis`.
+- **Zakres:** próba na jednorazowej bazie, potem jedna transakcja ze strażnikiem stanu w SQL Editorze (wbudowana przeglądarka, sesja właściciela).
+- **Zmienione pliki:** `TEST_REPORT.md`, `SECURITY.md`, `ARCHITECTURE.md`, `SERVICEDESK_ROADMAP.md`, ten dziennik.
+- **Testy:** patrz `TEST_REPORT.md`; ekrany w podglądzie po zalogowaniu: NOT RUN.
+- **Problemy:** brak.
+- **Pozostałe zadania:** sprawdzenie ekranów w podglądzie, D8, D9, D17, P0.14, CI, produkcja.
+- **Stan git:** commit i push na `feature/p0-13-audit-history` za zgodą właściciela.

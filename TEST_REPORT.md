@@ -1,5 +1,20 @@
 # Raport testów
 
+## Chmura Development, migracja P0.13, 2026-12-05
+
+| Sprawdzenie | Wynik |
+|---|---|
+| Skrypt na jednorazowej bazie (10 wersji → 11), potem pgTAP 234/234; ponowne uruchomienie zatrzymane przez strażnika | PASS |
+| Tekst w SQL Editorze zgodny z plikiem (SHA-256 bez białych znaków) | PASS |
+| Zastosowanie w chmurze: wynik `OK`, 11 migracji | PASS |
+| Kontrola spójności na danych w chmurze: 0 problemów | PASS |
+| Skróty kolumn, polityk, funkcji, wyzwalaczy, praw zalogowanych i widoku takie jak na czystej bazie; `assign_technician` różni się tylko wcięciami | PASS |
+| `anon` bez uprawnień do tabel i funkcji; role aplikacji bez dostępu do kontroli spójności; 0 tabel bez RLS | PASS |
+| Dane właściciela bez zmian (1 klient, 2 zlecenia, 3 dokumenty, 1 raport, 1 przypisanie) | PASS |
+| Security Advisor: 0 błędów, 13 oczekiwanych ostrzeżeń | PASS |
+| Podgląd gałęzi odpowiada (ekran logowania) | PASS |
+| Historia i karta klienta w podglądzie po zalogowaniu | NOT RUN |
+
 ## P0.13 audyt i historia (lokalnie), 2026-12-05, gałąź `feature/p0-13-audit-history`
 
 | Sprawdzenie | Wynik | Dowód |

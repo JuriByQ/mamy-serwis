@@ -816,7 +816,7 @@ Każdy wpis zachowuje autora i datę.
 
 ## P0.13 — Audyt i historia
 
-Status: PARTIAL (2026-12-05). Lokalnie DONE. D26: zakładka „Historia” to jedna oś czasu zlecenia, na karcie klienta lista zmienionych pól; bez starych wartości. D27: w zamkniętym zleceniu nie zmienia się technika. Dodane: blokada czyszczenia historii przypisań, kontrola spójności, zapis błędów po stronie serwera. Chmura: migracja niezastosowana.
+Status: PARTIAL (2026-12-05). Lokalnie DONE. D26: zakładka „Historia” to jedna oś czasu zlecenia, na karcie klienta lista zmienionych pól; bez starych wartości. D27: w zamkniętym zleceniu nie zmienia się technika. Dodane: blokada czyszczenia historii przypisań, kontrola spójności, zapis błędów po stronie serwera. Chmura: migracja zastosowana, kontrola spójności bez problemów, ekrany w podglądzie niesprawdzone.
 
 Zadania:
 - Audyt operacji.
