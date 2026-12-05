@@ -194,3 +194,24 @@
 - **Problemy:** brak.
 - **Pozostałe zadania:** migracja P0.11 w chmurze (po zgodzie), P0.12, D8, D9, D17, CI, produkcja.
 - **Stan git:** commit i push gałęzi `feature/p0-11-diagnostics` za zgodą właściciela.
+
+## 2026-12-05: P0.11 migracja w chmurze Development
+
+- **Decyzje właściciela:** zgoda na zastosowanie migracji P0.11 w projekcie `mamy-serwis`.
+- **Zakres:** próba na jednorazowej bazie, potem jedna transakcja ze strażnikiem stanu w SQL Editorze (wbudowana przeglądarka, sesja właściciela).
+- **Zmienione pliki:** `TEST_REPORT.md`, `SECURITY.md`, `ARCHITECTURE.md`, `SERVICEDESK_ROADMAP.md`, ten dziennik.
+- **Testy:** patrz `TEST_REPORT.md`; zapis raportu w podglądzie po zalogowaniu: NOT RUN.
+- **Problemy:** brak.
+- **Pozostałe zadania:** sprawdzenie raportu w podglądzie, P0.12, D8, D9, D17, CI, produkcja.
+- **Stan git:** bez commita (czeka na zgodę).
+
+## 2026-12-05: P0.11 poprawka ekranu Diagnostyka
+
+- **Zgłoszenie właściciela:** zlecenia przestawionego na „W diagnostyce” nie widać w zakładce „Diagnostyka”.
+- **Przyczyna:** ekran `/diagnostyka` pokazywał wyłącznie zapisane raporty; zlecenia były dostępne tylko przez mały odnośnik do przefiltrowanej listy.
+- **Zakres:** na `/diagnostyka` listy „W diagnostyce” i „Oczekujące na diagnostykę” (kolejność pracy), odnośnik otwiera zakładkę „Diagnostyka” zlecenia; raporty pod nagłówkiem „Ostatnie raporty”. Bez zmian w bazie.
+- **Zmienione pliki:** `src/app/(app)/diagnostyka/page.tsx`, `src/modules/orders/order-list.tsx`, `e2e/diagnostics.spec.ts`, ten dziennik.
+- **Testy:** nowy test E2E najpierw FAIL, po poprawce PASS; typecheck, lint, format, build PASS; unit 101/101, pgTAP 158/158, integracyjne 44/44, E2E 61/61; ekran przy 1100 i 390 px bez przepełnienia i błędów w konsoli. Podgląd w chmurze: NOT RUN.
+- **Problemy:** brak.
+- **Pozostałe zadania:** doprecyzować oczekiwany „krok z ustaleniami z diagnozy”.
+- **Stan git:** commit i push gałęzi `feature/p0-11-diagnostics` za zgodą właściciela.

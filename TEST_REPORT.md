@@ -1,5 +1,19 @@
 # Raport testów
 
+## Chmura Development, migracja P0.11, 2026-12-05
+
+| Sprawdzenie | Wynik |
+|---|---|
+| Skrypt na jednorazowej bazie (7 wersji → 8), potem pgTAP 158/158; ponowne uruchomienie zatrzymane przez strażnika | PASS |
+| Tekst w SQL Editorze zgodny z plikiem (SHA-256 bez białych znaków) | PASS |
+| Zastosowanie w chmurze: wynik `OK`, 8 migracji | PASS |
+| Skróty kolumn, polityk, funkcji, wyzwalaczy i praw zalogowanych takie jak na czystej bazie | PASS |
+| `anon` bez uprawnień do tabel i funkcji; 0 tabel bez RLS; `order_list` z `security_invoker` | PASS |
+| Dane właściciela zachowane (1 klient, 1 zlecenie, 2 dokumenty) | PASS |
+| Security Advisor: 0 błędów, 8 oczekiwanych ostrzeżeń | PASS |
+| Podgląd gałęzi odpowiada (ekran logowania) | PASS |
+| Zapis raportu w podglądzie po zalogowaniu | NOT RUN |
+
 ## P0.11 (lokalnie), 2026-12-05, gałąź `feature/p0-11-diagnostics`
 
 | Sprawdzenie | Wynik | Dowód |

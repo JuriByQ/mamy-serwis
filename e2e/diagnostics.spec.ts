@@ -64,6 +64,23 @@ test("T19, T20: raporty, korekta i skrót do kontroli jakości", async ({ page }
   await changeStatus(page, "Kontrola jakości");
 });
 
+test("ekran Diagnostyka pokazuje zlecenia jeszcze bez raportu", async ({ page }) => {
+  const order = await newOrder(page);
+  const group = (name: string) => page.getByRole("region", { name, exact: true });
+  const entry = (name: string) => group(name).getByRole("link", { name: order.number });
+
+  await changeStatus(page, "Oczekuje na diagnostykę");
+  await page.goto("/diagnostyka");
+  await expect(entry("Oczekujące na diagnostykę")).toBeVisible();
+
+  await page.goto(order.url);
+  await changeStatus(page, "W diagnostyce");
+  await page.goto("/diagnostyka");
+  await expect(entry("Oczekujące na diagnostykę")).toHaveCount(0);
+  await entry("W diagnostyce").click();
+  await expect(form(page).getByLabel("Ustalenia")).toBeVisible();
+});
+
 test("D22: zamknięte zlecenie nie przyjmuje raportów", async ({ page }) => {
   const order = await newOrder(page);
   await changeStatus(page, "Anulowane", "rezygnacja");

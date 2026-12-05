@@ -6,7 +6,16 @@ import { formatDay, isOverdue, priorityLabel, STATUS_LABELS, todayInWarsaw } fro
 
 const badge = "rounded-md border px-2 py-0.5 text-xs";
 
-export function OrderList({ orders, limit = LIST_LIMIT }: { orders: OrderRow[]; limit?: number }) {
+export function OrderList({
+  orders,
+  limit = LIST_LIMIT,
+  tab,
+}: {
+  orders: OrderRow[];
+  limit?: number;
+  /** Zakładka zlecenia, którą otwiera odnośnik. */
+  tab?: string;
+}) {
   if (orders.length === 0) return <p className="text-muted-foreground mt-3">Brak zleceń.</p>;
   const today = todayInWarsaw();
 
@@ -16,7 +25,10 @@ export function OrderList({ orders, limit = LIST_LIMIT }: { orders: OrderRow[]; 
         {orders.map((order) => (
           <li key={order.id} className="space-y-1 px-4 py-3 text-sm">
             <div className="flex flex-wrap items-center gap-2">
-              <Link href={`/zlecenia/${order.id}`} className="font-semibold break-all underline">
+              <Link
+                href={`/zlecenia/${order.id}${tab ? `?zakladka=${tab}` : ""}`}
+                className="font-semibold break-all underline"
+              >
                 {order.order_number}
               </Link>
               <span className={badge}>{STATUS_LABELS[order.status]}</span>

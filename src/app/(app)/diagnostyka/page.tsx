@@ -3,22 +3,35 @@ import Link from "next/link";
 import { listReports, REPORT_LIMIT } from "@/modules/diagnostics/queries";
 import { RESULTS } from "@/modules/diagnostics/results";
 import { formatMoment } from "@/modules/documents/describe";
+import { listOrders } from "@/modules/orders/list";
+import { OrderList } from "@/modules/orders/order-list";
+import { STATUS_LABELS } from "@/modules/orders/status";
 
 export const metadata: Metadata = { title: "Diagnostyka" };
 
+const LIMIT = 500;
+const QUEUES = [
+  { status: "diagnostics", title: STATUS_LABELS.diagnostics },
+  { status: "waiting_diagnostics", title: "Oczekujące na diagnostykę" },
+] as const;
+
 export default async function DiagnosticsPage() {
-  const reports = await listReports();
+  const [reports, ...queues] = await Promise.all([
+    listReports(),
+    ...QUEUES.map(({ status }) => listOrders({ q: "", status }, { queue: true, limit: LIMIT })),
+  ]);
   return (
     <section className="max-w-3xl space-y-4">
       <h1 className="text-2xl font-semibold">Diagnostyka</h1>
-      <p className="flex flex-wrap gap-4 text-sm">
-        <Link href="/zlecenia?status=waiting_diagnostics" className="underline">
-          Oczekujące na diagnostykę
-        </Link>
-        <Link href="/zlecenia?status=diagnostics" className="underline">
-          W diagnostyce
-        </Link>
-      </p>
+      {QUEUES.map(({ status, title }, index) => (
+        <section key={status} aria-labelledby={`queue-${status}`}>
+          <h2 id={`queue-${status}`} className="text-lg font-semibold">
+            {title}
+          </h2>
+          <OrderList orders={queues[index]!} limit={LIMIT} tab="diagnostyka" />
+        </section>
+      ))}
+      <h2 className="text-lg font-semibold">Ostatnie raporty</h2>
       {reports.length === 0 ? (
         <p className="text-muted-foreground">
           Nie ma jeszcze raportów. Raport dodajesz na ekranie zlecenia, w zakładce „Diagnostyka”.

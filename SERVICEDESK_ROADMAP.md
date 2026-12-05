@@ -778,7 +778,7 @@ Zmiana danych klienta nie modyfikuje wcześniej wystawionego dokumentu.
 
 ## P0.11 — Diagnostyka
 
-Status: PARTIAL (2026-12-05). Lokalnie DONE (T19, T20). D21: obowiązkowe tylko technik i wynik. D22: raport w każdym otwartym statusie. Chmura: migracja niezastosowana.
+Status: PARTIAL (2026-12-05). Lokalnie DONE (T19, T20). D21: obowiązkowe tylko technik i wynik. D22: raport w każdym otwartym statusie. Chmura: migracja zastosowana, zapis raportu w podglądzie niesprawdzony.
 
 Zadania:
 - Formularz raportu.
