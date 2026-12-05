@@ -7,7 +7,7 @@
 **Stos:** Next.js App Router, TypeScript strict, Tailwind, shadcn/ui, React Hook Form, Zod, Supabase (PostgreSQL, Auth, Storage), Vitest, Playwright, GitHub, Vercel.
 **Specyfikacja:** `SERVICEDESK_ROADMAP.md` w wersji 1.1. **Stan wyjściowy:** `AUDIT_REPORT.md`.
 
-**Aktualny etap:** P0.1 DONE. P0.3 DONE lokalnie, chmura NOT DONE. Następny: P0.4 (czeka na D1) i P0.2 (CI, Vercel). D18 rozstrzygnięte: publiczne repozytorium `JuriByQ/mamy-serwis`.
+**Aktualny etap:** P0.1 DONE. P0.3 i P0.4 DONE lokalnie, chmura NOT DONE. Następny: P0.2 (CI, Vercel, chmura) i P0.5 (czeka na D3). D18 rozstrzygnięte: publiczne repozytorium `JuriByQ/mamy-serwis`.
 
 ## Zasady obowiązujące w każdym etapie
 
@@ -62,7 +62,7 @@
 - **Zależności:** P0.1. Konto administratora w chmurze i hasło ustawiasz samodzielnie.
 
 ### P0.4 Migracje i RLS
-- **Zadania:** enumy, 15 tabel, klucze, ograniczenia (`devices.order_id`, `order_number`, `idempotency_key`, `order_releases.order_id` unikalne, jedno aktywne przypisanie), indeksy, RLS, odebrane domyślne uprawnienia, tabele historyczne bez `UPDATE` i `DELETE`, mechanizm zapisu audytu, `DATABASE_SCHEMA.md`.
+- **Zadania:** enumy, 13 tabel (`quality_checks` i `order_releases` w P0.10, po D6 i D7), klucze, ograniczenia (`devices.order_id`, `order_number`, `idempotency_key`, `order_releases.order_id` unikalne, jedno aktywne przypisanie), indeksy, RLS, odebrane domyślne uprawnienia, tabele historyczne bez `UPDATE` i `DELETE`, mechanizm zapisu audytu, `DATABASE_SCHEMA.md`.
 - **Gotowe gdy:** migracje przechodzą na czystej lokalnej bazie, pgTAP potwierdza T30 dla każdej tabeli i funkcji.
 - **Zależności:** P0.3. D1 dla enuma `data_policy`. Tabele zależne od D6, D7, D13, D14 mogą dojść osobnymi migracjami w swoich etapach.
 
@@ -128,11 +128,11 @@
 
 ## Decyzje do zatwierdzenia
 
-Zatwierdzone 2026-12-05: D11, D12, D16 oraz tabele z D6 i D7 (ich pola pozostają do potwierdzenia). Reszta czeka. D1–D10 odpowiadają pytaniom z promptu, D11–D18 wynikły z audytu.
+Zatwierdzone 2026-12-05: D1, D11, D12, D16 oraz tabele z D6 i D7 (ich pola pozostają do potwierdzenia). Reszta czeka. D1–D10 odpowiadają pytaniom z promptu, D11–D18 wynikły z audytu.
 
 | ID | Pytanie | Rekomendacja | Potrzebne przed |
 |---|---|---|---|
-| D1 | Wartości `data_policy` | `preserve`, `erase_allowed`, `not_applicable`, wybór obowiązkowy | P0.4 |
+| D1 | Wartości `data_policy` | **Zatwierdzone:** `preserve`, `erase_allowed`, `not_applicable`, wybór obowiązkowy | P0.4 |
 | D2 | Znaczenie `waiting_customer` | dowolna decyzja klienta, obowiązkowa notatka | P0.9 |
 | D3 | Nieaktywni pracownicy | niewybieralni w nowych wpisach, widoczni w historii | P0.5 |
 | D4 | Przypisania | ten sam aktywny technik nic nie zmienia, powrót to nowy wpis, zdjęcie przypisania zamyka wpis | P0.7 |

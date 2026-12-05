@@ -1,6 +1,6 @@
 # Architektura
 
-Modularny monolit Next.js (App Router). Opisuje stan faktyczny po lokalnej części P0.3.
+Modularny monolit Next.js (App Router). Opisuje stan faktyczny po lokalnej części P0.4.
 
 ## Co jest
 
@@ -14,7 +14,7 @@ Modularny monolit Next.js (App Router). Opisuje stan faktyczny po lokalnej czę�
 | `src/lib/` | `navigation.ts` (pozycje menu i `activeHref`), `utils.ts` |
 | `tests/unit/`, `e2e/` | Vitest i Playwright |
 
-Migracji jeszcze nie ma (P0.4).
+Model danych: `supabase/migrations/`, testy bazy w `supabase/tests/`, opis w `DATABASE_SCHEMA.md`. Aplikacja jeszcze nie czyta tabel.
 
 ## Decyzje techniczne
 
@@ -24,7 +24,7 @@ Migracji jeszcze nie ma (P0.4).
 
 ## Zaplanowane, jeszcze niezbudowane
 
-Reguły spójności (numeracja, tworzenie zleceń, statusy, przypisania, wydanie) jako funkcje PostgreSQL, Server Actions z walidacją Zod, RLS na każdej tabeli. Szczegóły w `IMPLEMENTATION_PLAN.md`.
+Reguły spójności (numeracja, tworzenie zleceń, statusy, przypisania, wydanie) jako funkcje PostgreSQL, Server Actions z walidacją Zod. Szczegóły w `IMPLEMENTATION_PLAN.md`.
 
 ## Środowiska
 

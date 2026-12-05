@@ -1,6 +1,6 @@
 # Bezpieczeństwo
 
-Stan po P0.3. Opisuje to, co istnieje.
+Stan po P0.4 (lokalnie). Opisuje to, co istnieje.
 
 ## Dostęp
 
@@ -13,7 +13,21 @@ Stan po P0.3. Opisuje to, co istnieje.
 | Rejestracja | wyłączona w `supabase/config.toml` (lokalnie), logowanie anonimowe wyłączone |
 | Hasła | minimum 12 znaków (lokalna konfiguracja) |
 
-Każdy przyszły odczyt danych i akcja serwerowa muszą same wołać `requireAdmin()`. Właściwą barierą dla danych będzie RLS (P0.4).
+Każdy przyszły odczyt danych i akcja serwerowa muszą same wołać `requireAdmin()`. Właściwą barierą dla danych jest RLS.
+
+## Dane (P0.4)
+
+- RLS na wszystkich 13 tabelach; `anon` nie ma żadnych uprawnień do tabel ani funkcji aplikacji.
+- Macierz dostępu i funkcje: `DATABASE_SCHEMA.md`.
+- Historia, audyt, diagnostyka, prace i dokumenty: `update`, `delete` i `truncate` blokują wyzwalacze, także dla właściciela bazy i `service_role`.
+- Audyt zapisuje nazwy zmienionych kolumn, nie wartości.
+- Brak pola na hasła, PIN-y i kody blokady. Pól opisowych (`notes`, `fault_description`) baza nie filtruje, więc nie wolno ich tam wpisywać.
+
+### Ograniczenia
+
+- RLS czyta rolę z tokenu. Odebranie roli działa na bezpośrednie zapytania do Data API dopiero po wygaśnięciu tokenu (lokalnie do 1 godziny). Sama aplikacja pyta serwer Auth (`getUser`) i reaguje od razu.
+- `service_role` omija RLS i ma pełne prawa do tabel; aplikacja go nie używa.
+- Właściciel bazy może wyłączyć wyzwalacze. Niezmienność chroni przed aplikacją i pomyłką, nie przed kimś z hasłem do bazy.
 
 ## Sekrety
 
@@ -24,6 +38,7 @@ Każdy przyszły odczyt danych i akcja serwerowa muszą same wołać `requireAdm
 ## Jeszcze niezrobione
 
 - Chmura: wyłączenie rejestracji, polityka haseł i konto administratora w projekcie `mamy-serwis` (przy P0.2).
-- RLS, uprawnienia do tabel i funkcji, audyt (P0.4 i dalej).
+- Chmura: zastosowanie migracji P0.4.
+- Zapisy zleceń, statusów i przypisań jako kontrolowane funkcje (P0.7, P0.9).
 - MFA: do rozważenia przed produkcją.
 - Lokalny Supabase nasłuchuje na wszystkich interfejsach i używa domyślnych kluczy deweloperskich; nie trzymać w nim prawdziwych danych.

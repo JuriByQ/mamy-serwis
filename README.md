@@ -2,7 +2,7 @@
 
 Prywatna aplikacja do zarządzania zleceniami serwisowymi. Interfejs po polsku, strefa `Europe/Warsaw`.
 
-**Stan:** P0.1 (szkielet) i lokalna część P0.3 (logowanie administratora). Tabel i funkcji serwisowych jeszcze nie ma.
+**Stan:** P0.1 (szkielet), lokalne części P0.3 (logowanie administratora) i P0.4 (tabele, RLS, audyt). Ekranów i funkcji serwisowych jeszcze nie ma.
 
 ## Wymagania
 
@@ -36,6 +36,7 @@ npm run dev
 | `npm run lint` | ESLint |
 | `npm run format:check` | Prettier |
 | `npm run test` | testy jednostkowe (Vitest) |
+| `npm run test:db` | testy bazy (pgTAP) |
 | `npm run test:integration` | testy na lokalnym Supabase |
 | `npm run build` | build produkcyjny |
 | `npm run e2e` | testy w przeglądarce (Playwright), po `npm run build` |
@@ -44,4 +45,4 @@ Przy pierwszym uruchomieniu testów w przeglądarce: `npx playwright install chr
 
 ## Dokumenty
 
-`SERVICEDESK_ROADMAP.md`, `IMPLEMENTATION_PLAN.md`, `IMPLEMENTATION_LOG.md`, `AUDIT_REPORT.md`, `ARCHITECTURE.md`, `SECURITY.md`, `TEST_REPORT.md`, `docs/SERVICEDESK_PROMPT.md`.
+`SERVICEDESK_ROADMAP.md`, `IMPLEMENTATION_PLAN.md`, `IMPLEMENTATION_LOG.md`, `AUDIT_REPORT.md`, `ARCHITECTURE.md`, `DATABASE_SCHEMA.md`, `SECURITY.md`, `TEST_REPORT.md`, `docs/SERVICEDESK_PROMPT.md`.

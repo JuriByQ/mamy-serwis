@@ -13,7 +13,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:integration": "vitest run -c vitest.integration.config.mts",
-    "db:test-users": "node scripts/local-test-users.mjs"
+    "db:test-users": "node scripts/local-test-users.mjs",
+    "test:db": "supabase test db"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

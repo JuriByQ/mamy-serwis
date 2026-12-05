@@ -1,5 +1,23 @@
 # Raport testów
 
+## P0.4 (lokalnie), 2026-12-05, gałąź `feature/p0-4-schema`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| TypeScript, lint, format, build | PASS | kod 0 |
+| Unit | PASS | 15/15 |
+| Testy bazy (pgTAP) | PASS | 43/43 |
+| Czysta baza od zera | PASS | osobny stos `mamy-serwis-clean`: migracja zastosowana przy starcie, 13 tabel, pgTAP 43/43; stos usunięty |
+| Integration (lokalny Supabase) | PASS | 18/18 |
+| E2E (Chromium) | PASS | 30/30 |
+| Security | PASS lokalnie w zakresie P0.4 | RLS, uprawnienia, niezmienność, audyt |
+| Baza Development w chmurze | NOT RUN | migracji tam nie stosowano |
+| CI | NOT RUN | P0.2 |
+
+T30 (anonim nie ma dostępu do danych): PASS lokalnie dla 13 tabel przez Data API i dla funkcji aplikacji w pgTAP. Do powtórzenia po P0.10 dla nowych tabel i w chmurze.
+
+Przed migracją testy były czerwone (pgTAP bez tabel; integration 16 porażek z 18). Na czystym stosie `supabase test db` nie widział plików z katalogu tymczasowego, więc te same pliki puszczono przez `psql` w kontenerze bazy.
+
 ## P0.3 (lokalnie), 2026-12-05, gałąź `feature/p0-3-auth`
 
 | Sprawdzenie | Wynik | Dowód |

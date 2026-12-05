@@ -634,6 +634,8 @@ Anonimowy użytkownik nie ma dostępu do chronionych ekranów ani danych.
 
 ## P0.4 — Migracje i RLS
 
+Status: PARTIAL (2026-12-05). Lokalnie DONE (13 tabel, czysta baza), baza Development w chmurze NOT DONE; `quality_checks` i `order_releases` w P0.10.
+
 Zadania:
 - Utworzenie typów ENUM.
 - Migracje tabel.

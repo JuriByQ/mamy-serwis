@@ -57,3 +57,14 @@
 - **Problemy:** trzy testy E2E najpierw nie przeszły, bo selektor łapał też element `alert` Next.js; poprawiony selektor.
 - **Stan git:** gałąź `feature/p0-3-auth`, commit i push za zgodą właściciela.
 - **Pozostałe zadania:** konfiguracja Auth w chmurze; D1 przed P0.4; CI i Vercel (P0.2).
+
+## 2026-12-05: P0.4 Migracje i RLS, część lokalna
+
+- **Decyzje właściciela:** D1 zatwierdzone (`preserve`, `erase_allowed`, `not_applicable`).
+- **Zakres:** 6 typów ENUM, 13 tabel, ograniczenia i indeksy, RLS, odebrane domyślne uprawnienia, niezmienność historii, audyt. Poza zakresem: `quality_checks`, `order_releases`, priorytet i termin, checklista, seedy.
+- **Zmienione pliki:** `supabase/migrations/20261205151111_initial_schema.sql`, `supabase/tests/`, `tests/integration/data-api.test.ts`, `package.json` (`test:db`), `DATABASE_SCHEMA.md` (nowy), plan P0.4, dokumentacja.
+- **Testy:** typecheck, lint, format, build PASS; unit 15/15; pgTAP 43/43 (także na czystej bazie od zera); integration 18/18; E2E 30/30.
+- **Problemy:** `supabase migration new` czekało na dane z wejścia (używać `< /dev/null`); `supabase test db` nie widział testów w katalogu tymczasowym, użyto `psql` w kontenerze.
+- **Pozostałe zadania:** migracja w chmurze (za zgodą); push gałęzi; P0.2; D3 przed P0.5.
+- **Stan git:** commit na `feature/p0-4-schema`.
+
