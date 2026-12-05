@@ -1,6 +1,6 @@
 # Architektura
 
-Modularny monolit Next.js (App Router). Opisuje stan faktyczny po lokalnej części P0.7.
+Modularny monolit Next.js (App Router). Opisuje stan faktyczny po lokalnej części P0.8.
 
 ## Co jest
 
@@ -9,7 +9,8 @@ Modularny monolit Next.js (App Router). Opisuje stan faktyczny po lokalnej czę�
 | `src/app/(app)/` | chronione trasy z nawigacji (na razie strony zastępcze) |
 | `src/app/logowanie/`, `src/modules/auth/` | ekran, formularz i akcje logowania i wylogowania |
 | `src/modules/customers/`, `src/modules/employees/` | walidacja, odczyty, akcje i formularze; każdy odczyt i akcja woła `requireAdmin()` |
-| `src/modules/devices/`, `src/modules/intake/`, `src/modules/services/` | listy i walidacja urządzeń, formularz przyjęcia (bez zapisu), katalog usług, części |
+| `src/modules/devices/`, `src/modules/intake/`, `src/modules/services/` | listy i walidacja urządzeń, formularz przyjęcia z zapisem, katalog usług, części |
+| `src/modules/orders/` | dane przyjęcia, statusy i przeterminowanie, odczyt zlecenia |
 | `src/proxy.ts`, `src/lib/auth/`, `src/lib/supabase/` | odświeżanie sesji i kontrola dostępu |
 | `supabase/config.toml` | lokalny Supabase `mamy-serwis`, porty `553xx` |
 | `src/components/` | `AppShell`, `SidebarNav`, `ModulePlaceholder`, `ui/` (shadcn, baza Base UI) |

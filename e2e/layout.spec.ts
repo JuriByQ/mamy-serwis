@@ -33,6 +33,10 @@ test("na telefonie 390 px menu działa i nie ma poziomego przewijania", async ({
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
-  await page.getByRole("link", { name: "Ustawienia" }).click();
+  const settings = page.getByRole("link", { name: "Ustawienia" });
+  await expect(settings).toBeHidden();
+  await page.getByRole("button", { name: "Menu" }).click();
+  await settings.click();
   await expect(page.getByRole("heading", { level: 1, name: "Ustawienia" })).toBeVisible();
+  await expect(settings).toBeHidden();
 });

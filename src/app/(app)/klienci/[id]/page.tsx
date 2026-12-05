@@ -19,6 +19,9 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
         ← Baza klientów
       </Link>
       <h1 className="mt-2 text-2xl font-semibold break-all">{displayName(customer)}</h1>
+      <Link href={`/zlecenia/nowe?klient=${customer.id}`} className="mt-2 inline-block underline">
+        Nowe zlecenie dla tego klienta
+      </Link>
       <CustomerForm
         key={customer.id}
         action={updateCustomer.bind(null, customer.id)}

@@ -1,6 +1,6 @@
 # Bezpieczeństwo
 
-Stan po P0.7 (lokalnie). Opisuje to, co istnieje.
+Stan po P0.8 (lokalnie). Opisuje to, co istnieje.
 
 ## Dostęp
 
@@ -40,7 +40,7 @@ Każdy przyszły odczyt danych i akcja serwerowa muszą same wołać `requireAdm
 ## Jeszcze niezrobione
 
 - Chmura: wyłączenie rejestracji, polityka haseł i konto administratora w projekcie `mamy-serwis` (przy P0.2).
-- Chmura: zastosowanie migracji P0.4–P0.7.
+- Chmura: zastosowanie migracji P0.4–P0.8.
 - Usuwanie i anonimizacja klientów: czeka na D17, przed danymi prawdziwych osób.
 - Zmiany statusów jako kontrolowana funkcja (P0.9).
 - MFA: do rozważenia przed produkcją.

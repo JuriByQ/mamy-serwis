@@ -1,5 +1,25 @@
 # Raport testów
 
+## P0.8 (lokalnie), 2026-12-05, gałąź `feature/p0-8-intake`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| TypeScript, lint, format, build | PASS | kod 0 |
+| Unit | PASS | 79/79 |
+| Testy bazy (pgTAP) | PASS | 92/92 |
+| Czysta baza od zera | PASS | pięć migracji, pgTAP 92/92 przez `psql` w kontenerze, porty `573xx` (`56322` był zajęty); stos usunięty |
+| Integration | PASS | 33/33 |
+| E2E (Chromium) | PASS | 48/48 |
+| Widok 1100 px i 390 px | PASS | zapis zlecenia z ekranu; poprawione łamanie numeru i wiersz sumy |
+| Baza Development w chmurze, CI | NOT RUN | |
+
+| Test | Wynik |
+|---|---|
+| T07–T10 zlecenie każdego typu | PASS lokalnie w przeglądarce |
+| T11 wiele usług, T12 osobny technik, T13 bez technika | PASS lokalnie w przeglądarce (kolejka nieprzypisanych w P0.9) |
+
+Testy unit i pgTAP były czerwone przed kodem; E2E napisano przed kodem, uruchomiono po nim.
+
 ## P0.7 (lokalnie), 2026-12-05, gałąź `feature/p0-7-orders`
 
 | Sprawdzenie | Wynik | Dowód |

@@ -98,3 +98,13 @@
 - **Pozostałe zadania:** chmura (P0.2); D5 i D13 przed P0.8.
 - **Stan git:** commit i push gałęzi `feature/p0-7-orders` za zgodą właściciela.
 
+## 2026-12-05: P0.8 Formularz przyjęcia, część lokalna
+
+- **Decyzje właściciela:** D5 i D13 zatwierdzone. Gałąź P0.7 wypchnięta.
+- **Zakres:** wybór lub dodanie klienta (z podpowiedzią przy znanym numerze), dane przyjęcia, priorytet i termin, podsumowanie, zapis z kluczem idempotentnym, ekran zlecenia (Podsumowanie, Urządzenie), odnośnik z karty klienta, zwijane menu na telefonie.
+- **Zmienione pliki:** `supabase/migrations/20261205155943_order_priority.sql`, `supabase/tests/priority.test.sql`, `src/modules/intake/`, `src/modules/orders/`, `src/modules/devices/describe.ts`, `src/modules/customers/queries.ts`, `src/components/`, strony `zlecenia/nowe`, `zlecenia/[id]`, `klienci/[id]`, testy, konfiguracja Playwright, plan P0.8, dokumentacja.
+- **Testy:** typecheck, lint, format, build PASS; unit 79/79; pgTAP 92/92 (także na czystej bazie); integration 33/33; E2E 48/48.
+- **Problemy:** dwa błędy typów poprawione przed testami; port czystej bazy zajęty, użyto innych; testy zostawiają w lokalnej bazie przykładowe dane.
+- **Pozostałe zadania:** chmura (P0.2); D2 przed P0.9.
+- **Stan git:** commit i push gałęzi `feature/p0-8-intake` za zgodą właściciela.
+

@@ -7,7 +7,7 @@
 **Stos:** Next.js App Router, TypeScript strict, Tailwind, shadcn/ui, React Hook Form, Zod, Supabase (PostgreSQL, Auth, Storage), Vitest, Playwright, GitHub, Vercel.
 **Specyfikacja:** `SERVICEDESK_ROADMAP.md` w wersji 1.1. **Stan wyjściowy:** `AUDIT_REPORT.md`.
 
-**Aktualny etap:** P0.1 DONE. P0.3–P0.7 DONE lokalnie, chmura NOT DONE. Następny: P0.2 (CI, Vercel, chmura) i P0.8 (czeka na D5, D13). D18 rozstrzygnięte: publiczne repozytorium `JuriByQ/mamy-serwis`.
+**Aktualny etap:** P0.1 DONE. P0.3–P0.8 DONE lokalnie, chmura NOT DONE. Następny: P0.2 (CI, Vercel, chmura) i P0.9 (czeka na D2). D18 rozstrzygnięte: publiczne repozytorium `JuriByQ/mamy-serwis`.
 
 ## Zasady obowiązujące w każdym etapie
 
@@ -129,7 +129,7 @@
 
 ## Decyzje do zatwierdzenia
 
-Zatwierdzone 2026-12-05: D1, D3, D4, D11, D12, D14, D15, D16, D19 oraz tabele z D6 i D7 (ich pola pozostają do potwierdzenia). Reszta czeka. D1–D10 odpowiadają pytaniom z promptu, D11–D18 wynikły z audytu.
+Zatwierdzone 2026-12-05: D1, D3, D4, D5, D11, D13, D12, D14, D15, D16, D19 oraz tabele z D6 i D7 (ich pola pozostają do potwierdzenia). Reszta czeka. D1–D10 odpowiadają pytaniom z promptu, D11–D18 wynikły z audytu.
 
 | ID | Pytanie | Rekomendacja | Potrzebne przed |
 |---|---|---|---|
@@ -137,7 +137,7 @@ Zatwierdzone 2026-12-05: D1, D3, D4, D11, D12, D14, D15, D16, D19 oraz tabele z 
 | D2 | Znaczenie `waiting_customer` | dowolna decyzja klienta, obowiązkowa notatka | P0.9 |
 | D3 | Nieaktywni pracownicy | **Zatwierdzone:** niewybieralni w nowych wpisach, widoczni w historii | P0.5 |
 | D4 | Przypisania | **Zatwierdzone:** ten sam aktywny technik nic nie zmienia, powrót to nowy wpis, zdjęcie przypisania zamyka wpis | P0.7 |
-| D5 | Technik przy przyjęciu | opcjonalny | P0.8 |
+| D5 | Technik przy przyjęciu | **Zatwierdzone:** opcjonalny | P0.8 |
 | D6 | Kontrola jakości | usterka sprawdzona, urządzenie przetestowane, akcesoria kompletne, polityka danych dotrzymana, kto i kiedy; tabela `quality_checks` **zatwierdzona**, kryteria do potwierdzenia | P0.10 |
 | D7 | Dane wydania | wydający, data, odbierający, zwrócone akcesoria, uwagi, podpis na papierze; tabela `order_releases` **zatwierdzona**, pola do potwierdzenia | P0.10 |
 | D8 | Warunki przyjęcia i zgoda | treść od Ciebie (najlepiej po konsultacji prawnej), wersja i tekst w snapshocie, podpis na papierze i pole potwierdzenia | P0.10 |
@@ -145,7 +145,7 @@ Zatwierdzone 2026-12-05: D1, D3, D4, D11, D12, D14, D15, D16, D19 oraz tabele z 
 | D10 | Konta lub PIN pracowników | nie w MVP, model ma to umożliwiać | po MVP |
 | D11 | Zwrot po `cancelled` i `uneconomical` | **Zatwierdzone:** status zostaje, zwrot zapisuje się w `order_releases` z dokumentem wydania; `completed` tylko po udanej realizacji | P0.10 |
 | D12 | Dodatkowe przejścia | **Zatwierdzone:** anulowanie z każdego statusu przed `ready_for_pickup`; `in_progress ↔ waiting_parts`; `in_progress ↔ waiting_customer`; `waiting_customer → uneconomical`; `diagnostics → quality_check` przy braku usterki | P0.9 |
-| D13 | Priorytet, termin, przeterminowanie | `normal`, `high`, `urgent`; termin opcjonalny; przeterminowane to data po terminie i status inny niż `ready_for_pickup`, `completed`, `cancelled`, `uneconomical` | P0.8 |
+| D13 | Priorytet, termin, przeterminowanie | **Zatwierdzone:** `normal`, `high`, `urgent`; termin opcjonalny; przeterminowane to data po terminie i status inny niż `ready_for_pickup`, `completed`, `cancelled`, `uneconomical` | P0.8 |
 | D14 | Checklista i akcesoria | **Zatwierdzone:** listy na typ urządzenia plus pole „inne” (`src/modules/devices/options.ts`) | P0.6 |
 | D15 | Pola komputera stacjonarnego | **Zatwierdzone:** opcjonalne producent, model, numer seryjny | P0.6 |
 | D16 | Plany i konta | **Zatwierdzone:** osobne konto Supabase (zakładasz je samodzielnie), Vercel Hobby, bo użytek jest prywatny. Przy planie Free: własne kopie bazy i ryzyko wstrzymania projektu po okresie małej aktywności | P0.2 |

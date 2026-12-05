@@ -43,3 +43,16 @@ export async function getCustomer(id: string): Promise<Customer | null> {
   if (error) throw new Error("Nie udało się odczytać klienta.");
   return data;
 }
+
+export async function findCustomersByPhone(phoneNormalized: string): Promise<Customer[]> {
+  await requireAdmin();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("customers")
+    .select(COLUMNS)
+    .eq("phone_normalized", phoneNormalized)
+    .order("last_name")
+    .limit(20);
+  if (error) throw new Error("Nie udało się odczytać klientów.");
+  return data;
+}

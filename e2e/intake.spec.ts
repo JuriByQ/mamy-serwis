@@ -18,7 +18,7 @@ test("pola i checklista zależą od typu urządzenia", async ({ page }) => {
   await expect(page.getByLabel("Numer seryjny lub IMEI")).toBeVisible();
 });
 
-test("składanie komputera: lista części z sumą i sprawdzenie danych", async ({ page }) => {
+test("składanie komputera: lista części z sumą", async ({ page }) => {
   await page.getByLabel("Typ urządzenia").selectOption("desktop");
   await page.getByLabel("Co z danymi").selectOption("not_applicable");
   await page.getByLabel("Składanie komputera", { exact: true }).check();
@@ -36,10 +36,6 @@ test("składanie komputera: lista części z sumą i sprawdzenie danych", async 
   await second.getByLabel("Dostarcza").selectOption("client");
   await expect(page.getByTestId("parts-total")).toHaveText(/1\s?499,98\s?zł/);
 
-  await page.getByRole("button", { name: "Sprawdź dane" }).click();
-  await expect(page.getByRole("status")).toContainText("Dane są poprawne");
-  await expect(first.getByLabel("Nazwa i model")).toHaveValue("DDR5 16 GB");
-
   await page.getByRole("button", { name: "Usuń część 1" }).click();
   await expect(page.getByTestId("parts-total")).toHaveText(/1\s?000,00\s?zł/);
   await expect(
@@ -50,10 +46,13 @@ test("składanie komputera: lista części z sumą i sprawdzenie danych", async 
 test("błędy są pokazane, a formularz zostaje wypełniony", async ({ page }) => {
   await page.getByLabel("Typ urządzenia").selectOption("laptop");
   await page.getByLabel("Producent").fill("Lenovo");
-  await page.getByRole("button", { name: "Sprawdź dane" }).click();
+  await page.getByRole("button", { name: "Przejdź do podsumowania" }).click();
   const alert = page.getByRole("main").getByRole("alert");
   await expect(alert).toContainText("Wybierz, co z danymi.");
   await expect(alert).toContainText("Wybierz co najmniej jedną usługę.");
+  await expect(alert).toContainText("Wybierz klienta albo dodaj nowego.");
+  await expect(alert).toContainText("Wybierz osobę przyjmującą.");
+  await expect(alert).toContainText("Opisz zgłoszoną usterkę.");
   await expect(page.getByLabel("Producent")).toHaveValue("Lenovo");
 });
 

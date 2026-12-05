@@ -715,6 +715,8 @@ Brak kolizji numerów przy równoczesnych zapisach i brak duplikatów po retry.
 
 ## P0.8 — Formularz przyjęcia
 
+Status: PARTIAL (2026-12-05). Lokalnie DONE (T07–T13 w przeglądarce), chmura NOT DONE. D5 i D13 zatwierdzone. Zakładki zlecenia: Podsumowanie i Urządzenie.
+
 Zadania:
 - Formularz klienta.
 - Wybór istniejącego klienta.
