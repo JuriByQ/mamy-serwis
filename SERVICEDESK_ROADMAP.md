@@ -618,7 +618,7 @@ Preview i Production korzystają z właściwych konfiguracji.
 
 ## P0.3 — Supabase Auth
 
-Status: PARTIAL (2026-12-05). Lokalnie DONE (T01–T03), chmura PARTIAL (rejestracja wyłączona, brak konta administratora).
+Status: PARTIAL (2026-12-05). Lokalnie DONE (T01–T03), chmura PARTIAL (rejestracja wyłączona, konto administratora jest, logowanie w podglądzie Vercel działa).
 
 Zadania:
 - Konfiguracja Supabase.
@@ -636,7 +636,7 @@ Anonimowy użytkownik nie ma dostępu do chronionych ekranów ani danych.
 
 ## P0.4 — Migracje i RLS
 
-Status: PARTIAL (2026-12-05). Lokalnie DONE (13 tabel, czysta baza), baza w chmurze: migracje zastosowane; `quality_checks` i `order_releases` w P0.10.
+Status: PARTIAL (2026-12-05). Lokalnie DONE (13 tabel, czysta baza), baza w chmurze: migracje zastosowane; `quality_checks` i `order_releases` dodane w P0.10.
 
 Zadania:
 - Utworzenie typów ENUM.
@@ -737,7 +737,7 @@ Można utworzyć zlecenie dla każdego rodzaju urządzenia.
 
 ## P0.9 — Kolejki i statusy
 
-Status: PARTIAL (2026-12-05). Lokalnie DONE (T13, T17, T18, T32), chmura: migracje zastosowane, aplikacja niesprawdzona. D2 zatwierdzone. „Gotowe do odbioru” i „Wydane” zablokowane do P0.10, `diagnostics → quality_check` do P0.11.
+Status: PARTIAL (2026-12-05). Lokalnie DONE (T13, T17, T18, T32), chmura: migracje zastosowane, aplikacja niesprawdzona. D2 zatwierdzone. `diagnostics → quality_check` zablokowane do P0.11.
 
 Zadania:
 - Lista wszystkich zleceń.
@@ -756,6 +756,10 @@ Bramka:
 Niedozwolone przejścia statusów są blokowane po stronie serwera.
 
 ## P0.10 — Dokumenty A4
+
+Status: PARTIAL (2026-12-05). Lokalnie DONE (T23–T25, T31): kontrola jakości (D6), wydanie i zwrot (D7), wydruki ze snapshotu. Brakuje treści warunków przyjęcia (D8), więc dokument jej nie zawiera. D9 niezatwierdzone: tylko wydruk HTML. Chmura: migracja niezastosowana.
+
+D20 (2026-12-05): klient wymaga co najmniej jednej z danych: imię, nazwisko, telefon lub e-mail.
 
 Zadania:
 - Szablon przyjęcia.

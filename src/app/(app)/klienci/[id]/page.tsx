@@ -27,8 +27,8 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
         action={updateCustomer.bind(null, customer.id)}
         initial={{
           first_name: customer.first_name ?? "",
-          last_name: customer.last_name,
-          phone: customer.phone,
+          last_name: customer.last_name ?? "",
+          phone: customer.phone ?? "",
           email: customer.email ?? "",
           notes: customer.notes ?? "",
         }}

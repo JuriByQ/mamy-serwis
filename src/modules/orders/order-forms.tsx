@@ -5,7 +5,7 @@ import { startTransition, useActionState, useState, type FormEvent } from "react
 import { Button } from "@/components/ui/button";
 import { field } from "@/lib/field";
 import { changeStatus, setTechnician, type FormResult } from "./actions";
-import { BLOCKED, needsReason, offered, STATUS_LABELS, type OrderStatus } from "./status";
+import { BLOCKED, HINTS, needsReason, offered, STATUS_LABELS, type OrderStatus } from "./status";
 
 const label = "block text-sm font-medium";
 const box = "space-y-3 rounded-md border p-4";
@@ -74,9 +74,11 @@ export function StatusForm({ orderId, status }: { orderId: string; status: Order
           <Message state={state} pending={pending} saved="Status zapisany." />
         </form>
       ) : (
-        !BLOCKED[status] && <p className="text-muted-foreground text-sm">To status końcowy.</p>
+        !HINTS[status] && <p className="text-muted-foreground text-sm">To status końcowy.</p>
       )}
-      {BLOCKED[status] && <p className="text-muted-foreground text-sm">{BLOCKED[status]}</p>}
+      {(BLOCKED[status] ?? HINTS[status]) && (
+        <p className="text-muted-foreground text-sm">{BLOCKED[status] ?? HINTS[status]}</p>
+      )}
     </section>
   );
 }

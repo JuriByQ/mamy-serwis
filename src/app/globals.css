@@ -128,3 +128,16 @@
     @apply font-sans;
   }
 }
+/* Wydruk dokumentów: A4, białe tło niezależnie od motywu. */
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff;
+    color: #000;
+  }
+}

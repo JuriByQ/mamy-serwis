@@ -16,6 +16,8 @@ const TABLES = [
   "work_logs",
   "documents",
   "order_parts",
+  "quality_checks",
+  "order_releases",
 ];
 
 describe("Data API", () => {

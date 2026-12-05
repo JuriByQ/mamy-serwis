@@ -3,8 +3,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Details, type Section } from "@/components/details";
-import { displayName } from "@/modules/customers/display-name";
+import { buttonVariants } from "@/components/ui/button";
+import { displayName, extraPhone, fullName } from "@/modules/customers/display-name";
 import { describeDevice } from "@/modules/devices/describe";
+import { ACCESSORIES } from "@/modules/devices/options";
+import { DOCUMENT_TITLES } from "@/modules/documents/describe";
+import { DocumentList } from "@/modules/documents/document-list";
+import { IssueButton } from "@/modules/documents/issue-button";
+import { QualityForm, ReleaseForm } from "@/modules/documents/release-forms";
 import { listEmployees } from "@/modules/employees/queries";
 import { describeParts } from "@/modules/intake/describe-part";
 import { History } from "@/modules/orders/history";
@@ -55,7 +61,60 @@ const TABS = [
   ["", "Podsumowanie"],
   ["urzadzenie", "Urządzenie"],
   ["historia", "Historia"],
+  ["dokumenty", "Dokumenty"],
 ] as const;
+
+/** Najnowsza wersja dokumentu danego rodzaju (lista jest posortowana po wersji). */
+const latest = (order: Order, type: "intake" | "release") =>
+  order.documents.filter((document) => document.type === type).at(-1);
+
+function Documents({ order }: { order: Order }) {
+  return (
+    <div className="space-y-4">
+      <DocumentList documents={order.documents} />
+      <p className="text-muted-foreground text-sm">
+        Dokument pokazuje dane z chwili wystawienia. Po poprawieniu danych wystaw nową wersję;
+        poprzednie zostają.
+      </p>
+      <div className="flex flex-wrap gap-3">
+        <IssueButton orderId={order.id} type="intake">
+          Wystaw nową wersję przyjęcia
+        </IssueButton>
+        {order.order_releases && (
+          <IssueButton orderId={order.id} type="release">
+            Wystaw nową wersję wydania
+          </IssueButton>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Closing({
+  order,
+  employees,
+}: {
+  order: Order;
+  employees: { id: string; name: string }[];
+}) {
+  if (order.status === "quality_check") {
+    return <QualityForm orderId={order.id} employees={employees} />;
+  }
+  const returning = order.status === "cancelled" || order.status === "uneconomical";
+  if (order.order_releases || !(order.status === "ready_for_pickup" || returning)) return null;
+  return (
+    <ReleaseForm
+      orderId={order.id}
+      title={returning ? "Zwrot sprzętu" : "Wydanie sprzętu"}
+      employees={employees}
+      recipient={fullName(order.customers)}
+      accessories={ACCESSORIES[order.devices.type].filter((item) =>
+        order.devices.accessories.includes(item.code),
+      )}
+      other={order.devices.accessories_other}
+    />
+  );
+}
 
 export default async function OrderPage({
   params,
@@ -68,12 +127,14 @@ export default async function OrderPage({
   const order = await getOrder(id);
   if (!order) notFound();
 
-  const current = zakladka === "urzadzenie" || zakladka === "historia" ? zakladka : "";
-  const employees = current
-    ? []
-    : (await listEmployees()).filter(
-        (employee) => employee.is_active || employee.id === order.assigned_technician,
-      );
+  const current = TABS.find(([key]) => key === zakladka)?.[0] ?? "";
+  const everyone = current ? [] : await listEmployees();
+  const employees = everyone.filter(
+    (employee) => employee.is_active || employee.id === order.assigned_technician,
+  );
+  // D3: w nowych wpisach tylko aktywni.
+  const active = everyone.filter((employee) => employee.is_active);
+  const name = displayName(order.customers);
   const tab = (active: boolean) =>
     cn("flex min-h-11 items-center border-b-2 px-3 text-sm", {
       "border-primary font-semibold": active,
@@ -99,13 +160,34 @@ export default async function OrderPage({
           </span>
         )}
         <Link href={`/klienci/${order.customers.id}`} className="underline">
-          {displayName(order.customers)}
+          {name}
         </Link>
-        <span>{order.customers.phone}</span>
+        <span>{extraPhone(name, order.customers.phone)}</span>
         <span data-testid="order-technician" className="text-muted-foreground">
           Technik: {order.technician?.name ?? "brak"}
         </span>
       </p>
+      <div className="flex flex-wrap items-center gap-3">
+        {(["intake", "release"] as const).map((type) => {
+          const document = latest(order, type);
+          return (
+            document && (
+              <Link
+                key={type}
+                href={`/dokumenty/${document.id}`}
+                className={buttonVariants({ className: "min-h-11" })}
+              >
+                Drukuj {DOCUMENT_TITLES[type].toLowerCase()}
+              </Link>
+            )
+          );
+        })}
+        {!latest(order, "intake") && !current && (
+          <IssueButton orderId={order.id} type="intake">
+            Wystaw potwierdzenie przyjęcia
+          </IssueButton>
+        )}
+      </div>
       <nav aria-label="Zakładki zlecenia" className="flex flex-wrap border-b">
         {TABS.map(([key, label]) => (
           <Link
@@ -122,8 +204,10 @@ export default async function OrderPage({
         <Details sections={[{ title: "Urządzenie", rows: describeDevice(order.devices) }]} />
       )}
       {current === "historia" && <History order={order} />}
+      {current === "dokumenty" && <Documents order={order} />}
       {current === "" && (
         <>
+          <Closing order={order} employees={active} />
           <div className="grid items-start gap-4 sm:grid-cols-2">
             <StatusForm key={order.status} orderId={order.id} status={order.status} />
             <TechnicianForm

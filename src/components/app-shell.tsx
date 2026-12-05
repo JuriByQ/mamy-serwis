@@ -19,7 +19,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <header className="px-4 pt-4 md:px-8 md:pt-6 print:hidden">
           <GlobalSearch />
         </header>
-        <main className="p-4 md:p-8">{children}</main>
+        <main className="p-4 md:p-8 print:p-0">{children}</main>
       </div>
     </div>
   );

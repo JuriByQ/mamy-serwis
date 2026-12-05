@@ -13,8 +13,9 @@ export type CustomerValues = Record<(typeof FIELDS)[number], string>;
 export type Duplicate = {
   id: string;
   first_name: string | null;
-  last_name: string;
-  phone: string;
+  last_name: string | null;
+  phone: string | null;
+  email: string | null;
 };
 
 export type CustomerState = {
@@ -45,10 +46,10 @@ export async function createCustomer(
   const supabase = await createClient();
   const phone = parsed.data.phone_normalized;
   // Potwierdzenie dotyczy konkretnego numeru: po jego zmianie sprawdzamy od nowa.
-  if (formData.get("confirm_phone") !== phone) {
+  if (phone && formData.get("confirm_phone") !== phone) {
     const { data, error } = await supabase
       .from("customers")
-      .select("id, first_name, last_name, phone")
+      .select("id, first_name, last_name, phone, email")
       .eq("phone_normalized", phone)
       .order("last_name")
       .limit(20);

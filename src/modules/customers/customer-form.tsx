@@ -5,7 +5,7 @@ import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { field } from "@/lib/field";
 import type { CustomerState, CustomerValues } from "./actions";
-import { displayName } from "./display-name";
+import { customerLabel } from "./display-name";
 
 type Props = {
   action: (previous: CustomerState, formData: FormData) => Promise<CustomerState>;
@@ -18,17 +18,20 @@ export function CustomerForm({ action, initial }: Props) {
 
   return (
     <form action={formAction} className="mt-6 max-w-xl space-y-4" noValidate>
+      <p className="text-muted-foreground text-sm">
+        Wystarczy jedno z pól: imię, nazwisko, telefon lub e-mail.
+      </p>
       <label className="block text-sm font-medium">
         Imię
         <input className={field} name="first_name" defaultValue={values.first_name} />
       </label>
       <label className="block text-sm font-medium">
         Nazwisko
-        <input className={field} name="last_name" defaultValue={values.last_name} required />
+        <input className={field} name="last_name" defaultValue={values.last_name} />
       </label>
       <label className="block text-sm font-medium">
         Telefon
-        <input className={field} name="phone" type="tel" defaultValue={values.phone} required />
+        <input className={field} name="phone" type="tel" defaultValue={values.phone} />
       </label>
       <label className="block text-sm font-medium">
         E-mail
@@ -68,9 +71,8 @@ export function CustomerForm({ action, initial }: Props) {
             {state.duplicates.map((customer) => (
               <li key={customer.id}>
                 <Link className="underline" href={`/klienci/${customer.id}`}>
-                  {displayName(customer)}
-                </Link>{" "}
-                ({customer.phone})
+                  {customerLabel(customer)}
+                </Link>
               </li>
             ))}
           </ul>

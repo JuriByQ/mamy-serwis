@@ -1,12 +1,12 @@
 # Schemat bazy
 
-Stan po P0.8 (lokalnie). Źródło prawdy: `supabase/migrations/`.
+Stan po P0.10 (lokalnie). Źródło prawdy: `supabase/migrations/`.
 
 ## Tabele
 
 | Tabela | Zawartość | Najważniejsze ograniczenia |
 |---|---|---|
-| `customers` | klienci | wymagane nazwisko i telefon; `phone_normalized` to 3–15 cyfr, **nieunikalny** |
+| `customers` | klienci | wymagane co najmniej jedno z: imię, nazwisko, telefon, e-mail (D20); `phone_normalized` istnieje razem z `phone`, 3–15 cyfr, **nieunikalny** |
 | `employees` | pracownicy; startowo Wiktor, Łukasz, Kuba, Mateusz | nazwa unikalna bez względu na wielkość liter, `is_active` zamiast usuwania |
 | `service_orders` | zlecenia | unikalne `order_number` (format `serwis234628/RRRR/MM/00001`) i `idempotency_key`; numer, dane utworzenia i przyjęcia niezmienne; `priority` domyślnie `normal`, `due_date` opcjonalny (D13) |
 | `devices` | urządzenie zlecenia | jedno na zlecenie; `data_policy` wymagane, bez wartości domyślnej; `damage` i `accessories` tylko z listy typu (D14), do tego pola „inne”; brak pola na hasło lub PIN |
@@ -20,8 +20,8 @@ Stan po P0.8 (lokalnie). Źródło prawdy: `supabase/migrations/`.
 | `diagnostics` | diagnostyka | tylko dopisywanie; korekta to nowy wpis z `corrects_id` |
 | `work_logs` | wykonane prace | jak wyżej; `minutes` dodatnie albo puste |
 | `documents` | snapshoty dokumentów | wersja unikalna dla zlecenia i typu; tylko dopisywanie |
-
-Zatwierdzone `quality_checks` i `order_releases` dojdą osobną migracją w P0.10, po potwierdzeniu pól (D6, D7). Priorytet i termin (D13) oraz checklista i akcesoria (D14) też jeszcze nie mają kolumn.
+| `quality_checks` | kontrole jakości (D6) | cztery punkty, `passed` liczone przez bazę; tylko dopisywanie |
+| `order_releases` | wydanie lub zwrot (D7) | jedno na zlecenie; odbierający wymagany; tylko dopisywanie |
 
 ## Typy ENUM
 
@@ -53,10 +53,13 @@ Funkcje zapisujące są `security definer` z pustym `search_path`, sprawdzają `
 
 | Funkcja | Działanie |
 |---|---|
-| `create_service_order(p_idempotency_key uuid, p_payload jsonb)` → `order_id`, `order_number` | w jednej transakcji: klient (istniejący lub nowy), numer, zlecenie, urządzenie, usługi, historia, przypisanie, części; audyt robią wyzwalacze |
+| `create_service_order(p_idempotency_key uuid, p_payload jsonb)` → `order_id`, `order_number` | w jednej transakcji: klient (istniejący lub nowy), numer, zlecenie, urządzenie, usługi, historia, przypisanie, części i dokument przyjęcia; audyt robią wyzwalacze |
+| `record_quality_check(p_order_id uuid, p_payload jsonb)` → `order_status` | tylko w `quality_check`; zaliczona daje `ready_for_pickup`, niezaliczona `in_progress` |
+| `release_order(p_order_id uuid, p_payload jsonb)` → id dokumentu | z `ready_for_pickup` zapisuje wydanie i `completed`; z `cancelled` i `uneconomical` zapisuje zwrot bez zmiany statusu (D11); od razu wystawia dokument wydania |
+| `issue_document(p_order_id uuid, p_type document_type)` → id dokumentu | nowa wersja dokumentu z kopią bieżących danych; wydanie wymaga wpisu w `order_releases` |
 | `assign_technician(p_order_id uuid, p_employee_id uuid)` → `boolean` | D4: ten sam technik nic nie zmienia (`false`), zmiana zamyka stary wpis i otwiera nowy, `null` zdejmuje przypisanie |
 | `change_order_status(p_order_id uuid, p_expected_from order_status, p_to order_status, p_reason text)` | blokuje wiersz, sprawdza oczekiwany status i listę przejść, zapisuje historię z autorem; notatka obowiązkowa dla `waiting_customer` i `cancelled` |
-| `search_orders(p_text text, p_digits text)` → wiersze `order_list` | `security invoker`; numer zlecenia, nazwisko, producent i model, numer seryjny (dosłownie, bez znaków wieloznacznych) oraz cyfry telefonu |
+| `search_orders(p_text text, p_digits text)` → wiersze `order_list` | `security invoker`; numer zlecenia, imię i nazwisko, e-mail, producent i model, numer seryjny (dosłownie, bez znaków wieloznacznych) oraz cyfry telefonu |
 
 Widok `order_list` (`security_invoker = true`) łączy zlecenie, klienta, urządzenie i technika; odczyt tylko `authenticated`, wiersze filtruje RLS.
 
@@ -73,7 +76,7 @@ Widok `order_list` (`security_invoker = true`) łączy zlecenie, klienta, urząd
 | `quality_check` | `in_progress`, `ready_for_pickup`², `cancelled` |
 | `ready_for_pickup` | `completed`² |
 
-¹ tylko gdy ostatni raport diagnostyczny ma wynik `no_fault_found` (raporty z ekranu dopiero w P0.11). ² zablokowane (`SD004`) do P0.10.
+¹ tylko gdy ostatni raport diagnostyczny ma wynik `no_fault_found` (raporty z ekranu dopiero w P0.11). ² tylko przez `record_quality_check` i `release_order`; `change_order_status` je odrzuca (`SD004`).
 
 `p_payload`: `customer_id` albo `customer`, `received_by`, `technician`, `fault_description`, `priority`, `due_date`, `device` (kolumny `devices`), `services` (`code`, `description`), `parts`. W bazie zostaje tylko skrót SHA-256 treści.
 
@@ -89,13 +92,15 @@ Numer: `private.next_order_number()` zwiększa `monthly_counters` jednym `insert
 | `reject_change()` | blokuje `update`, `delete`, `truncate` tabel historycznych |
 | `guard_assignment()`, `guard_order()`, `touch_updated_at()` | niezmienność przypisań i numeru, `updated_at` |
 | `require_active_employee()` | D3: nieaktywnego pracownika nie można wskazać w nowym zleceniu, przypisaniu, diagnostyce ani pracy; stare wpisy zostają |
+| `create_service_order_core(uuid, jsonb)` | dotychczasowy zapis zlecenia; wywołuje go tylko publiczne `create_service_order` |
+| `document_snapshot(uuid, document_type)` | buduje kopię danych dokumentu; bez `execute` dla ról API |
 | `next_order_number(timestamptz)` | numer z licznika miesięcznego; bez `execute` dla ról API |
 | `require_active_service()` | blokuje nieaktywną usługę w `order_services` |
 | `write_audit()` | `security definer`, pusty `search_path`; zapisuje autora, akcję, tabelę, identyfikator i **nazwy** zmienionych kolumn, nigdy wartości |
 
 ## Do domknięcia w etapach z zapisem
 
-- zapis kontroli jakości i wydania, odblokowanie `ready_for_pickup` i `completed` (P0.10);
+- treść i wersja warunków przyjęcia w snapshocie (D8);
 - `corrects_id` ma wskazywać wpis tego samego zlecenia;
 - czy wolno zmieniać technika po zamknięciu zlecenia (dziś funkcja tego nie blokuje; do decyzji właściciela);
 - pola urządzenia spoza typu odrzuca schemat aplikacji, nie baza;
@@ -103,4 +108,4 @@ Numer: `private.next_order_number()` zwiększa `monthly_counters` jednym `insert
 
 ## Sprawdzanie
 
-`npm run test:db` (pgTAP, 110 asercji) i `npm run test:integration`. Zmiany schematu tylko nową migracją: `supabase migration new <nazwa> < /dev/null`, potem `supabase migration up`.
+`npm run test:db` (pgTAP, 140 asercji) i `npm run test:integration`. Zmiany schematu tylko nową migracją: `supabase migration new <nazwa> < /dev/null`, potem `supabase migration up`.

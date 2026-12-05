@@ -11,3 +11,11 @@ export function parseSearch(query: string): CustomerSearch {
   const literal = text.replaceAll("*", "").replace(/[\\%_]/g, "\\$&");
   return { kind: "name", pattern: `%${literal}%` };
 }
+
+/** Filtr PostgREST `or`: wzorzec w cudzysłowie, więc przecinki i nawiasy są dosłowne. */
+export function nameFilter(pattern: string) {
+  const quoted = `"${pattern.replace(/[\\"]/g, "\\$&")}"`;
+  return ["last_name", "first_name", "email"]
+    .map((column) => `${column}.ilike.${quoted}`)
+    .join(",");
+}

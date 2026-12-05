@@ -2,19 +2,26 @@ import { z } from "zod";
 import { optionalText as optional } from "@/lib/optional-text";
 import { normalizePhone } from "./phone";
 
+/** D20: wystarczy jedna z danych: imię, nazwisko, telefon albo e-mail. */
 export const customerSchema = z
   .object({
     first_name: optional(100),
-    last_name: z.string().trim().min(1, "Podaj nazwisko.").max(100, "Maksymalnie 100 znaków."),
-    phone: z
-      .string()
-      .trim()
-      .max(30, "Podaj poprawny numer telefonu.")
-      .refine((value) => normalizePhone(value) !== null, "Podaj poprawny numer telefonu."),
+    last_name: optional(100),
+    phone: optional(30).refine(
+      (value) => value === null || normalizePhone(value) !== null,
+      "Podaj poprawny numer telefonu.",
+    ),
     email: optional(200).refine(
       (value) => value === null || z.email().safeParse(value).success,
       "Podaj poprawny adres e-mail.",
     ),
     notes: optional(2000),
   })
-  .transform((customer) => ({ ...customer, phone_normalized: normalizePhone(customer.phone)! }));
+  .refine(
+    (customer) => customer.first_name || customer.last_name || customer.phone || customer.email,
+    "Podaj co najmniej jedno: imię, nazwisko, telefon lub e-mail.",
+  )
+  .transform((customer) => ({
+    ...customer,
+    phone_normalized: customer.phone ? normalizePhone(customer.phone) : null,
+  }));

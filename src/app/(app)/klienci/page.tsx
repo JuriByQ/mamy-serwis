@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { field } from "@/lib/field";
-import { displayName } from "@/modules/customers/display-name";
+import { displayName, extraPhone } from "@/modules/customers/display-name";
 import { LIST_LIMIT, listCustomers } from "@/modules/customers/queries";
 
 export const metadata: Metadata = { title: "Baza klientów" };
@@ -26,7 +26,7 @@ export default async function CustomersPage({
       </div>
       <form className="mt-4 flex items-end gap-2" role="search">
         <label className="grow text-sm font-medium">
-          Szukaj po nazwisku lub telefonie
+          Szukaj po nazwisku, imieniu, e-mailu lub telefonie
           <input className={field} type="search" name="q" defaultValue={query} key={query} />
         </label>
         <Button type="submit" className="min-h-11">
@@ -46,7 +46,9 @@ export default async function CustomersPage({
                 className="hover:bg-muted flex min-h-11 flex-wrap items-center justify-between gap-2 px-4 py-2"
               >
                 <span className="font-medium break-all">{displayName(customer)}</span>
-                <span className="text-muted-foreground">{customer.phone}</span>
+                <span className="text-muted-foreground">
+                  {extraPhone(displayName(customer), customer.phone)}
+                </span>
               </Link>
             </li>
           ))}

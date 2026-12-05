@@ -16,7 +16,7 @@ import {
   type DeviceType,
 } from "@/modules/devices/options";
 import type { Service } from "@/modules/services/queries";
-import { displayName } from "@/modules/customers/display-name";
+import { customerLabel } from "@/modules/customers/display-name";
 import type { Employee } from "@/modules/employees/queries";
 import { PRIORITIES } from "@/modules/orders/status";
 import { checkIntake, createOrder, type CustomerChoice } from "./actions";
@@ -309,7 +309,7 @@ export function IntakeForm({ services, employees, idempotencyKey, customer }: Pr
                     setEditing(true);
                   }}
                 >
-                  Wybierz: {displayName(person)} ({person.phone})
+                  Wybierz: {customerLabel(person)}
                 </Button>
               ))}
               <Button

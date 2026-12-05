@@ -1,15 +1,15 @@
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { createClient } from "@/lib/supabase/server";
-import { parseSearch } from "./search";
+import { nameFilter, parseSearch } from "./search";
 
 export const LIST_LIMIT = 50;
 
 export type Customer = {
   id: string;
   first_name: string | null;
-  last_name: string;
-  phone: string;
+  last_name: string | null;
+  phone: string | null;
   email: string | null;
   notes: string | null;
 };
@@ -22,7 +22,7 @@ export async function listCustomers(query: string): Promise<Customer[]> {
   const search = parseSearch(query);
   let request = supabase.from("customers").select(COLUMNS).limit(LIST_LIMIT);
   if (search.kind === "phone") request = request.like("phone_normalized", `%${search.digits}%`);
-  if (search.kind === "name") request = request.ilike("last_name", search.pattern);
+  if (search.kind === "name") request = request.or(nameFilter(search.pattern));
   const { data, error } =
     search.kind === "all"
       ? await request.order("created_at", { ascending: false })

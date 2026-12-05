@@ -14,7 +14,7 @@ export type OrderRow = {
   assigned_technician: string | null;
   technician_name: string | null;
   customer_name: string;
-  phone: string;
+  phone: string | null;
   device_type: DeviceType;
   device_name: string;
 };
@@ -61,7 +61,7 @@ function build(
       request = request.lt("due_date", today).not("status", "in", inList(NEVER_OVERDUE));
       break;
     case "zwrot":
-      request = request.in("status", ["cancelled", "uneconomical"]);
+      request = request.in("status", ["cancelled", "uneconomical"]).eq("released", false);
       break;
   }
   return request;

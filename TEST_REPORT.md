@@ -1,5 +1,25 @@
 # Raport testów
 
+## P0.10 (lokalnie), 2026-12-05, gałąź `feature/p0-10-documents`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| TypeScript, lint, format, build | PASS | kod 0 |
+| Unit | PASS | 95/95 |
+| Testy bazy (pgTAP) | PASS | 140/140 |
+| Czysta baza od zera | PASS | wszystkie migracje, pgTAP 140/140 przez `psql` w kontenerze; stos usunięty |
+| Integration | PASS | 44/44 |
+| E2E (Chromium) | PASS | 58/58; pierwszy przebieg 55/58, bo trzy nowe testy nie wybierały usługi |
+| Wydruk A4 | PASS | przyjęcie i wydanie: po jednej stronie dla typowego zlecenia, obejrzane jako PDF z Chromium; bardzo długie teksty i prawdziwa drukarka: NOT RUN |
+| Widok 390 px | PASS | kontrola, wydanie, dokument bez poziomego przewijania; brak błędów konsoli |
+| Chmura, CI | NOT RUN | |
+
+| Test | Wynik |
+|---|---|
+| T23 wydruk przyjęcia, T24 wydruk wydania, T25 niezmienność po zmianie klienta, T31 zwrot po anulowaniu | PASS lokalnie |
+
+Testy unit i pgTAP były czerwone przed kodem; E2E napisano przed kodem, uruchomiono po nim.
+
 ## Chmura Development `mamy-serwis`, 2026-12-05 (po migracjach)
 
 | Sprawdzenie | Wynik | Dowód |
@@ -11,7 +31,8 @@
 | Dane startowe | PASS | 4 pracowników, 4 usługi, 0 zleceń |
 | Ustawienia Auth | PASS | po przeładowaniu panelu: rejestracja i anonimowi wyłączeni, hasło min. 12 |
 | Security Advisor | PASS z uwagami | 0 błędów, 3 zamierzone ostrzeżenia (`SECURITY.md`) |
-| pgTAP w chmurze, próby przez Data API, logowanie z aplikacji | NOT RUN | |
+| Logowanie administratora w podglądzie Vercel | PASS | zgłoszone przez właściciela: widzi Dashboard |
+| pgTAP w chmurze, próby przez Data API, przyjęcie zlecenia w chmurze | NOT RUN | |
 
 ## P0.9 (lokalnie), 2026-12-05, gałąź `feature/p0-9-queues`
 

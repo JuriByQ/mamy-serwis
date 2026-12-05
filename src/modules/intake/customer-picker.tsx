@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { field } from "@/lib/field";
-import { displayName } from "@/modules/customers/display-name";
+import { customerLabel } from "@/modules/customers/display-name";
 import { findCustomers, type CustomerChoice } from "./actions";
 
 type Props = {
@@ -60,7 +60,7 @@ export function CustomerPicker({ mode, onMode, picked, onPick }: Props) {
               <input
                 className={field}
                 type="search"
-                placeholder="nazwisko lub telefon"
+                placeholder="nazwisko, imię, e-mail lub telefon"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 onKeyDown={(event) => {
@@ -87,12 +87,15 @@ export function CustomerPicker({ mode, onMode, picked, onPick }: Props) {
                 checked={picked?.id === customer.id}
                 onChange={() => onPick(customer)}
               />
-              {displayName(customer)} ({customer.phone})
+              {customerLabel(customer)}
             </label>
           ))}
         </>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">
+          <p className="text-muted-foreground text-sm sm:col-span-2">
+            Wystarczy jedno z pól: imię, nazwisko, telefon lub e-mail.
+          </p>
           <label className={label}>
             Imię
             <input className={field} name="customer_first_name" maxLength={100} />

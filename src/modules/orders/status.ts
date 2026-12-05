@@ -47,8 +47,12 @@ export const NEXT: Record<OrderStatus, readonly OrderStatus[]> = {
 /** Dlaczego któryś krok z danego statusu nie jest jeszcze dostępny. */
 export const BLOCKED: Partial<Record<OrderStatus, string>> = {
   diagnostics: "Kontrola jakości po diagnostyce wymaga raportu bez usterki (P0.11).",
-  quality_check: "„Gotowe do odbioru” pojawi się razem z zapisem kontroli jakości (P0.10).",
-  ready_for_pickup: "Wydanie klientowi powstanie na etapie P0.10.",
+};
+
+/** Kroki, które zamiast listy statusów robi osobny formularz. */
+export const HINTS: Partial<Record<OrderStatus, string>> = {
+  quality_check: "„Gotowe do odbioru” ustawia zaliczona kontrola jakości (formularz powyżej).",
+  ready_for_pickup: "Zlecenie zamyka formularz „Wydanie sprzętu” (powyżej).",
 };
 
 export const offered = (from: OrderStatus) =>

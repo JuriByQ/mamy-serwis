@@ -40,7 +40,9 @@ test("T05: wyszukiwanie po telefonie w innym zapisie i po nazwisku", async ({ pa
     `szukany${id}`,
   ]) {
     await page.goto("/klienci");
-    await page.getByRole("searchbox", { name: "Szukaj po nazwisku lub telefonie" }).fill(query);
+    await page
+      .getByRole("searchbox", { name: "Szukaj po nazwisku, imieniu, e-mailu lub telefonie" })
+      .fill(query);
     await page.getByRole("button", { name: "Szukaj" }).click();
     await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(1);
     await expect(page.getByRole("link", { name: `Jan Szukany${id}` })).toBeVisible();
@@ -74,4 +76,16 @@ test("T06: istniejący klient jest podpowiadany, a wspólny numer wymaga potwier
 
 test("zły identyfikator klienta daje 404", async ({ page }) => {
   expect((await page.goto("/klienci/abc"))?.status()).toBe(404);
+});
+
+test("D20: sam e-mail wystarczy, a pusty formularz nie", async ({ page }) => {
+  const email = `sam${unique()}@example.test`;
+  await page.goto("/klienci/nowy");
+  await page.getByRole("button", { name: "Zapisz klienta" }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("co najmniej jedno");
+  await page.getByLabel("E-mail").fill(email);
+  await page.getByRole("button", { name: "Zapisz klienta" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(email);
+  await page.goto(`/klienci?q=${email}`);
+  await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(1);
 });

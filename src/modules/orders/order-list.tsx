@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { extraPhone } from "@/modules/customers/display-name";
 import { DEVICE_TYPES } from "@/modules/devices/options";
 import { LIST_LIMIT, type OrderRow } from "./list";
 import { formatDay, isOverdue, priorityLabel, STATUS_LABELS, todayInWarsaw } from "./status";
@@ -29,7 +30,8 @@ export function OrderList({ orders, limit = LIST_LIMIT }: { orders: OrderRow[]; 
               )}
             </div>
             <p className="break-words">
-              {order.customer_name} ({order.phone}) ·{" "}
+              {order.customer_name}
+              {extraPhone(order.customer_name, order.phone) && ` (${order.phone})`} ·{" "}
               {DEVICE_TYPES.find((item) => item.value === order.device_type)?.label}{" "}
               {order.device_name}
             </p>

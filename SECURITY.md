@@ -1,6 +1,6 @@
 # Bezpieczeństwo
 
-Stan po P0.8 (lokalnie). Opisuje to, co istnieje.
+Stan po P0.10 (lokalnie). Opisuje to, co istnieje.
 
 ## Dostęp
 
@@ -17,7 +17,7 @@ Każdy przyszły odczyt danych i akcja serwerowa muszą same wołać `requireAdm
 
 ## Dane (P0.4)
 
-- RLS na wszystkich 14 tabelach; `anon` nie ma żadnych uprawnień do tabel ani funkcji aplikacji.
+- RLS na wszystkich 16 tabelach; `anon` nie ma żadnych uprawnień do tabel ani funkcji aplikacji.
 - Macierz dostępu i funkcje: `DATABASE_SCHEMA.md`.
 - Historia, audyt, diagnostyka, prace i dokumenty: `update`, `delete` i `truncate` blokują wyzwalacze, także dla właściciela bazy i `service_role`.
 - Audyt zapisuje nazwy zmienionych kolumn, nie wartości.
@@ -25,6 +25,8 @@ Każdy przyszły odczyt danych i akcja serwerowa muszą same wołać `requireAdm
 
 - Zlecenia i przypisania zapisują tylko funkcje `security definer`; sprawdzone, że `anon`, konto bez roli i konto z rolą w `user_metadata` dostają `42501`.
 - Status zmienia wyłącznie `change_order_status`; bezpośredni `update` przez Data API dostaje `42501`, także dla administratora. Widok i wyszukiwarka działają z prawami pytającego, więc obowiązuje RLS.
+- Kontrolę jakości, wydanie i dokumenty zapisują tylko funkcje `security definer` (P0.10). Funkcji tworzącej zlecenie bez dokumentu i funkcji kopii danych nie da się wywołać z API.
+- Dokument przechowuje kopię danych klienta z chwili wystawienia i nie można go zmienić ani usunąć. Ma to znaczenie przy anonimizacji (D17).
 
 ### Ograniczenia
 
@@ -38,6 +40,7 @@ Każdy przyszły odczyt danych i akcja serwerowa muszą same wołać `requireAdm
 - Wyłączone: rejestracja nowych użytkowników, logowania anonimowe, ręczne łączenie kont. Minimalna długość hasła: 12. Potwierdzanie e-maila włączone.
 - Security Advisor: 0 błędów, 3 ostrzeżenia „zalogowany może wywołać funkcję `security definer`” (`create_service_order`, `assign_technician`, `change_order_status`). Zamierzone: każda sprawdza w środku `auth.uid()` i rolę admina.
 - Ochrona przed hasłami z wycieków wymaga planu Pro: niewłączona.
+- Jedno konto, potwierdzone, z rolą admina w `app_metadata`. Założył je właściciel; hasła nie znamy.
 
 ## Sekrety
 
@@ -47,7 +50,6 @@ Każdy przyszły odczyt danych i akcja serwerowa muszą same wołać `requireAdm
 
 ## Jeszcze niezrobione
 
-- Chmura: konto administratora w projekcie `mamy-serwis` (rola tylko w `app_metadata`).
 - Chmura: adres aplikacji w ustawieniach Auth (URL Configuration), gdy powstanie działające wdrożenie.
 - Usuwanie i anonimizacja klientów: czeka na D17, przed danymi prawdziwych osób.
 - MFA: do rozważenia przed produkcją.

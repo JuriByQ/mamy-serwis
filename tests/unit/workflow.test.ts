@@ -14,10 +14,10 @@ describe("przejścia statusów w aplikacji", () => {
     }
   });
 
-  it("wydanie i gotowość czekają na P0.10", () => {
+  it("gotowość i wydanie ustawiają tylko osobne formularze", () => {
     expect(offered("quality_check")).toEqual(["in_progress", "cancelled"]);
     expect(offered("ready_for_pickup")).toEqual([]);
-    expect(BLOCKED.quality_check).toContain("P0.10");
+    expect(BLOCKED.quality_check).toBeUndefined();
   });
 
   it("D2: notatka przy oczekiwaniu na klienta i anulowaniu", () => {

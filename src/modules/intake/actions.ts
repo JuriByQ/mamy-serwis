@@ -20,8 +20,9 @@ import { intakeSchema } from "./schema";
 export type CustomerChoice = {
   id: string;
   first_name: string | null;
-  last_name: string;
-  phone: string;
+  last_name: string | null;
+  phone: string | null;
+  email: string | null;
 };
 
 export type CheckState = {
@@ -125,7 +126,8 @@ async function read(formData: FormData) {
       title: "Klient",
       rows: [
         ["Osoba", displayName(person)],
-        ["Telefon", person.phone],
+        ["Telefon", person.phone ?? "brak"],
+        ["E-mail", person.email ?? "brak"],
         ["Rodzaj", "customer" in customer.value ? "nowy klient" : "istniejący klient"],
       ],
     },
@@ -159,7 +161,7 @@ export async function checkIntake(_previous: CheckState, formData: FormData): Pr
   if (!result.payload) return { errors: result.errors };
 
   const fresh = "customer" in result.payload ? result.payload.customer : undefined;
-  if (fresh) {
+  if (fresh?.phone_normalized) {
     const phone = fresh.phone_normalized;
     if (formData.get("confirm_phone") !== phone) {
       const duplicates = await findCustomersByPhone(phone);

@@ -54,7 +54,29 @@ describe("customerSchema", () => {
   });
 
   it.each([
-    ["last_name", "   "],
+    ["first_name", "Ola"],
+    ["last_name", "Nowak"],
+    ["phone", "600100200"],
+    ["email", "ola@example.test"],
+  ])("D20: wystarczy samo pole %s", (field, value) => {
+    const empty = { first_name: "", last_name: "", phone: "", email: "", notes: "" };
+    const result = customerSchema.safeParse({ ...empty, [field]: value });
+    expect(result.success).toBe(true);
+    if (field !== "phone") expect(result.data?.phone_normalized).toBeNull();
+  });
+
+  it("D20: same uwagi nie wystarczą", () => {
+    const result = customerSchema.safeParse({
+      first_name: " ",
+      last_name: "",
+      phone: "",
+      email: "",
+      notes: "coś",
+    });
+    expect(result.error?.issues[0]?.message).toContain("co najmniej jedno");
+  });
+
+  it.each([
     ["phone", "brak"],
     ["email", "to-nie-adres"],
     ["notes", "x".repeat(2001)],

@@ -7,7 +7,7 @@
 **Stos:** Next.js App Router, TypeScript strict, Tailwind, shadcn/ui, React Hook Form, Zod, Supabase (PostgreSQL, Auth, Storage), Vitest, Playwright, GitHub, Vercel.
 **Specyfikacja:** `SERVICEDESK_ROADMAP.md` w wersji 1.1. **Stan wyjściowy:** `AUDIT_REPORT.md`.
 
-**Aktualny etap:** P0.1 DONE. P0.3–P0.9 DONE lokalnie; w chmurze baza Development gotowa (migracje, rejestracja wyłączona), aplikacja niesprawdzona. Następny: P0.2 (CI, Vercel, chmura) i P0.10 (czeka na D6–D9). D18 rozstrzygnięte: publiczne repozytorium `JuriByQ/mamy-serwis`.
+**Aktualny etap:** P0.1 DONE. P0.3–P0.9 DONE lokalnie; w chmurze baza Development gotowa, logowanie w podglądzie Vercel działa, reszta ekranów w chmurze niesprawdzona. Następny: P0.2 (CI, Vercel, chmura) i P0.10 (czeka na D6–D9). D18 rozstrzygnięte: publiczne repozytorium `JuriByQ/mamy-serwis`.
 
 ## Zasady obowiązujące w każdym etapie
 
@@ -129,7 +129,7 @@
 
 ## Decyzje do zatwierdzenia
 
-Zatwierdzone 2026-12-05: D1, D3, D4, D5, D11, D13, D12, D14, D15, D16, D19 oraz tabele z D6 i D7 (ich pola pozostają do potwierdzenia). Reszta czeka. D1–D10 odpowiadają pytaniom z promptu, D11–D18 wynikły z audytu.
+Zatwierdzone 2026-12-05: D1–D7, D11–D16, D19, D20. Reszta czeka. D1–D10 odpowiadają pytaniom z promptu, D11–D18 wynikły z audytu.
 
 | ID | Pytanie | Rekomendacja | Potrzebne przed |
 |---|---|---|---|
@@ -138,8 +138,8 @@ Zatwierdzone 2026-12-05: D1, D3, D4, D5, D11, D13, D12, D14, D15, D16, D19 oraz 
 | D3 | Nieaktywni pracownicy | **Zatwierdzone:** niewybieralni w nowych wpisach, widoczni w historii | P0.5 |
 | D4 | Przypisania | **Zatwierdzone:** ten sam aktywny technik nic nie zmienia, powrót to nowy wpis, zdjęcie przypisania zamyka wpis | P0.7 |
 | D5 | Technik przy przyjęciu | **Zatwierdzone:** opcjonalny | P0.8 |
-| D6 | Kontrola jakości | usterka sprawdzona, urządzenie przetestowane, akcesoria kompletne, polityka danych dotrzymana, kto i kiedy; tabela `quality_checks` **zatwierdzona**, kryteria do potwierdzenia | P0.10 |
-| D7 | Dane wydania | wydający, data, odbierający, zwrócone akcesoria, uwagi, podpis na papierze; tabela `order_releases` **zatwierdzona**, pola do potwierdzenia | P0.10 |
+| D6 | Kontrola jakości | **Zatwierdzone:** usterka sprawdzona, urządzenie przetestowane, akcesoria kompletne, polityka danych dotrzymana (wszystkie cztery), kto i kiedy, uwagi opcjonalne; niezaliczona cofa do `in_progress` | P0.10 |
+| D7 | Dane wydania | **Zatwierdzone:** wydający, data, odbierający (domyślnie klient), zwrócone akcesoria, uwagi, podpis na papierze; wpisów nie można zmienić | P0.10 |
 | D8 | Warunki przyjęcia i zgoda | treść od Ciebie (najlepiej po konsultacji prawnej), wersja i tekst w snapshocie, podpis na papierze i pole potwierdzenia | P0.10 |
 | D9 | Archiwum PDF | nie, sam wydruk HTML ze snapshotu | P0.10 |
 | D10 | Konta lub PIN pracowników | nie w MVP, model ma to umożliwiać | po MVP |
@@ -152,6 +152,7 @@ Zatwierdzone 2026-12-05: D1, D3, D4, D5, D11, D13, D12, D14, D15, D16, D19 oraz 
 | D17 | RODO | retencję i anonimizację ustalić przed danymi prawdziwych klientów | przed produkcją |
 | D18 | Repozytorium | prywatne `servicedesk` na koncie `JuriByQ` | P0.2 |
 | D19 | Składanie komputera | **Zatwierdzone:** usługa z listą części z cenami i sumą; zapis części razem ze zleceniem | P0.6, P0.7 |
+| D20 | Wymagane dane klienta | **Zatwierdzone:** wystarczy jedno z: imię, nazwisko, telefon, e-mail | P0.10 |
 
 ## Ryzyka
 

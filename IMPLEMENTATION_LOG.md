@@ -138,3 +138,38 @@
 - **Testy:** w tabeli w `TEST_REPORT.md`.
 - **Pozostałe zadania:** konto administratora, zmienne środowiskowe na Vercelu, adres aplikacji w Auth, sprawdzenie logowania, CI; usunięcie zbędnego projektu Vercel `mamyserwis`.
 - **Stan git:** commit i push na `feature/p0-9-queues` za zgodą właściciela.
+
+## 2026-12-05: P0.2 (fragment) Konto administratora w chmurze
+
+- **Decyzje właściciela:** właściciel założył konto i zgodził się na nadanie mu roli administratora.
+- **Zakres:** `app_metadata.role = "admin"` dla jedynego konta w projekcie `mamy-serwis` (polecenie działa tylko przy dokładnie jednym koncie).
+- **Zmienione pliki:** `SECURITY.md`, `ARCHITECTURE.md`, `SERVICEDESK_ROADMAP.md`, ten dziennik.
+- **Testy:** wynik SQL: 1 konto, rola `admin`, e-mail potwierdzony. Logowanie z aplikacji: NOT RUN.
+- **Pozostałe zadania:** zmienne `NEXT_PUBLIC_SUPABASE_URL` i `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` na Vercelu, ponowne wdrożenie, sprawdzenie logowania.
+- **Stan git:** bez commita.
+
+## 2026-12-05: P0.2 (fragment) Pierwsze logowanie w podglądzie
+
+- **Decyzje właściciela:** właściciel dodał na Vercelu (`mamy-serwis`) zmienne `NEXT_PUBLIC_SUPABASE_URL` i `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+- **Zakres:** sprawdzone nazwy zmiennych (bez wartości), ponowne wdrożenie podglądu `feature/p0-9-queues`.
+- **Zmienione pliki:** `TEST_REPORT.md`, `ARCHITECTURE.md`, `SERVICEDESK_ROADMAP.md`, `IMPLEMENTATION_PLAN.md`, ten dziennik.
+- **Testy:** wdrożenie gotowe; logowanie administratora: PASS (zgłoszone przez właściciela).
+- **Pozostałe zadania:** CI, produkcja (`main`), usunięcie zbędnego projektu `mamyserwis`, D6–D9 przed P0.10.
+- **Stan git:** bez commita (czeka na zgodę).
+
+## 2026-12-05: potwierdzenie projektu Development (sesja weryfikacji MCP)
+
+- **Decyzje właściciela:** istniejący projekt `ggtgmkumhxteorjnngia` służy jako Development (zamiast nowego `servicedesk-dev`).
+- **Weryfikacja:** odczyt przez MCP `supabase-servicedesk`: projekt nazywa się już `mamy-serwis`, `eu-west-1`, `ACTIVE_HEALTHY`. W Supabase nic nie zmieniono.
+- **Zmienione pliki:** ten dziennik.
+- **Stan git:** bez commita.
+
+## 2026-12-05: P0.10 Kontrola jakości, wydanie i dokumenty A4
+
+- **Decyzje właściciela:** zatwierdzone D6 i D7; nowe D20 (klient: wystarczy imię, nazwisko, telefon albo e-mail); po utworzeniu zlecenia ma powstać wydruk dla klienta.
+- **Zakres:** migracja `20261205191045_documents.sql` (D20, `quality_checks`, `order_releases`, `record_quality_check`, `release_order`, `issue_document`, dokument przyjęcia w transakcji zlecenia); formularze kontroli i wydania, zakładka „Dokumenty”, `/dokumenty`, kartka A4; wyszukiwanie klienta także po imieniu i e-mailu.
+- **Zmienione pliki:** migracja, `src/modules/documents/` (nowy), moduły `customers`, `intake`, `orders`, strony zleceń, klientów i dokumentów, `globals.css`, testy, dokumentacja, plan `docs/superpowers/plans/2026-12-05-p0-10-documents.md`.
+- **Testy:** patrz `TEST_REPORT.md`: wszystko PASS lokalnie; chmura i CI: NOT RUN.
+- **Problemy:** D8 bez treści warunków, więc dokument przyjęcia ich nie zawiera. D9 niezatwierdzone, przyjęto sam wydruk HTML. Zlecenia sprzed tej zmiany nie mają dokumentu; wystawia się go przyciskiem na ekranie zlecenia.
+- **Pozostałe zadania:** migracja w chmurze (po zgodzie), D8, D9, P0.11.
+- **Stan git:** commit i push gałęzi `feature/p0-10-documents` za zgodą właściciela.
