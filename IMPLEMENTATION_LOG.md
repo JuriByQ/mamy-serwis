@@ -78,3 +78,13 @@
 - **Pozostałe zadania:** chmura (P0.2); D14 i D15 przed P0.6.
 - **Stan git:** commit i push gałęzi `feature/p0-5-customers` za zgodą właściciela.
 
+## 2026-12-05: P0.6 Urządzenia i usługi, część lokalna
+
+- **Decyzje właściciela:** D14 i D15 zatwierdzone; nowe D19: usługa „Składanie komputera” z listą części, z cenami.
+- **Zakres:** schematy czterech typów urządzeń, checklista i akcesoria, katalog czterech usług z aktywacją, wiele usług z opisami, lista części z sumą, formularz na `/zlecenia/nowe` sprawdzający dane bez zapisu. Przyjęte założenie: zlecenie wymaga co najmniej jednej usługi.
+- **Zmienione pliki:** `supabase/migrations/20261205153415_devices_services.sql`, `supabase/tests/devices.test.sql`, `src/modules/devices/`, `src/modules/intake/`, `src/modules/services/`, `src/lib/optional-text.ts`, `src/modules/customers/schema.ts`, strony `zlecenia/nowe` i `ustawienia`, testy, konfiguracje testów, plan P0.6, dokumentacja.
+- **Testy:** typecheck, lint, format, build PASS; unit 66/66; pgTAP 64/64 (także na czystej bazie); integration 23/23; E2E 40/40.
+- **Problemy:** pierwszy przebieg E2E 39/40 (błąd w teście) i ostrzeżenie lint o nieużywanym parametrze; oba poprawione.
+- **Pozostałe zadania:** chmura (P0.2); zapis zlecenia z częściami (P0.7).
+- **Stan git:** commit i push gałęzi `feature/p0-6-devices-services` za zgodą właściciela.
+

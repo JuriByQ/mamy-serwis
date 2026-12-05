@@ -1,12 +1,6 @@
 import { z } from "zod";
+import { optionalText as optional } from "@/lib/optional-text";
 import { normalizePhone } from "./phone";
-
-const optional = (max: number) =>
-  z
-    .string()
-    .trim()
-    .max(max, `Maksymalnie ${max} znaków.`)
-    .transform((value) => value || null);
 
 export const customerSchema = z
   .object({

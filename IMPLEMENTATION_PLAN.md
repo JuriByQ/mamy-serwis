@@ -7,13 +7,13 @@
 **Stos:** Next.js App Router, TypeScript strict, Tailwind, shadcn/ui, React Hook Form, Zod, Supabase (PostgreSQL, Auth, Storage), Vitest, Playwright, GitHub, Vercel.
 **Specyfikacja:** `SERVICEDESK_ROADMAP.md` w wersji 1.1. **Stan wyjściowy:** `AUDIT_REPORT.md`.
 
-**Aktualny etap:** P0.1 DONE. P0.3, P0.4 i P0.5 DONE lokalnie, chmura NOT DONE. Następny: P0.2 (CI, Vercel, chmura) i P0.6 (czeka na D14, D15). D18 rozstrzygnięte: publiczne repozytorium `JuriByQ/mamy-serwis`.
+**Aktualny etap:** P0.1 DONE. P0.3–P0.6 DONE lokalnie, chmura NOT DONE. Następny: P0.2 (CI, Vercel, chmura) i P0.7. D18 rozstrzygnięte: publiczne repozytorium `JuriByQ/mamy-serwis`.
 
 ## Zasady obowiązujące w każdym etapie
 
 - Interfejs po polsku, strefa `Europe/Warsaw`.
 - Numer: `serwis234628/YYYY/MM/xxxxx`, atomowy, niezmienny, licznik miesięczny, wymagany idempotency key.
-- Jedno zlecenie to jedno urządzenie. 15 tabel docelowych (13 pierwotnych, `quality_checks`, `order_releases`), kolejne wymagają uzasadnienia i zgody.
+- Jedno zlecenie to jedno urządzenie. 16 tabel docelowych (13 pierwotnych, `order_parts`, `quality_checks`, `order_releases`), kolejne wymagają uzasadnienia i zgody.
 - Użytek prywatny, bez odpłatnych usług: Vercel Hobby. Supabase na osobnym koncie.
 - RLS na każdej tabeli, `anon` bez dostępu, rola admina tylko z `app_metadata`, `service_role` nigdy w przeglądarce.
 - Haseł, PIN-ów i kodów blokady nie zapisujemy.
@@ -77,6 +77,7 @@
 - **Zależności:** P0.4, D1, D14, D15.
 
 ### P0.7 Numeracja i zlecenia
+- **Z P0.6:** funkcja tworzenia przyjmuje też checklistę, akcesoria i części; wymaga usługi `pc_build` i komputera stacjonarnego dla części.
 - **Zadania:** `create_service_order`, licznik, historia początkowa, przypisanie, audyt.
 - **Gotowe gdy:** T14, T15 (co najmniej 50 równoległych wywołań, zero duplikatów), T16, T26 w części numeracji, T27. Błąd w dowolnym kroku nie zostawia częściowych danych.
 - **Zależności:** P0.5, P0.6, D4.
@@ -128,7 +129,7 @@
 
 ## Decyzje do zatwierdzenia
 
-Zatwierdzone 2026-12-05: D1, D3, D11, D12, D16 oraz tabele z D6 i D7 (ich pola pozostają do potwierdzenia). Reszta czeka. D1–D10 odpowiadają pytaniom z promptu, D11–D18 wynikły z audytu.
+Zatwierdzone 2026-12-05: D1, D3, D11, D12, D14, D15, D16, D19 oraz tabele z D6 i D7 (ich pola pozostają do potwierdzenia). Reszta czeka. D1–D10 odpowiadają pytaniom z promptu, D11–D18 wynikły z audytu.
 
 | ID | Pytanie | Rekomendacja | Potrzebne przed |
 |---|---|---|---|
@@ -145,11 +146,12 @@ Zatwierdzone 2026-12-05: D1, D3, D11, D12, D16 oraz tabele z D6 i D7 (ich pola p
 | D11 | Zwrot po `cancelled` i `uneconomical` | **Zatwierdzone:** status zostaje, zwrot zapisuje się w `order_releases` z dokumentem wydania; `completed` tylko po udanej realizacji | P0.10 |
 | D12 | Dodatkowe przejścia | **Zatwierdzone:** anulowanie z każdego statusu przed `ready_for_pickup`; `in_progress ↔ waiting_parts`; `in_progress ↔ waiting_customer`; `waiting_customer → uneconomical`; `diagnostics → quality_check` przy braku usterki | P0.9 |
 | D13 | Priorytet, termin, przeterminowanie | `normal`, `high`, `urgent`; termin opcjonalny; przeterminowane to data po terminie i status inny niż `ready_for_pickup`, `completed`, `cancelled`, `uneconomical` | P0.8 |
-| D14 | Checklista i akcesoria | krótka lista pozycji na typ urządzenia plus pole „inne”; listę zaproponuję przed P0.6 | P0.6 |
-| D15 | Pola komputera stacjonarnego | dodać opcjonalne producent, model, numer seryjny | P0.6 |
+| D14 | Checklista i akcesoria | **Zatwierdzone:** listy na typ urządzenia plus pole „inne” (`src/modules/devices/options.ts`) | P0.6 |
+| D15 | Pola komputera stacjonarnego | **Zatwierdzone:** opcjonalne producent, model, numer seryjny | P0.6 |
 | D16 | Plany i konta | **Zatwierdzone:** osobne konto Supabase (zakładasz je samodzielnie), Vercel Hobby, bo użytek jest prywatny. Przy planie Free: własne kopie bazy i ryzyko wstrzymania projektu po okresie małej aktywności | P0.2 |
 | D17 | RODO | retencję i anonimizację ustalić przed danymi prawdziwych klientów | przed produkcją |
 | D18 | Repozytorium | prywatne `servicedesk` na koncie `JuriByQ` | P0.2 |
+| D19 | Składanie komputera | **Zatwierdzone:** usługa z listą części z cenami i sumą; zapis części razem ze zleceniem | P0.6, P0.7 |
 
 ## Ryzyka
 

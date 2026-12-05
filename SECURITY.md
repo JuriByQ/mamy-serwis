@@ -1,6 +1,6 @@
 # Bezpieczeństwo
 
-Stan po P0.5 (lokalnie). Opisuje to, co istnieje.
+Stan po P0.6 (lokalnie). Opisuje to, co istnieje.
 
 ## Dostęp
 
@@ -17,7 +17,7 @@ Każdy przyszły odczyt danych i akcja serwerowa muszą same wołać `requireAdm
 
 ## Dane (P0.4)
 
-- RLS na wszystkich 13 tabelach; `anon` nie ma żadnych uprawnień do tabel ani funkcji aplikacji.
+- RLS na wszystkich 14 tabelach; `anon` nie ma żadnych uprawnień do tabel ani funkcji aplikacji.
 - Macierz dostępu i funkcje: `DATABASE_SCHEMA.md`.
 - Historia, audyt, diagnostyka, prace i dokumenty: `update`, `delete` i `truncate` blokują wyzwalacze, także dla właściciela bazy i `service_role`.
 - Audyt zapisuje nazwy zmienionych kolumn, nie wartości.

@@ -1,5 +1,20 @@
 # Raport testów
 
+## P0.6 (lokalnie), 2026-12-05, gałąź `feature/p0-6-devices-services`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| TypeScript, lint, format, build | PASS | kod 0 |
+| Unit | PASS | 66/66 |
+| Testy bazy (pgTAP) | PASS | 64/64 |
+| Czysta baza od zera | PASS | trzy migracje, pgTAP 64/64 przez `psql` w kontenerze; stos usunięty |
+| Integration | PASS | 23/23, w tym zapis i odczyt urządzenia każdego z czterech typów (transakcja wycofana) |
+| E2E (Chromium) | PASS | 40/40 po poprawce testu; pierwszy przebieg 39/40, bo test nie wybierał typu urządzenia |
+| Widok 1100 px i 390 px | PASS | formularz składania komputera, brak poziomego przewijania i błędów w konsoli |
+| Baza Development w chmurze, CI | NOT RUN | |
+
+T07–T12 (tworzenie zleceń, wiele usług, osobny technik): NOT RUN, wymagają P0.7 i P0.8. Testy unit, integration i pgTAP były czerwone przed kodem; E2E napisano przed kodem, uruchomiono po nim.
+
 ## P0.5 (lokalnie), 2026-12-05, gałąź `feature/p0-5-customers`
 
 | Sprawdzenie | Wynik | Dowód |

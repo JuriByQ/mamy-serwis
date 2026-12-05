@@ -177,7 +177,7 @@ Wymagany jest idempotency key.
 
 # 5. Model danych
 
-Docelowo system ma posiadać 15 głównych tabel (13 pierwotnych oraz `quality_checks` i `order_releases`).
+Docelowo system ma posiadać 16 głównych tabel (13 pierwotnych, `order_parts` oraz `quality_checks` i `order_releases`).
 
 | Tabela | Przeznaczenie |
 |---|---|
@@ -187,6 +187,7 @@ Docelowo system ma posiadać 15 głównych tabel (13 pierwotnych oraz `quality_c
 | devices | Urządzenia |
 | service_catalog | Katalog usług |
 | order_services | Usługi przypisane do zleceń |
+| order_parts | Lista części przy składaniu komputera |
 | monthly_counters | Liczniki numeracji |
 | order_status_history | Historia statusów |
 | order_assignments | Historia przypisań techników |
@@ -306,6 +307,7 @@ Katalog usług MVP:
 - Naprawa.
 - Upgrade / modernizacja.
 - Odzyskiwanie danych.
+- Składanie komputera (D19, 2026-12-05): tylko komputer stacjonarny, z listą części (rodzaj, nazwa i model, ilość, numer seryjny, kto dostarcza, cena za sztukę) i sumą. To nie magazyn części ani kosztorys z akceptacją klienta.
 
 Jedno zlecenie może mieć wiele usług.
 
@@ -672,6 +674,8 @@ Bramka:
 Można odnaleźć i ponownie wykorzystać klienta bez tworzenia niepotrzebnych duplikatów.
 
 ## P0.6 — Urządzenia i usługi
+
+Status: PARTIAL (2026-12-05). Lokalnie DONE (schematy, baza, formularz bez zapisu zlecenia), chmura NOT DONE. D14, D15, D19 zatwierdzone.
 
 Zadania:
 - Formularze czterech typów urządzeń.

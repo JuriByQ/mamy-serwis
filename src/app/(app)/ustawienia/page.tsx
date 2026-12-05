@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { AddEmployeeForm, EmployeeRow } from "@/modules/employees/employee-forms";
 import { listEmployees } from "@/modules/employees/queries";
+import { listServices } from "@/modules/services/queries";
+import { ServiceRow } from "@/modules/services/service-row";
 
 export const metadata: Metadata = { title: "Ustawienia" };
 
 export default async function SettingsPage() {
-  const employees = await listEmployees();
+  const [employees, services] = await Promise.all([listEmployees(), listServices()]);
 
   return (
     <section className="max-w-2xl">
@@ -23,6 +25,17 @@ export default async function SettingsPage() {
         ))}
       </ul>
       <AddEmployeeForm />
+      <h2 id="services" className="mt-10 text-lg font-semibold">
+        Usługi
+      </h2>
+      <p className="text-muted-foreground mt-1 text-sm">
+        Nieaktywnej usługi nie można wybrać w nowym zleceniu.
+      </p>
+      <ul aria-labelledby="services" className="mt-4 divide-y rounded-md border">
+        {services.map((service) => (
+          <ServiceRow key={service.id} service={service} />
+        ))}
+      </ul>
     </section>
   );
 }

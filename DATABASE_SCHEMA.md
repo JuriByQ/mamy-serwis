@@ -1,6 +1,6 @@
 # Schemat bazy
 
-Stan po P0.5 (lokalnie). Źródło prawdy: `supabase/migrations/`.
+Stan po P0.6 (lokalnie). Źródło prawdy: `supabase/migrations/`.
 
 ## Tabele
 
@@ -9,8 +9,9 @@ Stan po P0.5 (lokalnie). Źródło prawdy: `supabase/migrations/`.
 | `customers` | klienci | wymagane nazwisko i telefon; `phone_normalized` to 3–15 cyfr, **nieunikalny** |
 | `employees` | pracownicy; startowo Wiktor, Łukasz, Kuba, Mateusz | nazwa unikalna bez względu na wielkość liter, `is_active` zamiast usuwania |
 | `service_orders` | zlecenia | unikalne `order_number` (format `serwis234628/RRRR/MM/00001`) i `idempotency_key`; numer i dane utworzenia niezmienne |
-| `devices` | urządzenie zlecenia | jedno na zlecenie; `data_policy` wymagane, bez wartości domyślnej; brak pola na hasło lub PIN |
-| `service_catalog` | katalog usług | unikalny `code` |
+| `devices` | urządzenie zlecenia | jedno na zlecenie; `data_policy` wymagane, bez wartości domyślnej; `damage` i `accessories` tylko z listy typu (D14), do tego pola „inne”; brak pola na hasło lub PIN |
+| `service_catalog` | katalog usług: `repair`, `upgrade`, `pc_build`, `data_recovery` | unikalny `code`; nieaktywnej usługi nie można dodać do zlecenia |
+| `order_parts` | części przy składaniu komputera (D19) | ilość 1–999, cena `numeric(10,2)` nieujemna lub pusta, pozycja unikalna w zleceniu |
 | `order_services` | usługi zlecenia | opis wymagany, usługa raz na zlecenie |
 | `monthly_counters` | licznik numeracji | klucz (rok, miesiąc) |
 | `order_status_history` | historia statusów | anulowanie wymaga uzasadnienia; tylko dopisywanie |
@@ -32,6 +33,8 @@ Zatwierdzone `quality_checks` i `order_releases` dojdą osobną migracją w P0.1
 | `diagnostic_result` | `repairable`, `not_repairable`, `no_fault_found`, `data_recovery_required`, `further_diagnostics_required` |
 | `work_activity` | `diagnostics`, `repair`, `part_replacement`, `testing`, `os_installation`, `configuration`, `data_recovery`, `other` |
 | `document_type` | `intake`, `release` |
+| `part_category` | `cpu`, `gpu`, `motherboard`, `ram`, `psu`, `disk`, `case`, `cooling`, `other` |
+| `part_supplier` | `client`, `shop` |
 
 ## Dostęp przez Data API
 
@@ -51,10 +54,12 @@ Zapisy do pozostałych tabel dojdą jako funkcje PostgreSQL w swoich etapach. No
 | `reject_change()` | blokuje `update`, `delete`, `truncate` tabel historycznych |
 | `guard_assignment()`, `guard_order()`, `touch_updated_at()` | niezmienność przypisań i numeru, `updated_at` |
 | `require_active_employee()` | D3: nieaktywnego pracownika nie można wskazać w nowym zleceniu, przypisaniu, diagnostyce ani pracy; stare wpisy zostają |
+| `require_active_service()` | blokuje nieaktywną usługę w `order_services` |
 | `write_audit()` | `security definer`, pusty `search_path`; zapisuje autora, akcję, tabelę, identyfikator i **nazwy** zmienionych kolumn, nigdy wartości |
 
 ## Do domknięcia w etapach z zapisem
 
+- części tylko dla zlecenia z usługą `pc_build` na komputerze stacjonarnym (P0.7);
 - zgodność `service_orders.assigned_technician` z `order_assignments` (P0.7);
 - kontrola przejść statusów (P0.9);
 - `corrects_id` ma wskazywać wpis tego samego zlecenia;
@@ -63,4 +68,4 @@ Zapisy do pozostałych tabel dojdą jako funkcje PostgreSQL w swoich etapach. No
 
 ## Sprawdzanie
 
-`npm run test:db` (pgTAP, 53 asercje) i `npm run test:integration`. Zmiany schematu tylko nową migracją: `supabase migration new <nazwa> < /dev/null`, potem `supabase migration up`.
+`npm run test:db` (pgTAP, 64 asercje) i `npm run test:integration`. Zmiany schematu tylko nową migracją: `supabase migration new <nazwa> < /dev/null`, potem `supabase migration up`.
