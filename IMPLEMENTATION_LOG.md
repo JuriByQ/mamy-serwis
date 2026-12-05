@@ -247,3 +247,13 @@
 - **Problemy:** test w przeglądarce wykrył, że po odświeżeniu strony wznowienie wymagało ponownego wyboru technika; poprawione.
 - **Pozostałe zadania:** migracja stopera w chmurze (po zgodzie; bez niej ekran zlecenia z tej gałęzi nie zadziała), sprawdzenie w podglądzie, D8, D9, D17, P0.13, P0.14, CI, produkcja.
 - **Stan git:** commit i push gałęzi `feature/p0-12-stopwatch` za zgodą właściciela (razem z notatkami o migracji P0.12).
+
+## 2026-12-05: migracja stopera w chmurze Development
+
+- **Decyzje właściciela:** zgoda na zastosowanie migracji stopera w projekcie `mamy-serwis`.
+- **Zakres:** próba na jednorazowej bazie, potem jedna transakcja ze strażnikiem stanu w SQL Editorze (wbudowana przeglądarka, sesja właściciela, osobna karta).
+- **Zmienione pliki:** `TEST_REPORT.md`, `SECURITY.md`, `ARCHITECTURE.md`, `SERVICEDESK_ROADMAP.md`, ten dziennik.
+- **Testy:** patrz `TEST_REPORT.md`; stoper w podglądzie po zalogowaniu: NOT RUN.
+- **Problemy:** brak.
+- **Pozostałe zadania:** sprawdzenie dziennika, stopera i wydruku w podglądzie, D8, D9, D17, P0.13, P0.14, CI, produkcja.
+- **Stan git:** commit i push na `feature/p0-12-stopwatch` za zgodą właściciela.

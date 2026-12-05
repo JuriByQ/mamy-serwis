@@ -1,5 +1,19 @@
 # Raport testów
 
+## Chmura Development, migracja stopera, 2026-12-05
+
+| Sprawdzenie | Wynik |
+|---|---|
+| Skrypt na jednorazowej bazie (9 wersji → 10), potem pgTAP 205/205; ponowne uruchomienie zatrzymane przez strażnika | PASS |
+| Tekst w SQL Editorze zgodny z plikiem (SHA-256 bez białych znaków) | PASS |
+| Zastosowanie w chmurze: wynik `OK`, 10 migracji | PASS |
+| Skróty kolumn, polityk, funkcji, wyzwalaczy i praw zalogowanych takie jak na czystej bazie | PASS |
+| `anon` bez uprawnień do tabel i funkcji; 0 tabel bez RLS; `order_list` z `security_invoker` | PASS |
+| Dane właściciela na miejscu (1 klient, 2 zlecenia, 3 dokumenty, 1 raport) | PASS |
+| Security Advisor: 0 błędów, 13 oczekiwanych ostrzeżeń | PASS |
+| Podgląd gałęzi odpowiada (ekran logowania) | PASS |
+| Stoper w podglądzie po zalogowaniu | NOT RUN |
+
 ## P0.12 stoper (lokalnie), 2026-12-05, gałąź `feature/p0-12-stopwatch`
 
 | Sprawdzenie | Wynik | Dowód |

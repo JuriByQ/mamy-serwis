@@ -35,4 +35,4 @@ Domknięcie audytu i historii (P0.13) oraz kolejne etapy. Szczegóły w `IMPLEME
 
 ## Środowiska
 
-Chmurowy projekt Supabase na osobnym koncie (`ggtgmkumhxteorjnngia`, `eu-west-1`) ma pełnić rolę Development pod nazwą `mamy-serwis`. Ma zastosowane migracje P0.4–P0.12; podgląd gałęzi na Vercelu łączy się z nim i logowanie administratora działa. Vercel: właściciel podpiął repozytorium do dwóch projektów (`mamy-serwis`, `mamyserwis`); `vercel.json` ustawia Next.js i budowanie przechodzi. Zmienne środowiskowe ma tylko `mamy-serwis`; zbędny `mamyserwis` ich nie ma. Produkcji z działającą aplikacją nie ma (`main` to P0.1).
+Chmurowy projekt Supabase na osobnym koncie (`ggtgmkumhxteorjnngia`, `eu-west-1`) ma pełnić rolę Development pod nazwą `mamy-serwis`. Ma zastosowane migracje P0.4–P0.12 i stopera; podgląd gałęzi na Vercelu łączy się z nim i logowanie administratora działa. Vercel: właściciel podpiął repozytorium do dwóch projektów (`mamy-serwis`, `mamyserwis`); `vercel.json` ustawia Next.js i budowanie przechodzi. Zmienne środowiskowe ma tylko `mamy-serwis`; zbędny `mamyserwis` ich nie ma. Produkcji z działającą aplikacją nie ma (`main` to P0.1).
