@@ -834,6 +834,8 @@ Nie ma cichego nadpisywania danych historycznych.
 
 ## P0.14 — Testy końcowe
 
+Status: PARTIAL (2026-12-05). D40: odbiór na Development, potem produkcja. Lokalnie: T01–T27 i T30–T32 PASS, T29 (kopia i odtworzenie) PASS na lokalnej bazie, CI przygotowane. Do zrobienia: przebieg CI na GitHubie, T28, T29 na bazie w chmurze, ekrany w podglądzie po zalogowaniu, produkcja.
+
 Zadania:
 - Testy jednostkowe.
 - Testy integracyjne.

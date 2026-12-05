@@ -1,5 +1,43 @@
 # Raport testów
 
+## P0.14 testy końcowe (lokalnie), 2026-12-05, gałąź `feature/p0-14-acceptance`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| TypeScript, lint, format, build | PASS | kod 0 |
+| Unit | PASS | 123/123 |
+| Testy bazy (pgTAP) | PASS | 234/234 |
+| Integracyjne | PASS | 44/44 |
+| E2E | PASS | 65/65 |
+| Bardzo długi opis usterki na wydruku (150 wierszy) | PASS | 4 strony A4, obejrzane: wszystkie wiersze, usługi i podpisy; pierwsza strona kończy się po danych urządzenia |
+| Kroki CI na świeżej kopii repozytorium i bazy (lokalnie, przed dodaniem testu wydruku) | PASS | unit 123, pgTAP 234, integracyjne 44, E2E 64 |
+| Paczka przeglądarki bez kluczy serwisowych | PASS | 35 plików; kontrola wykrywa celowo podłożony napis |
+| `npm audit` zależności produkcyjnych | PASS | 0 podatności |
+| Przegląd bezpieczeństwa: 17/17 tabel z RLS, `anon` bez praw, funkcje `security definer` z pustym `search_path` i kontrolą administratora (wprost albo przez funkcję pomocniczą), `requireAdmin()` w akcjach i odczytach, rejestracja wyłączona, brak bucketów | PASS | zapytania do lokalnej bazy i przeszukanie `src/` |
+| T29 kopia i odtworzenie, baza lokalna | PASS | 30/30 pozycji odcisku zgodnych |
+| CI na GitHubie | NOT RUN | czeka na push |
+| T28 wdrożenie zachowuje dane | NOT RUN | czeka na push |
+| T29 kopia i odtworzenie, baza w chmurze | NOT RUN | hasło bazy wpisuje właściciel |
+| Ekrany w podglądzie po zalogowaniu | NOT RUN |  |
+| Produkcja | NOT RUN |  |
+
+Błąd znaleziony przy pierwszych próbach odtworzenia: baza odtworzona z samego zrzutu miała 126 uprawnień `anon` do tabel i 13 funkcji dla `anon`, bo nowy projekt Supabase nadaje je domyślnie, a zrzut ich nie cofa. Poprawka: `scripts/db-restore-prepare.sql` przed wczytaniem schematu.
+
+### Testy akceptacyjne
+
+| Testy | Wynik lokalny | Gdzie |
+|---|---|---|
+| T01–T03 logowanie, blokada bez sesji, brak rejestracji | PASS | E2E `auth`, integracyjne `auth` |
+| T04–T06 klienci i wyszukiwanie | PASS | E2E `customers` |
+| T07–T13 przyjęcie czterech typów, wiele usług, technik, kolejka | PASS | E2E `orders`, `workflow`, integracyjne `orders` |
+| T14–T16, T26, T27 numeracja, równoległość, ponowienia | PASS | pgTAP `orders`, integracyjne `orders` |
+| T17, T18, T32 historia i przejścia | PASS | E2E i pgTAP `workflow` |
+| T19–T22 diagnostyka i dziennik pracy | PASS | E2E i pgTAP |
+| T23–T25, T31 dokumenty | PASS | E2E, unit i pgTAP `documents` |
+| T28 wdrożenie zachowuje dane | NOT RUN | |
+| T29 kopia i odtworzenie | PASS lokalnie, w chmurze NOT RUN | `scripts/db-restore-check.sh` |
+| T30 anonim bez dostępu | PASS | integracyjne `data-api`, pgTAP `security` |
+
 ## Chmura Development, migracja P0.13, 2026-12-05
 
 | Sprawdzenie | Wynik |

@@ -127,3 +127,30 @@ test("T31: zwrot po anulowaniu znika z „Do zwrotu” i ma powód na dokumencie
   await page.goto(`/zlecenia?widok=zwrot&q=${order.number}`);
   await expect(page.getByRole("main")).toContainText("Brak zleceń.");
 });
+
+test("bardzo długi opis przechodzi na kolejne strony i nic nie ginie", async ({
+  page,
+}, testInfo) => {
+  const lines = Array.from(
+    { length: 150 },
+    (_, index) => `wiersz ${String(index + 1).padStart(3, "0")}`,
+  );
+  await page.goto("/zlecenia/nowe");
+  await fillOrder(page, { type: "laptop", lastName: `Dlugi${unique()}`, phone: `7${unique()}` });
+  await page.getByLabel("Opis usterki").fill(lines.join("\n"));
+  await page.getByLabel("Naprawa", { exact: true }).check();
+  await page.getByLabel("Opis: Naprawa").fill("diagnoza");
+  await saveOrder(page);
+  await page.getByRole("link", { name: "Drukuj potwierdzenie przyjęcia" }).click();
+  const sheet = page.getByRole("article");
+  await expect(sheet).toContainText(lines[0]);
+  await expect(sheet).toContainText(lines.at(-1)!);
+
+  await page.emulateMedia({ media: "print" });
+  const path = testInfo.outputPath("dlugi-opis.pdf");
+  const pdf = (await page.pdf({ preferCSSPageSize: true, path })).toString("latin1");
+  const pages = pdf.match(/\/Type\s*\/Page\b/g)!.length;
+  // 150 wierszy nie mieści się na jednej kartce A4, a nie powinno też rozsypać się na wiele.
+  expect(pages).toBeGreaterThanOrEqual(2);
+  expect(pages).toBeLessThanOrEqual(5);
+});

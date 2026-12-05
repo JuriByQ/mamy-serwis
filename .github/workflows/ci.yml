@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 2.121.0
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run test
+      - run: npm audit --omit=dev --audit-level=high
+      - name: Tymczasowa baza Supabase (migracje od zera)
+        # Wyjście `supabase start` zawiera klucze tej jednorazowej bazy, więc nie trafia do logu.
+        run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,storage-api,postgres-meta,mailpit,supavisor > "$RUNNER_TEMP/supabase.log" 2>&1 || { grep -vi key "$RUNNER_TEMP/supabase.log"; exit 1; }
+      - run: npm run db:test-users
+      - run: npm run test:db
+      - run: npm run test:integration
+      - run: npm run build
+      - run: node scripts/check-bundle.mjs
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e

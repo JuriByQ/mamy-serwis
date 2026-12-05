@@ -43,6 +43,29 @@ npm run dev
 
 Przy pierwszym uruchomieniu testów w przeglądarce: `npx playwright install chromium`.
 
+## CI
+
+`.github/workflows/ci.yml` przy każdym pushu i pull requeście: typy, lint, format, testy jednostkowe, audyt zależności, tymczasowa baza Supabase, testy bazy i integracyjne, build, kontrola paczki przeglądarki (`scripts/check-bundle.mjs`) i testy w przeglądarce.
+
+## Kopia i odtworzenie
+
+Kopia chmurowej bazy (hasło wpisuje się w terminalu; wymaga Dockera i `supabase start`):
+
+```bash
+scripts/cloud-backup.sh
+```
+
+Kopia trafia do `~/ServiceDesk-kopie/`, poza repozytorium, i od razu jest odtwarzana w jednorazowej lokalnej bazie, która potem znika. Wynik `ODTWORZENIE POPRAWNE` oznacza zgodne liczby wierszy, uprawnienia, funkcje, polityki, wyzwalacze i spójność. Pliki zawierają dane osobowe i skróty haseł i nie są dodatkowo szyfrowane.
+
+Odtworzenie po utracie danych, do **nowego, pustego** projektu Supabase (nigdy na działający bez osobnej decyzji), w jednej transakcji, w tej kolejności:
+
+1. `scripts/db-restore-prepare.sql` (bez tego odtworzona baza byłaby otwarta dla `anon`),
+2. `schema.sql`, `history_schema.sql` z kopii,
+3. `set session_replication_role = replica;`
+4. `data.sql`, `history_data.sql` z kopii.
+
+Potem `scripts/db-state.sql` ma dać to samo co `state.txt` z kopii. W nowym projekcie trzeba jeszcze ustawić Auth (rejestracja wyłączona, hasło min. 12 znaków) i nowe zmienne w Vercelu; wszyscy logują się od nowa. Kopia nie obejmuje Storage (aplikacja go nie używa) ani ustawień projektu.
+
 ## Dokumenty
 
 `SERVICEDESK_ROADMAP.md`, `IMPLEMENTATION_PLAN.md`, `IMPLEMENTATION_LOG.md`, `AUDIT_REPORT.md`, `ARCHITECTURE.md`, `DATABASE_SCHEMA.md`, `SECURITY.md`, `TEST_REPORT.md`, `docs/SERVICEDESK_PROMPT.md`.

@@ -1,6 +1,6 @@
 # Architektura
 
-Modularny monolit Next.js (App Router). Opisuje stan faktyczny po lokalnej części P0.13.
+Modularny monolit Next.js (App Router). Opisuje stan faktyczny po lokalnej części P0.14.
 
 ## Co jest
 
@@ -19,6 +19,8 @@ Modularny monolit Next.js (App Router). Opisuje stan faktyczny po lokalnej czę�
 | `src/components/` | `AppShell`, `GlobalSearch`, `SidebarNav`, `ModulePlaceholder`, `ui/` (shadcn, baza Base UI) |
 | `src/lib/` | `navigation.ts` (pozycje menu i `activeHref`), `utils.ts`, `log-error.ts` (zapis błędów: tylko operacja i kod) |
 | `tests/unit/`, `e2e/` | Vitest i Playwright |
+| `.github/workflows/ci.yml` | CI na GitHubie na tymczasowej bazie |
+| `scripts/` | konta testowe, migracje i kopie chmury, odtwarzanie próbne, kontrola paczki przeglądarki |
 
 Model danych: `supabase/migrations/`, testy bazy w `supabase/tests/`, opis w `DATABASE_SCHEMA.md`. Aplikacja czyta i zapisuje klientów oraz pracowników.
 
@@ -31,7 +33,7 @@ Model danych: `supabase/migrations/`, testy bazy w `supabase/tests/`, opis w `DA
 
 ## Zaplanowane, jeszcze niezbudowane
 
-Testy końcowe i odbiór (P0.14) oraz wdrożenie produkcyjne. Szczegóły w `IMPLEMENTATION_PLAN.md`.
+Dokończenie odbioru (P0.14: CI na GitHubie, T28, kopia chmury) oraz wdrożenie produkcyjne. Szczegóły w `IMPLEMENTATION_PLAN.md`.
 
 ## Środowiska
 

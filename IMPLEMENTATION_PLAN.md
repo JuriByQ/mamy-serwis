@@ -130,7 +130,7 @@
 
 ## Decyzje do zatwierdzenia
 
-Zatwierdzone 2026-12-05: D1–D7, D11–D16, D19–D39. Reszta czeka. D10 zastąpione przez D33; części D23, D25 i D26 zastąpione przez D30, D31 i D35. D1–D10 odpowiadają pytaniom z promptu, D11–D18 wynikły z audytu.
+Zatwierdzone 2026-12-05: D1–D7, D11–D16, D19–D40. Reszta czeka. D10 zastąpione przez D33; części D23, D25 i D26 zastąpione przez D30, D31 i D35. D1–D10 odpowiadają pytaniom z promptu, D11–D18 wynikły z audytu.
 
 | ID | Pytanie | Rekomendacja | Potrzebne przed |
 |---|---|---|---|
@@ -173,6 +173,7 @@ Zatwierdzone 2026-12-05: D1–D7, D11–D16, D19–D39. Reszta czeka. D10 zastą
 | D37 | Powód zwrotu | **Zatwierdzone:** osobny tekst dla klienta zamiast wewnętrznej notatki statusu | E2 |
 | D38 | Usuwanie zlecenia | **Zatwierdzone:** logiczne, tylko admin, w każdym statusie, z powodem; trwający timer najpierw zakończyć; przywraca admin | E4 |
 | D39 | Kolejność rozszerzenia | **Zatwierdzone:** E1a, E1b, E2–E9; CI i kopia z odtworzeniem przed pierwszą nową migracją rozszerzenia w chmurze | E1a |
+| D40 | Zakres odbioru | **Zatwierdzone:** odbiór na bazie Development (CI, kopia z odtworzeniem, wdrożenie, przegląd), potem produkcja: osobny projekt Supabase, `main`, działający adres; każdy krok produkcji za osobną zgodą; D8 i D17 przed prawdziwymi klientami | P0.14 |
 
 ## Ryzyka
 

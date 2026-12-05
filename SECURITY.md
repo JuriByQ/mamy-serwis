@@ -1,6 +1,6 @@
 # Bezpieczeństwo
 
-Stan po P0.13 (lokalnie). Opisuje to, co istnieje.
+Stan po P0.14 (lokalnie). Opisuje to, co istnieje.
 
 ## Dostęp
 
@@ -55,9 +55,18 @@ Każdy przyszły odczyt danych i akcja serwerowa muszą same wołać `requireAdm
 - Klucz serwisowy czyta tylko `scripts/local-test-users.mjs`, z `supabase status`, i odmawia pracy z adresem innym niż lokalny. Nie ma go w `src/`.
 - Repozytorium GitHub jest **publiczne** (decyzja właściciela z 2026-12-05). Nigdy nie wolno do niego trafić sekretom ani danym klientów, także w testach i zrzutach ekranu.
 
+## Kopie bazy (P0.14)
+
+- Kopia zawiera dane osobowe i skróty haseł. `scripts/cloud-backup.sh` zapisuje ją w `~/ServiceDesk-kopie/` z prawami tylko dla właściciela konta komputera, bez dodatkowego szyfrowania; dysk powinien być szyfrowany (FileVault). Czas przechowywania kopii: do ustalenia z D17.
+- Hasło bazy wpisuje właściciel w terminalu; nie trafia do plików ani na ekran. Kopia nie zawiera sesji ani jednorazowych tokenów.
+- Odtwarzanie wymaga najpierw `scripts/db-restore-prepare.sql`; bez niego `anon` dostałby prawa do tabel i funkcji.
+- `scripts/db-restore-check.sh` odtwarza tylko do jednorazowej lokalnej bazy i nie przyjmuje adresu docelowego.
+- CI działa na publicznym repozytorium: tylko tymczasowa baza i losowe konta testowe, bez sekretów projektu.
+
 ## Jeszcze niezrobione
 
 - Chmura: adres aplikacji w ustawieniach Auth (URL Configuration), gdy powstanie działające wdrożenie.
+- Pierwsza kopia bazy w chmurze i jej odtworzenie próbne: czeka na właściciela.
 - Usuwanie i anonimizacja klientów: czeka na D17, przed danymi prawdziwych osób.
 - MFA: do rozważenia przed produkcją.
 - Lokalny Supabase nasłuchuje na wszystkich interfejsach i używa domyślnych kluczy deweloperskich; nie trzymać w nim prawdziwych danych.

@@ -286,3 +286,13 @@
 - **Problemy:** brak.
 - **Pozostałe zadania:** sprawdzenie ekranów w podglądzie, D8, D9, D17, P0.14, CI, produkcja.
 - **Stan git:** commit i push na `feature/p0-13-audit-history` za zgodą właściciela.
+
+## 2026-12-05: P0.14 testy końcowe (lokalnie)
+
+- **Decyzje właściciela:** D40 (wariant B: odbiór na Development, potem produkcja).
+- **Zakres:** CI, kontrola paczki przeglądarki, kopia i próbne odtworzenie bazy, test długiego wydruku, pełny przebieg testów, przegląd bezpieczeństwa.
+- **Zmienione pliki:** `.github/workflows/ci.yml`, `scripts/{check-bundle.mjs,db-backup.sh,db-restore-check.sh,db-restore-prepare.sql,db-state.sql,cloud-backup.sh,cloud-url.sh,cloud-db-push.sh}`, `e2e/documents.spec.ts`, plan P0.14, dokumentacja.
+- **Testy:** patrz `TEST_REPORT.md`.
+- **Problemy:** pierwsze odtworzenia zatrzymały się na ustawieniach ról platformy i danych Storage (nie są częścią kopii aplikacji); potem odtworzona baza okazała się otwarta dla `anon` przez domyślne prawa nowego projektu, poprawione i objęte porównaniem. Pobieranie adresu i hasła wydzielone do `scripts/cloud-url.sh`; po tej zmianie `cloud-db-push.sh` nie był uruchamiany na chmurze.
+- **Pozostałe zadania:** commit i push, wynik CI, T28, kopia chmury (T29), ekrany w podglądzie, produkcja (D8 i D17 przed prawdziwymi klientami).
+- **Stan git:** commit i push na `feature/p0-14-acceptance` za zgodą właściciela.
