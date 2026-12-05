@@ -1,6 +1,6 @@
 # Architektura
 
-Modularny monolit Next.js (App Router). Opisuje stan faktyczny po lokalnej części P0.6.
+Modularny monolit Next.js (App Router). Opisuje stan faktyczny po lokalnej części P0.7.
 
 ## Co jest
 

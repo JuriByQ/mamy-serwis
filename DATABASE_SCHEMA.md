@@ -1,6 +1,6 @@
 # Schemat bazy
 
-Stan po P0.6 (lokalnie). Źródło prawdy: `supabase/migrations/`.
+Stan po P0.7 (lokalnie). Źródło prawdy: `supabase/migrations/`.
 
 ## Tabele
 
@@ -44,7 +44,22 @@ Zatwierdzone `quality_checks` i `order_releases` dojdą osobną migracją w P0.1
 | `authenticated` bez roli admina | zero wierszy | brak | brak |
 | `authenticated` z `app_metadata.role = "admin"` | wszystkie tabele | `customers`, `employees`, `service_catalog` | brak |
 
-Zapisy do pozostałych tabel dojdą jako funkcje PostgreSQL w swoich etapach. Nowe tabele i funkcje tworzone przez `postgres` nie dostają domyślnie uprawnień dla `anon` ani `authenticated`; każdy `grant` trzeba dodać jawnie.
+Zapisy do pozostałych tabel idą przez funkcje PostgreSQL; kolejne dojdą w swoich etapach. Nowe tabele i funkcje tworzone przez `postgres` nie dostają domyślnie uprawnień dla `anon` ani `authenticated`; każdy `grant` trzeba dodać jawnie.
+
+## Funkcje dostępne przez Data API
+
+Obie są `security definer` z pustym `search_path`, sprawdzają `auth.uid()` i rolę admina, a `execute` ma tylko `authenticated`.
+
+| Funkcja | Działanie |
+|---|---|
+| `create_service_order(p_idempotency_key uuid, p_payload jsonb)` → `order_id`, `order_number` | w jednej transakcji: klient (istniejący lub nowy), numer, zlecenie, urządzenie, usługi, historia, przypisanie, części; audyt robią wyzwalacze |
+| `assign_technician(p_order_id uuid, p_employee_id uuid)` → `boolean` | D4: ten sam technik nic nie zmienia (`false`), zmiana zamyka stary wpis i otwiera nowy, `null` zdejmuje przypisanie |
+
+`p_payload`: `customer_id` albo `customer`, `received_by`, `technician`, `fault_description`, `device` (kolumny `devices`), `services` (`code`, `description`), `parts`. W bazie zostaje tylko skrót SHA-256 treści.
+
+Błędy: `42501` brak uprawnień, `SD001` klucz użyty z inną treścią, `SD002` błędne dane; naruszenia ograniczeń zwracają standardowe kody PostgreSQL. Cała próba jest wtedy wycofana.
+
+Numer: `private.next_order_number()` zwiększa `monthly_counters` jednym `insert … on conflict`, według `Europe/Warsaw`.
 
 ## Schemat `private` (poza Data API)
 
@@ -54,18 +69,18 @@ Zapisy do pozostałych tabel dojdą jako funkcje PostgreSQL w swoich etapach. No
 | `reject_change()` | blokuje `update`, `delete`, `truncate` tabel historycznych |
 | `guard_assignment()`, `guard_order()`, `touch_updated_at()` | niezmienność przypisań i numeru, `updated_at` |
 | `require_active_employee()` | D3: nieaktywnego pracownika nie można wskazać w nowym zleceniu, przypisaniu, diagnostyce ani pracy; stare wpisy zostają |
+| `next_order_number(timestamptz)` | numer z licznika miesięcznego; bez `execute` dla ról API |
 | `require_active_service()` | blokuje nieaktywną usługę w `order_services` |
 | `write_audit()` | `security definer`, pusty `search_path`; zapisuje autora, akcję, tabelę, identyfikator i **nazwy** zmienionych kolumn, nigdy wartości |
 
 ## Do domknięcia w etapach z zapisem
 
-- części tylko dla zlecenia z usługą `pc_build` na komputerze stacjonarnym (P0.7);
-- zgodność `service_orders.assigned_technician` z `order_assignments` (P0.7);
 - kontrola przejść statusów (P0.9);
 - `corrects_id` ma wskazywać wpis tego samego zlecenia;
-- niezmienność `received_at` i `received_by`;
+- czy wolno zmieniać technika po zamknięciu zlecenia (dziś funkcja tego nie blokuje, P0.9);
+- pola urządzenia spoza typu odrzuca schemat aplikacji, nie baza;
 - prywatny bucket Storage dla dokumentów, jeśli będzie potrzebny (D9).
 
 ## Sprawdzanie
 
-`npm run test:db` (pgTAP, 64 asercje) i `npm run test:integration`. Zmiany schematu tylko nową migracją: `supabase migration new <nazwa> < /dev/null`, potem `supabase migration up`.
+`npm run test:db` (pgTAP, 88 asercji) i `npm run test:integration`. Zmiany schematu tylko nową migracją: `supabase migration new <nazwa> < /dev/null`, potem `supabase migration up`.

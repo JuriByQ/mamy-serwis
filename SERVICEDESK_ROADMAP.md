@@ -693,6 +693,8 @@ Każdy typ urządzenia zapisuje i odczytuje właściwe dane.
 
 ## P0.7 — Numeracja i zlecenia
 
+Status: PARTIAL (2026-12-05). Lokalnie DONE (funkcje bazy, T14–T16, T26, T27), chmura NOT DONE. Ekran zapisu w P0.8.
+
 Zadania:
 - Funkcja PostgreSQL create_service_order().
 - Atomowy licznik miesięczny.

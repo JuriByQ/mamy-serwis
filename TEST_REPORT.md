@@ -1,5 +1,28 @@
 # Raport testów
 
+## P0.7 (lokalnie), 2026-12-05, gałąź `feature/p0-7-orders`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| TypeScript, lint, format, build | PASS | kod 0 |
+| Unit | PASS | 66/66 |
+| Testy bazy (pgTAP) | PASS | 88/88 |
+| Czysta baza od zera | PASS | cztery migracje, pgTAP 88/88 przez `psql` w kontenerze; stos usunięty |
+| Integration | PASS | 33/33 |
+| E2E (Chromium) | PASS | 40/40 |
+| Baza Development w chmurze, CI | NOT RUN | |
+
+| Test | Wynik |
+|---|---|
+| T14 poprawna numeracja | PASS lokalnie (pgTAP) |
+| T15 równoczesne zapisy | PASS lokalnie: 50 równoległych wywołań, 50 różnych numerów |
+| T16 ponowienie bez duplikatu | PASS lokalnie: także 10 równoległych ponowień |
+| T26 anulowanie nie zwalnia numeru | PASS lokalnie (status ustawiony wprost; funkcja statusów w P0.9) |
+| T27 nowy miesiąc | PASS lokalnie, czas zimowy i letni |
+| T07–T13 | PASS lokalnie tylko na poziomie funkcji bazy; w przeglądarce NOT RUN (P0.8) |
+
+Nowe testy bazy i API były czerwone przed migracją.
+
 ## P0.6 (lokalnie), 2026-12-05, gałąź `feature/p0-6-devices-services`
 
 | Sprawdzenie | Wynik | Dowód |

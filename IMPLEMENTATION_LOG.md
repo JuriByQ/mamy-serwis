@@ -88,3 +88,13 @@
 - **Pozostałe zadania:** chmura (P0.2); zapis zlecenia z częściami (P0.7).
 - **Stan git:** commit i push gałęzi `feature/p0-6-devices-services` za zgodą właściciela.
 
+## 2026-12-05: P0.7 Numeracja i zlecenia, część lokalna
+
+- **Decyzje właściciela:** D4 zatwierdzone. Gałąź P0.6 wypchnięta.
+- **Zakres:** `create_service_order`, `assign_technician`, numeracja miesięczna, idempotency key, `received_at` i `received_by` niezmienne. Bez zmian na ekranach.
+- **Zmienione pliki:** `supabase/migrations/20261205154015_orders.sql`, `supabase/tests/orders.test.sql`, `tests/integration/orders.test.ts`, `tests/integration/helpers.ts`, `tests/integration/data-api.test.ts`, plan P0.7, dokumentacja.
+- **Testy:** typecheck, lint, format, build PASS; unit 66/66; pgTAP 88/88 (także na czystej bazie); integration 33/33; E2E 40/40.
+- **Problemy:** plan pgTAP miał 25 zamiast 24 asercji, poprawiony. Testy równoległości zostawiają w lokalnej bazie około 57 przykładowych zleceń na przebieg.
+- **Pozostałe zadania:** chmura (P0.2); D5 i D13 przed P0.8.
+- **Stan git:** commit i push gałęzi `feature/p0-7-orders` za zgodą właściciela.
+
