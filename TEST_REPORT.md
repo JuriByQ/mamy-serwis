@@ -1,5 +1,32 @@
 # Raport testów
 
+## P0.12 stoper (lokalnie), 2026-12-05, gałąź `feature/p0-12-stopwatch`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| TypeScript, lint, format, build | PASS | kod 0 |
+| Unit | PASS | 112/112; nowe najpierw FAIL |
+| Testy bazy (pgTAP) | PASS | 205/205; nowe najpierw FAIL |
+| Czysta jednorazowa baza (10 migracji) | PASS | 205/205 |
+| Integracyjne | PASS | 44/44 |
+| E2E | PASS | 63/63 |
+| Stoper przy 1100 i 390 px | PASS | bez przepełnienia i błędów w konsoli |
+| Chmura, CI | NOT RUN |  |
+
+## Chmura Development, migracja P0.12, 2026-12-05
+
+| Sprawdzenie | Wynik |
+|---|---|
+| Skrypt na jednorazowej bazie (8 wersji → 9), potem pgTAP 182/182; ponowne uruchomienie zatrzymane przez strażnika | PASS |
+| Tekst w SQL Editorze zgodny z plikiem (SHA-256 bez białych znaków) | PASS |
+| Zastosowanie w chmurze: wynik `OK`, 9 migracji (panel ostrzegł przed `drop function`; to zamierzona zamiana `issue_document`) | PASS |
+| Skróty kolumn, polityk, funkcji, wyzwalaczy i praw zalogowanych takie jak na czystej bazie | PASS |
+| `anon` bez uprawnień do tabel i funkcji; 0 tabel bez RLS; `order_list` z `security_invoker` | PASS |
+| Dane właściciela na miejscu (1 klient, 2 zlecenia, 3 dokumenty, 1 raport) | PASS |
+| Security Advisor: 0 błędów, 9 oczekiwanych ostrzeżeń | PASS |
+| Podgląd gałęzi odpowiada (ekran logowania) | PASS |
+| Dziennik pracy i wydruk w podglądzie po zalogowaniu | NOT RUN |
+
 ## P0.12 (lokalnie), 2026-12-05, gałąź `feature/p0-12-work-logs`
 
 | Sprawdzenie | Wynik | Dowód |

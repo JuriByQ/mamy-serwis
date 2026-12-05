@@ -17,7 +17,7 @@ Każdy przyszły odczyt danych i akcja serwerowa muszą same wołać `requireAdm
 
 ## Dane (P0.4)
 
-- RLS na wszystkich 16 tabelach; `anon` nie ma żadnych uprawnień do tabel ani funkcji aplikacji.
+- RLS na wszystkich 17 tabelach; `anon` nie ma żadnych uprawnień do tabel ani funkcji aplikacji.
 - Macierz dostępu i funkcje: `DATABASE_SCHEMA.md`.
 - Historia, audyt, diagnostyka, prace i dokumenty: `update`, `delete` i `truncate` blokują wyzwalacze, także dla właściciela bazy i `service_role`.
 - Audyt zapisuje nazwy zmienionych kolumn, nie wartości.
@@ -28,6 +28,7 @@ Każdy przyszły odczyt danych i akcja serwerowa muszą same wołać `requireAdm
 - Kontrolę jakości, wydanie i dokumenty zapisują tylko funkcje `security definer` (P0.10). Funkcji tworzącej zlecenie bez dokumentu i funkcji kopii danych nie da się wywołać z API.
 - Raporty diagnostyczne zapisuje tylko `record_diagnostic` (`security definer`, kontrola roli, tylko otwarte zlecenie).
 - Wpisy dziennika pracy zapisuje tylko `record_work_log` (te same zasady). Na wydruk wydania trafia tylko to, co zaznaczono (D24): niezaznaczonych notatek, czasu i diagnozy nie ma w kopii dokumentu, a wybór sprawdza baza (wpis i raport muszą należeć do zlecenia i być aktualne).
+- Pomiary czasu zapisują tylko `start_timer`, `pause_timer`, `finish_timer` i `discard_timer` (`security definer`, kontrola roli, tylko otwarte zlecenie). Czas liczy baza; zakończonego pomiaru nie można zmienić ani usunąć.
 - Dokument przechowuje kopię danych klienta z chwili wystawienia i nie można go zmienić ani usunąć. Ma to znaczenie przy anonimizacji (D17).
 
 ### Ograniczenia
@@ -38,9 +39,9 @@ Każdy przyszły odczyt danych i akcja serwerowa muszą same wołać `requireAdm
 
 ## Chmura (projekt Development `mamy-serwis`), stan z 2026-12-05
 
-- Migracje P0.4–P0.11 zastosowane; RLS na 16 tabelach, `anon` bez uprawnień do tabel i funkcji aplikacji.
+- Migracje P0.4–P0.12 zastosowane; RLS na 16 tabelach, `anon` bez uprawnień do tabel i funkcji aplikacji.
 - Wyłączone: rejestracja nowych użytkowników, logowania anonimowe, ręczne łączenie kont. Minimalna długość hasła: 12. Potwierdzanie e-maila włączone.
-- Security Advisor: 0 błędów, 8 ostrzeżeń. Siedem to „zalogowany może wywołać funkcję `security definer`” (`create_service_order`, `assign_technician`, `change_order_status`, `issue_document`, `record_quality_check`, `release_order`, `record_diagnostic`). Zamierzone: każda sprawdza w środku `auth.uid()` i rolę admina. Ósme to wyłączona ochrona przed hasłami z wycieków.
+- Security Advisor: 0 błędów, 9 ostrzeżeń. Osiem to „zalogowany może wywołać funkcję `security definer`” (`create_service_order`, `assign_technician`, `change_order_status`, `issue_document`, `record_quality_check`, `release_order`, `record_diagnostic`, `record_work_log`). Zamierzone: każda sprawdza w środku `auth.uid()` i rolę admina. Dziewiąte to wyłączona ochrona przed hasłami z wycieków.
 - Ochrona przed hasłami z wycieków wymaga planu Pro: niewłączona.
 - Jedno konto, potwierdzone, z rolą admina w `app_metadata`. Założył je właściciel; hasła nie znamy.
 

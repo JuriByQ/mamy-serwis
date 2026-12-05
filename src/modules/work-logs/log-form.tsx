@@ -115,7 +115,8 @@ export function WorkLogForm({
         </div>
         <p className="text-muted-foreground text-sm">
           Zapisanego wpisu nie można zmienić; poprawka to nowy wpis, możliwy do zamknięcia zlecenia.
-          Notatkę można później wydrukować klientowi. Nie wpisuj haseł ani PIN-ów.
+          Czas można też zmierzyć stoperem na „Podsumowaniu”. Notatkę można później wydrukować
+          klientowi. Nie wpisuj haseł ani PIN-ów.
         </p>
         <Button type="submit" disabled={pending} className="min-h-11">
           Zapisz wpis

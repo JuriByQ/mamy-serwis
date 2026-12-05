@@ -13,7 +13,7 @@
 
 - Interfejs po polsku, strefa `Europe/Warsaw`.
 - Numer: `serwis234628/YYYY/MM/xxxxx`, atomowy, niezmienny, licznik miesięczny, wymagany idempotency key.
-- Jedno zlecenie to jedno urządzenie. 16 tabel docelowych (13 pierwotnych, `order_parts`, `quality_checks`, `order_releases`), kolejne wymagają uzasadnienia i zgody.
+- Jedno zlecenie to jedno urządzenie. 17 tabel docelowych (13 pierwotnych, `order_parts`, `quality_checks`, `order_releases`, `work_timers`), kolejne wymagają uzasadnienia i zgody.
 - Użytek prywatny, bez odpłatnych usług: Vercel Hobby. Supabase na osobnym koncie.
 - RLS na każdej tabeli, `anon` bez dostępu, rola admina tylko z `app_metadata`, `service_role` nigdy w przeglądarce.
 - Haseł, PIN-ów i kodów blokady nie zapisujemy.

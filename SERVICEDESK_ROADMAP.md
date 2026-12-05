@@ -177,7 +177,7 @@ Wymagany jest idempotency key.
 
 # 5. Model danych
 
-Docelowo system ma posiadać 16 głównych tabel (13 pierwotnych, `order_parts` oraz `quality_checks` i `order_releases`).
+Docelowo system ma posiadać 17 głównych tabel (13 pierwotnych, `order_parts`, `quality_checks`, `order_releases` i `work_timers`).
 
 | Tabela | Przeznaczenie |
 |---|---|
@@ -795,7 +795,7 @@ Nowy raport nie nadpisuje poprzedniego.
 
 ## P0.12 — Work Logs
 
-Status: PARTIAL (2026-12-05). Lokalnie DONE (T21, T22). D23: pracownik, rodzaj i notatka obowiązkowe, czas opcjonalny, wpisy w otwartym zleceniu, korekta dowolnego aktualnego wpisu. D24: przy wydaniu i zwrocie dla każdego wpisu osobno wybiera się krok, notatkę i czas, a z ostatniego raportu ustalenia i rekomendacje; domyślnie nic; nowa wersja wydania pozwala zmienić wybór. Chmura: migracja niezastosowana.
+Status: PARTIAL (2026-12-05). Lokalnie DONE (T21, T22). D23: pracownik, rodzaj i notatka obowiązkowe, czas opcjonalny, wpisy w otwartym zleceniu, korekta dowolnego aktualnego wpisu. D24: przy wydaniu i zwrocie dla każdego wpisu osobno wybiera się krok, notatkę i czas, a z ostatniego raportu ustalenia i rekomendacje; domyślnie nic; nowa wersja wydania pozwala zmienić wybór. Chmura: migracja zastosowana, dziennik w podglądzie niesprawdzony. D25 (stoper): na „Podsumowaniu” play i pauza mierzą czas kroku, „Zakończ krok” z notatką tworzy wpis dziennika; lokalnie DONE, migracja stopera w chmurze niezastosowana.
 
 Zadania:
 - Formularz czynności.

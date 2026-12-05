@@ -1,0 +1,85 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { requireAdmin } from "@/lib/auth/require-admin";
+import { createClient } from "@/lib/supabase/server";
+import { ACTIVITIES, type Activity } from "./activities";
+import type { FormResult } from "./actions";
+import { workLogSchema } from "./schema";
+
+const FAILED = "Nie udało się zapisać. Spróbuj ponownie.";
+const guid = z.guid();
+const activity = z.enum(Object.keys(ACTIVITIES) as [Activity, ...Activity[]]);
+
+async function call(
+  orderId: string,
+  name: "start_timer" | "pause_timer" | "finish_timer" | "discard_timer",
+  args: Record<string, unknown>,
+): Promise<FormResult> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc(name, args);
+  // Odświeżamy także po błędzie: najczęściej ekran jest nieaktualny.
+  revalidatePath(`/zlecenia/${orderId}`);
+  revalidatePath("/dziennik");
+  if (!error) return { saved: true };
+  const messages: Record<string, string> = {
+    SD002: "Pomiar zmienił się w międzyczasie. Odśwież stronę.",
+    P0001: "Wybrany pracownik jest już nieaktywny. Odśwież stronę.",
+  };
+  return { error: messages[error.code] ?? FAILED };
+}
+
+export async function startTimer(
+  orderId: string,
+  step: string,
+  employeeId: string,
+): Promise<FormResult> {
+  await requireAdmin();
+  if (!employeeId) return { error: "Wybierz technika." };
+  const input = z
+    .object({ orderId: guid, step: activity, employeeId: guid })
+    .safeParse({ orderId, step, employeeId });
+  if (!input.success) return { error: FAILED };
+  return call(orderId, "start_timer", {
+    p_order_id: input.data.orderId,
+    p_activity: input.data.step,
+    p_employee_id: input.data.employeeId,
+  });
+}
+
+export async function pauseTimer(orderId: string, timerId: string): Promise<FormResult> {
+  await requireAdmin();
+  if (!guid.safeParse(orderId).success || !guid.safeParse(timerId).success) {
+    return { error: FAILED };
+  }
+  return call(orderId, "pause_timer", { p_timer_id: timerId });
+}
+
+export async function discardTimer(orderId: string, timerId: string): Promise<FormResult> {
+  await requireAdmin();
+  if (!guid.safeParse(orderId).success || !guid.safeParse(timerId).success) {
+    return { error: FAILED };
+  }
+  return call(orderId, "discard_timer", { p_timer_id: timerId });
+}
+
+export async function finishTimer(
+  orderId: string,
+  timerId: string,
+  formData: FormData,
+): Promise<FormResult> {
+  await requireAdmin();
+  if (!guid.safeParse(orderId).success || !guid.safeParse(timerId).success) {
+    return { error: FAILED };
+  }
+  const parsed = workLogSchema.omit({ activity: true, corrects_id: true }).safeParse({
+    employee_id: formData.get("employee_id"),
+    description: String(formData.get("description") ?? ""),
+    minutes: String(formData.get("minutes") ?? ""),
+  });
+  if (!parsed.success) {
+    return { error: parsed.error.issues.map((issue) => issue.message).join(" ") };
+  }
+  return call(orderId, "finish_timer", { p_timer_id: timerId, p_payload: parsed.data });
+}

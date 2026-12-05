@@ -227,3 +227,23 @@
 - **Ograniczenie:** notatkę można poprawić tylko przed zamknięciem zlecenia (także przed anulowaniem); później da się jedynie zmienić, czy jest drukowana.
 - **Pozostałe zadania:** migracja P0.12 w chmurze (po zgodzie), D8, D9, D17, P0.13, P0.14, CI, produkcja.
 - **Stan git:** commit i push gałęzi `feature/p0-12-work-logs` za zgodą właściciela.
+
+## 2026-12-05: P0.12 migracja w chmurze Development
+
+- **Decyzje właściciela:** zgoda na zastosowanie migracji P0.12 w projekcie `mamy-serwis`.
+- **Zakres:** próba na jednorazowej bazie, potem jedna transakcja ze strażnikiem stanu w SQL Editorze (wbudowana przeglądarka, sesja właściciela); w oknie ostrzeżenia o operacji niszczącej wybrane „Run query” (jedyne usunięcie to stara sygnatura `issue_document`, zastępowana w tej samej transakcji).
+- **Zmienione pliki:** `TEST_REPORT.md`, `SECURITY.md`, `ARCHITECTURE.md`, `SERVICEDESK_ROADMAP.md`, ten dziennik.
+- **Testy:** patrz `TEST_REPORT.md`; ekrany po zalogowaniu w podglądzie: NOT RUN.
+- **Problemy:** brak.
+- **Pozostałe zadania:** sprawdzenie dziennika i wydruku w podglądzie, D8, D9, D17, P0.13, P0.14, CI, produkcja.
+- **Stan git:** bez commita (czeka na zgodę).
+
+## 2026-12-05: P0.12 stoper kroków serwisu
+
+- **Decyzje właściciela:** czas ma być mierzony, nie szacowany; D25: wariant A (play i pauza na „Podsumowaniu”, „Zakończ krok” tworzy wpis dziennika; liczy serwer, kilka stoperów naraz, czas można poprawić, ręczne wpisy zostają, nie można zamknąć zlecenia z otwartym pomiarem).
+- **Zakres:** migracja `20261205201847_work_timers.sql` (tabela `work_timers`, cztery funkcje, blokada zamknięcia), sekcja „Stoper”, testy. Dodane ponad uzgodnienie: „Odrzuć pomiar” dla przypadkowego włączenia.
+- **Zmienione pliki:** migracja, `src/modules/work-logs/` (`timer.ts`, `timer-actions.ts`, `stopwatch.tsx`, `log-form.tsx`), `src/modules/orders/`, `src/modules/documents/actions.ts`, strona zlecenia, testy, `playwright.config.ts`, dokumentacja, plan `docs/superpowers/plans/2026-12-05-p0-12-stopwatch.md`.
+- **Testy:** patrz `TEST_REPORT.md`: PASS lokalnie; chmura i CI: NOT RUN.
+- **Problemy:** test w przeglądarce wykrył, że po odświeżeniu strony wznowienie wymagało ponownego wyboru technika; poprawione.
+- **Pozostałe zadania:** migracja stopera w chmurze (po zgodzie; bez niej ekran zlecenia z tej gałęzi nie zadziała), sprawdzenie w podglądzie, D8, D9, D17, P0.13, P0.14, CI, produkcja.
+- **Stan git:** commit i push gałęzi `feature/p0-12-stopwatch` za zgodą właściciela (razem z notatkami o migracji P0.12).

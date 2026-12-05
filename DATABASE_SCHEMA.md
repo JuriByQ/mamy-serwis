@@ -19,6 +19,7 @@ Stan po P0.12 (lokalnie). Źródło prawdy: `supabase/migrations/`.
 | `audit_logs` | audyt | tylko dopisywanie |
 | `diagnostics` | diagnostyka | technik i wynik wymagane, opisy mogą być puste (D21); tylko dopisywanie; korekta to nowy wpis z `corrects_id` |
 | `work_logs` | wykonane prace | pracownik, rodzaj i notatka wymagane, `minutes` dodatnie albo puste (D23); tylko dopisywanie; korekta to nowy wpis z `corrects_id` |
+| `work_timers` | pomiary stoperem (D25) | jeden otwarty na zlecenie i czynność; zmierzone sekundy; zamknięty z wpisem dziennika albo odrzucony, potem niezmienny; bez usuwania |
 | `documents` | snapshoty dokumentów | wersja unikalna dla zlecenia i typu; tylko dopisywanie |
 | `quality_checks` | kontrole jakości (D6) | cztery punkty, `passed` liczone przez bazę; tylko dopisywanie |
 | `order_releases` | wydanie lub zwrot (D7) | jedno na zlecenie; odbierający wymagany; tylko dopisywanie |
@@ -58,6 +59,10 @@ Funkcje zapisujące są `security definer` z pustym `search_path`, sprawdzają `
 | `release_order(p_order_id uuid, p_payload jsonb)` → id dokumentu | z `ready_for_pickup` zapisuje wydanie i `completed`; z `cancelled` i `uneconomical` zapisuje zwrot bez zmiany statusu (D11); od razu wystawia dokument wydania |
 | `record_diagnostic(p_order_id uuid, p_payload jsonb)` → id raportu | tylko w otwartym zleceniu (D22); korekta wyłącznie ostatniego raportu; nie zmienia statusu |
 | `record_work_log(p_order_id uuid, p_payload jsonb)` → id wpisu | tylko w otwartym zleceniu; korekta wyłącznie aktualnej wersji wpisu z tego zlecenia |
+| `start_timer(p_order_id uuid, p_activity work_activity, p_employee_id uuid)` → id pomiaru | nowy pomiar albo wznowienie; ponowne wywołanie nic nie zmienia |
+| `pause_timer(p_timer_id uuid)` | dolicza czas od włączenia (zegar bazy) |
+| `finish_timer(p_timer_id uuid, p_payload jsonb)` → id wpisu | zatrzymuje, tworzy wpis dziennika (`employee_id`, `description`, opcjonalnie poprawione `minutes`) i zamyka pomiar |
+| `discard_timer(p_timer_id uuid)` | zamyka pomiar bez wpisu |
 | `issue_document(p_order_id uuid, p_type document_type, p_print jsonb default null)` → id dokumentu | nowa wersja dokumentu z kopią bieżących danych; wydanie wymaga wpisu w `order_releases` i przyjmuje wybór treści `p_print` (D24): `steps` (`id`, `note`, `time`), `diagnostic` (`id`, `findings`, `recommendations`); `release_order` bierze go z `p_payload.print` |
 | `assign_technician(p_order_id uuid, p_employee_id uuid)` → `boolean` | D4: ten sam technik nic nie zmienia (`false`), zmiana zamyka stary wpis i otwiera nowy, `null` zdejmuje przypisanie |
 | `change_order_status(p_order_id uuid, p_expected_from order_status, p_to order_status, p_reason text)` | blokuje wiersz, sprawdza oczekiwany status i listę przejść, zapisuje historię z autorem; notatka obowiązkowa dla `waiting_customer` i `cancelled` |
@@ -82,7 +87,7 @@ Widok `order_list` (`security_invoker = true`) łączy zlecenie, klienta, urząd
 
 `p_payload`: `customer_id` albo `customer`, `received_by`, `technician`, `fault_description`, `priority`, `due_date`, `device` (kolumny `devices`), `services` (`code`, `description`), `parts`. W bazie zostaje tylko skrót SHA-256 treści.
 
-Błędy: `42501` brak uprawnień, `SD001` klucz użyty z inną treścią, `SD002` błędne dane lub niedozwolone przejście, `SD003` status zmienił się w międzyczasie, `SD004` krok jeszcze zablokowany; naruszenia ograniczeń zwracają standardowe kody PostgreSQL. Cała próba jest wtedy wycofana.
+Błędy: `42501` brak uprawnień, `SD001` klucz użyty z inną treścią, `SD002` błędne dane lub niedozwolone przejście, `SD003` status zmienił się w międzyczasie, `SD004` krok jeszcze zablokowany, `SD005` zamknięcie zlecenia z otwartym pomiarem (wyzwalacz na `service_orders`); naruszenia ograniczeń zwracają standardowe kody PostgreSQL. Cała próba jest wtedy wycofana.
 
 Numer: `private.next_order_number()` zwiększa `monthly_counters` jednym `insert … on conflict`, według `Europe/Warsaw`.
 
@@ -110,4 +115,4 @@ Numer: `private.next_order_number()` zwiększa `monthly_counters` jednym `insert
 
 ## Sprawdzanie
 
-`npm run test:db` (pgTAP, 182 asercje) i `npm run test:integration`. Zmiany schematu tylko nową migracją: `supabase migration new <nazwa> < /dev/null`, potem `supabase migration up`.
+`npm run test:db` (pgTAP, 205 asercji) i `npm run test:integration`. Zmiany schematu tylko nową migracją: `supabase migration new <nazwa> < /dev/null`, potem `supabase migration up`.

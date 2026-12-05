@@ -29,6 +29,7 @@ import {
 } from "@/modules/orders/status";
 import { WorkLogForm } from "@/modules/work-logs/log-form";
 import { WorkLogList } from "@/modules/work-logs/log-list";
+import { Stopwatch } from "@/modules/work-logs/stopwatch";
 
 export const metadata: Metadata = { title: "Zlecenie" };
 
@@ -285,6 +286,18 @@ export default async function OrderPage({
       {current === "" && (
         <>
           <Closing order={order} employees={active} />
+          {!CLOSED.includes(order.status) && (
+            <Stopwatch
+              orderId={order.id}
+              timers={order.timers}
+              employees={active}
+              technician={
+                active.some((employee) => employee.id === order.assigned_technician)
+                  ? order.assigned_technician!
+                  : ""
+              }
+            />
+          )}
           <div className="grid items-start gap-4 sm:grid-cols-2">
             <StatusForm
               key={order.status}

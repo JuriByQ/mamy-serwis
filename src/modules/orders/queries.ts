@@ -5,6 +5,7 @@ import type { DeviceRow } from "@/modules/devices/describe";
 import type { Report } from "@/modules/diagnostics/results";
 import type { PrintChoice } from "@/modules/documents/print";
 import type { WorkLog } from "@/modules/work-logs/activities";
+import { readTimer, type Timer, type TimerRow } from "@/modules/work-logs/timer";
 import type { OrderStatus, Priority } from "./status";
 
 export type Order = {
@@ -31,6 +32,8 @@ export type Order = {
   }[];
   /** Od najnowszego. */
   work_logs: WorkLog[];
+  /** Niezakończone pomiary czasu. */
+  timers: Timer[];
   order_releases: { id: string } | null;
   /** Od najnowszego. */
   diagnostics: Report[];
@@ -70,6 +73,7 @@ const COLUMNS = `id, order_number, status, priority, due_date, received_at, faul
   customers(id, first_name, last_name, phone, email),
   documents(id, type, version, created_at, print:snapshot->print),
   work_logs(id, activity, description, minutes, corrects_id, created_at, employees(name)),
+  work_timers(id, activity, employee_id, elapsed_seconds, running_since),
   order_releases(id),
   diagnostics(id, result, symptoms, tests_performed, findings, recommendations, corrects_id,
     created_at, employees(name)),
@@ -87,6 +91,7 @@ export async function getOrder(id: string): Promise<Order | null> {
     .from("service_orders")
     .select(COLUMNS)
     .eq("id", id)
+    .is("work_timers.closed_at", null)
     .order("position", { referencedTable: "order_parts" })
     .order("id", { referencedTable: "order_status_history" })
     .order("id", { referencedTable: "order_assignments" })
@@ -96,5 +101,9 @@ export async function getOrder(id: string): Promise<Order | null> {
     .order("version", { referencedTable: "documents" })
     .maybeSingle();
   if (error) throw new Error("Nie udało się odczytać zlecenia.");
-  return data as unknown as Order | null;
+  if (!data) return null;
+  const { work_timers, ...order } = data as unknown as Omit<Order, "timers"> & {
+    work_timers: TimerRow[];
+  };
+  return { ...order, timers: work_timers.map((row) => readTimer(row)) };
 }
