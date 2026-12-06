@@ -24,6 +24,7 @@ export async function addWorkLog(
     description: String(formData.get("description") ?? ""),
     minutes: String(formData.get("minutes") ?? ""),
     corrects_id: String(formData.get("corrects_id") ?? "") || undefined,
+    time_reason: String(formData.get("time_reason") ?? ""),
   });
   if (!parsed.success) {
     return { error: parsed.error.issues.map((issue) => issue.message).join(" ") };
@@ -40,6 +41,9 @@ export async function addWorkLog(
       SD002: "Zlecenie zmieniło się w międzyczasie. Odśwież stronę.",
       P0001: "Wybrany pracownik jest już nieaktywny. Odśwież stronę.",
     };
+    if (error.code === "SD002" && error.message.includes("uzasadnienia")) {
+      return { error: error.message };
+    }
     return { error: messages[error.code] ?? FAILED };
   }
   revalidatePath(`/zlecenia/${orderId}`);

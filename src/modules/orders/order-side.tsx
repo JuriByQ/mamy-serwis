@@ -9,6 +9,8 @@ import { IssueButton } from "@/modules/documents/issue-button";
 import { PrintPicker } from "@/modules/documents/print-picker";
 import { CustomerSection } from "@/modules/messages/customer-section";
 import { formatDuration, limitLabel, type OrderTimes } from "@/modules/sla/sla";
+import { ACTIVITIES, type WorkLog } from "@/modules/work-logs/activities";
+import { segmentRows, technicianTimes, type SessionRow } from "@/modules/work-logs/sessions";
 import { describeParts } from "@/modules/intake/describe-part";
 import { DetailsEditor } from "./details-editor";
 import { TechnicianForm } from "./order-forms";
@@ -102,8 +104,64 @@ function Documents({ order }: { order: Order }) {
   );
 }
 
+const moment = new Intl.DateTimeFormat("pl-PL", {
+  day: "numeric",
+  month: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "Europe/Warsaw",
+});
+
+/** E6: czas każdego technika, liczba sesji i historia odcinków. Nakład to suma ich czasów. */
+function WorkTimes({ sessions, logs }: { sessions: SessionRow[]; logs: WorkLog[] }) {
+  const people = technicianTimes(sessions, logs);
+  const segments = segmentRows(sessions);
+  if (people.length === 0) return null;
+  return (
+    <div className="space-y-2">
+      <h3 className="text-muted-foreground text-[13px] font-semibold">Czas pracy techników</h3>
+      <ul aria-label="Czas pracy techników" className="space-y-1">
+        {people.map((person) => (
+          <li key={person.name} className="flex flex-wrap justify-between gap-x-3">
+            <span className="break-words">{person.name}</span>
+            <span className="font-medium">
+              {formatDuration(person.seconds)}
+              {person.sessions > 0 && `, sesje: ${person.sessions}`}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {segments.length > 0 && (
+        <details>
+          <summary className="min-h-11 cursor-pointer py-2">
+            Odcinki pracy ({segments.length})
+          </summary>
+          <ul className="space-y-1">
+            {segments.map((segment) => (
+              <li key={segment.key} className="break-words">
+                {segment.name}, {ACTIVITIES[segment.activity]}:{" "}
+                {moment.format(new Date(segment.startedAt))}
+                {segment.endedAt ? ` – ${moment.format(new Date(segment.endedAt))}` : " – trwa"}
+                {segment.historical && " (czas sprzed zapisu odcinków)"}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </div>
+  );
+}
+
 /** E5: trzy czasy osobno. Pauza nie jest pracą, a praca nie jest czasem SLA. */
-function Times({ times }: { times: OrderTimes }) {
+function Times({
+  times,
+  sessions,
+  logs,
+}: {
+  times: OrderTimes;
+  sessions: SessionRow[];
+  logs: WorkLog[];
+}) {
   const rows: [string, string][] = [
     ["Czas kalendarzowy", formatDuration(times.calendar_seconds)],
     ["Czas pracy", formatDuration(times.work_seconds)],
@@ -114,17 +172,24 @@ function Times({ times }: { times: OrderTimes }) {
       times.limit_seconds === null ? limitLabel(null) : limitLabel(times.limit_seconds / 3600),
     ],
   ];
-  return <Rows rows={rows} spread />;
+  return (
+    <>
+      <Rows rows={rows} spread />
+      <WorkTimes sessions={sessions} logs={logs} />
+    </>
+  );
 }
 
 export async function OrderSide({
   order,
   employees,
   times,
+  sessions = [],
 }: {
   order: Order;
   employees: { id: string; name: string }[];
   times?: OrderTimes | null;
+  sessions?: SessionRow[];
 }) {
   const { customers: customer } = order;
   const counts = await countOrdersByCustomer([customer.id]);
@@ -193,7 +258,7 @@ export async function OrderSide({
       </Fold>
       {times && (
         <Fold id="czasy" title="Czasy">
-          <Times times={times} />
+          <Times times={times} sessions={sessions} logs={order.work_logs} />
         </Fold>
       )}
       <Fold id="dla-klienta" title="Dla klienta">

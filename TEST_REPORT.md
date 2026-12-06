@@ -1,5 +1,16 @@
 # Raport testów
 
+## E6 sesje stopera (lokalnie), 2026-12-06, gałąź `feature/e2-notes`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| Testy bazy (pgTAP) | PASS | 561/561, w tym 32 nowe (`timer-sessions.test.sql`: odcinki, D30 z numerem zlecenia i indeksem, dwóch techników, pauza i wznowienie, suma odcinków, audyt, niezmienność, uzasadnienie czasu, korekty) |
+| Unit | PASS | 279/279 (wiersze sesji, czas techników, odcinki) |
+| Integracyjne | PASS | 60/60 (`work_timer_segments` odrzuca anonima) |
+| E2E | PASS | 125/125, w tym D30 między zleceniami, dwóch techników w jednym zleceniu, uzasadnienie zmiany czasu |
+| Lint, format, build, paczka | PASS | bez uwag |
+| Chmura | NOT RUN | migracja `…220000` nie jest wdrożona |
+
 ## E5 SLA (lokalnie), 2026-12-06, gałąź `feature/e2-notes`
 
 | Sprawdzenie | Wynik | Dowód |

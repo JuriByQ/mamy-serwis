@@ -53,6 +53,9 @@ function Finish({
   run: Run;
 }) {
   const [discarding, setDiscarding] = useState(false);
+  const measured = measuredMinutes(timer.seconds);
+  const [minutes, setMinutes] = useState(String(measured));
+  const changed = minutes.trim() !== String(measured);
   // `onSubmit` zamiast `action`, żeby błąd nie czyścił pól.
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -81,10 +84,17 @@ function Finish({
             name="minutes"
             inputMode="numeric"
             maxLength={6}
-            defaultValue={measuredMinutes(timer.seconds)}
+            value={minutes}
+            onChange={(event) => setMinutes(event.target.value)}
           />
         </label>
       </div>
+      {changed && (
+        <label className={label}>
+          Uzasadnienie zmiany czasu (wymagane)
+          <input className={field} name="time_reason" maxLength={500} />
+        </label>
+      )}
       <label className={label}>
         Notatka
         <textarea
@@ -95,8 +105,8 @@ function Finish({
         />
       </label>
       <p className="text-muted-foreground text-sm">
-        Czas możesz poprawić, np. po zapomnianej pauzie. Zapisanego wpisu nie można zmienić;
-        poprawka to nowy wpis w dzienniku.
+        Czas możesz poprawić, np. po zapomnianej pauzie, ale zmiana wymaga uzasadnienia i zostaje w
+        historii. Zapisanego wpisu nie można zmienić; poprawka to nowy wpis w dzienniku.
       </p>
       <div className="flex flex-wrap gap-3">
         <Button type="submit" disabled={pending} className="min-h-11">
@@ -143,6 +153,7 @@ function Step({
   selected,
   timer,
   technician,
+  owner,
   employees,
   notePoints,
   pending,
@@ -152,7 +163,10 @@ function Step({
   activity: Activity;
   selected: boolean;
   timer: Timer | undefined;
+  /** Technik, dla którego „Start” zaczyna pomiar. */
   technician: string;
+  /** Imię technika tego wiersza; puste, gdy to wybrany technik. */
+  owner: string;
   employees: Person[];
   notePoints: NotePoint[];
   pending: boolean;
@@ -161,10 +175,13 @@ function Step({
   // Pamiętamy, który pomiar kończymy: po zapisie formularz sam znika.
   const [finishing, setFinishing] = useState("");
   const name = ACTIVITIES[activity];
+  const title = owner ? `${name}, ${owner}` : name;
+  // Cudzych pomiarów (technik nieaktywny albo inny profil pracownika) nie obsługujemy.
+  const mine = technician === "" || employees.some((employee) => employee.id === technician);
   return (
-    <li role="group" aria-label={name} className="py-2">
+    <li role="group" aria-label={title} className="py-2">
       <div className="flex flex-wrap items-center gap-2">
-        <span className={cn("text-sm font-medium", selected ? "sr-only" : "w-full")}>{name}</span>
+        <span className={cn("text-sm font-medium", selected ? "sr-only" : "w-full")}>{title}</span>
         <Clock
           key={`${timer?.id}-${timer?.seconds}-${timer?.running}`}
           seconds={timer?.seconds ?? 0}
@@ -172,7 +189,7 @@ function Step({
           large={selected}
         />
         <span className="flex-1" />
-        {timer?.running ? (
+        {!mine ? null : timer?.running ? (
           <Button
             type="button"
             className="min-h-11 min-w-20"
@@ -190,13 +207,13 @@ function Step({
             onClick={() => {
               setFinishing("");
               // Wznowienie zachowuje technika rozpoczętego pomiaru.
-              run(() => startTimer(orderId, activity, timer?.employee_id ?? technician));
+              run(() => startTimer(orderId, activity, technician));
             }}
           >
             {timer ? "Wznów" : "Start"}
           </Button>
         )}
-        {timer && finishing !== timer.id && (
+        {mine && timer && finishing !== timer.id && (
           <Button
             type="button"
             variant="outline"
@@ -211,7 +228,7 @@ function Step({
           </Button>
         )}
       </div>
-      {timer && finishing === timer.id && !timer.running && (
+      {mine && timer && finishing === timer.id && !timer.running && (
         <Finish
           orderId={orderId}
           timer={timer}
@@ -282,14 +299,20 @@ export function Stopwatch({
         </select>
       </label>
       <ul className="divide-y">
-        {stopwatchRows(timers, selected).map((activity) => (
+        {stopwatchRows(timers, selected, chosen).map((row, index) => (
           <Step
-            key={activity}
+            key={row.key}
             orderId={orderId}
-            activity={activity}
-            selected={activity === selected}
-            timer={timers.find((timer) => timer.activity === activity)}
-            technician={chosen}
+            activity={row.activity}
+            selected={index === 0}
+            timer={row.timer}
+            technician={row.employeeId}
+            owner={
+              row.employeeId === chosen
+                ? ""
+                : (employees.find((employee) => employee.id === row.employeeId)?.name ??
+                  "inny technik")
+            }
             employees={employees}
             notePoints={notePoints}
             pending={pending}

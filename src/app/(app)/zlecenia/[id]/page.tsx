@@ -21,6 +21,7 @@ import { CLOSED, HINTS } from "@/modules/orders/status";
 import { StepBar } from "@/modules/orders/step-bar";
 import { listTemplates } from "@/modules/templates/queries";
 import { TemplatesProvider } from "@/modules/templates/template-picker";
+import { listWorkSessions } from "@/modules/work-logs/queries";
 import { Stopwatch } from "@/modules/work-logs/stopwatch";
 
 export const metadata: Metadata = { title: "Zlecenie" };
@@ -39,12 +40,13 @@ export default async function OrderPage({
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const moved = legacyTab(query.zakladka);
   if (moved !== undefined) redirect(`/zlecenia/${id}${moved}`);
-  const [{ isAdmin }, order, everyone, templates, times] = await Promise.all([
+  const [{ isAdmin }, order, everyone, templates, times, sessions] = await Promise.all([
     requireStaff(),
     getOrder(id),
     listEmployees(),
     listTemplates(),
     getOrderTimes(id),
+    listWorkSessions(id),
   ]);
   if (!order) notFound();
 
@@ -157,7 +159,7 @@ export default async function OrderPage({
                 }
               />
             )}
-            <OrderSide order={order} employees={employees} times={times} />
+            <OrderSide order={order} employees={employees} times={times} sessions={sessions} />
           </div>
         </div>
       </section>

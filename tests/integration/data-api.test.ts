@@ -14,6 +14,7 @@ const TABLES = [
   "audit_logs",
   "diagnostics",
   "work_logs",
+  "work_timer_segments",
   "documents",
   "order_parts",
   "quality_checks",

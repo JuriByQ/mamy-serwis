@@ -107,6 +107,10 @@ export function WorkLogForm({
             </label>
           </div>
           <label className={label}>
+            Uzasadnienie czasu (przy czasie wpisanym ręcznie albo zmienionym w korekcie)
+            <input className={field} name="time_reason" maxLength={500} />
+          </label>
+          <label className={label}>
             Notatka
             <textarea
               className={cn(field, "py-2")}
@@ -123,8 +127,8 @@ export function WorkLogForm({
         </div>
         <p className="text-muted-foreground text-sm">
           Zapisanego wpisu nie można zmienić; poprawka to nowy wpis, możliwy do zamknięcia zlecenia.
-          Czas można też zmierzyć stoperem. Notatkę można później wydrukować klientowi. Nie wpisuj
-          haseł ani PIN-ów.
+          Czas można też zmierzyć stoperem, wtedy uzasadnienie nie jest potrzebne. Notatkę można
+          później wydrukować klientowi. Nie wpisuj haseł ani PIN-ów.
         </p>
         <Button type="submit" disabled={pending} className="min-h-11">
           Zapisz wpis

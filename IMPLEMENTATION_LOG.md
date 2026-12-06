@@ -425,3 +425,15 @@ Każdą sprawę sprawdziłem względem obecnego projektu, zamiast wdrażać ją,
 - **Testy:** jednostkowe 271, integracyjne 59, baza 527 (nowy plik: 27), E2E 122 (3 nowe: pauza, limity, rola pracownika), lint, format, build, kontrola paczki bez uwag.
 - **Pozostałe zadania:** wartości limitów od właściciela; migracja `…210000` w chmurze po kopii i zgodzie; E6.
 - **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita.
+
+## 2026-12-06: E6 sesje stopera (lokalnie)
+
+- **Zakres:** migracja `…220000`: `work_timer_segments` (odcinki od „Start”/„Wznów” do „Pauza”), uzupełnienie z istniejących timerów (dodatkowe trwające pauzowane, jeden odcinek `historical` na timer z czasem), unikalne indeksy: jeden trwający odcinek na pracownika (D30) i na sesję. Sesja to czynność jednego technika w zleceniu.
+- **D30:** start przy trwającym pomiarze w innym zleceniu jest odrzucany (`SD007`, z numerem zlecenia); równoległa próba też kończy się `SD007`. Dwóch techników może pracować nad jednym zleceniem. Start trwającego jest idempotentny.
+- **D31:** czas wpisany ręcznie wymaga uzasadnienia (`time_reason`), zmiana minut w korekcie też i zapisuje `time_corrected`; zakończenie kroku ze zmienionym czasem wymaga uzasadnienia. Wpis ma `time_source` (`timer` albo `manual`). Poprawka samego opisu dziedziczy źródło.
+- **Audyt:** `timer_started`, `timer_resumed`, `timer_paused`, `timer_finished`, `timer_discarded` przez `private.audit_timer_event`.
+- **Interfejs:** w stoperze osobny wiersz na sesję technika („Czynność, Imię”), cudze sesje bez przycisków, pole uzasadnienia przy zmianie czasu i w formularzu dziennika; sekcja „Czas pracy techników” (czas, liczba sesji, nakład to suma) i „Odcinki pracy” w panelu „Czasy”. Odczyt odcinków jest odporny na brak migracji.
+- **Widok `order_times`:** czas pracy to wpisy dziennika plus trwające pomiary.
+- **Testy:** jednostkowe 279, integracyjne 60, baza 561 (nowy plik: 32), E2E 125 (3 nowe: D30, dwóch techników, uzasadnienie), lint, format, build, paczka bez uwag. Testy E2E sesji używają techników innych niż Mateusz, bo D30 nie pozwala dwóm równoległym testom na trwający pomiar tego samego technika.
+- **Pozostałe zadania:** migracja `…220000` w chmurze po kopii i zgodzie; E7.
+- **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita.
