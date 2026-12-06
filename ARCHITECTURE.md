@@ -80,6 +80,6 @@ Szczegółowa mapa plików: [`docs/PLIKI.md`](docs/PLIKI.md). Model danych: [`DA
 | Lokalne      | Supabase CLI, projekt `mamy-serwis`, API 55321, baza 55322                        | `npm run dev` (3000) i testy E2E na zbudowanej aplikacji (3100) | Porty inne niż domyślne, żeby nie kolidować z innymi projektami.                |
 | CI           | Tymczasowa baza uruchamiana w GitHub Actions                                      | Zbudowana aplikacja                                    | Bez sekretów projektu, losowe konta testowe.                                              |
 | Development / obecnie używane w chmurze | Supabase `ggtgmkumhxteorjnngia` (`eu-west-1`), wszystkie 25 migracji, rejestracja i potwierdzanie e-maila włączone | Vercel `mamy-serwis.vercel.app` (z gałęzi `main`) | Odbiór właściciela odbywa się tutaj. Zbędny drugi projekt Vercel `mamyserwis` pomijamy. |
-| Produkcja z prawdziwymi klientami | osobny projekt Supabase (jeszcze niezałożony)                  | osobne wdrożenie                                       | Dopiero po D8 i D17; każdy krok za osobną zgodą (D40).                                    |
+| Produkcja z prawdziwymi klientami | osobny projekt Supabase (jeszcze niezałożony)                  | osobne wdrożenie                                       | Dopiero po D8 (D17 ustalone: 1 rok); każdy krok za osobną zgodą (D40).                                    |
 
 Migracje do chmury wdraża `scripts/cloud-db-push.sh` po zweryfikowanej kopii i próbie odtworzenia (`cloud-backup.sh`, `db-restore-check.sh`), za zgodą właściciela.

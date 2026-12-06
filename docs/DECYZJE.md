@@ -178,7 +178,7 @@ Bez portalu klienta, ale z zapisem, co zostało powiedziane lub obiecane. Tekst 
 
 ### Anonimizacja zamiast kasowania (D17)
 
-RODO wymaga możliwości usunięcia danych osobowych, a serwis potrzebuje historii zleceń i numerów. Anonimizacja zamienia dane osobowe na „Klient zanonimizowany”, zostawiając przebieg. Jest nieodwracalna, tylko dla admina, z powodem i bez otwartych zleceń. Okres przechowywania pozostaje decyzją właściciela.
+RODO wymaga możliwości usunięcia danych osobowych, a serwis potrzebuje historii zleceń i numerów. Anonimizacja zamienia dane osobowe na „Klient zanonimizowany”, zostawiając przebieg. Jest nieodwracalna, tylko dla admina, z powodem i bez otwartych zleceń. Okres przechowywania ustalił właściciel (2026-12-06): **1 rok (365 dni)**. Anonimizacja pozostaje ręczna; automat zmieniałby bazę i byłby osobnym zadaniem.
 
 ## 7. Interfejs
 
@@ -218,8 +218,7 @@ RODO wymaga możliwości usunięcia danych osobowych, a serwis potrzebuje histor
 | Decyzja                                      | Dlaczego blokuje                                                                                   |
 | -------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | **D8**: treść warunków przyjęcia             | Dokument przyjęcia ma ją zawierać z wersją; najlepiej po konsultacji prawnej.                      |
-| **D17**: okres przechowywania danych         | Mechanizm anonimizacji jest gotowy, ale bez okresu nie wiadomo, kiedy go stosować.                 |
 | Wartości limitów SLA                         | Do tego czasu znacznik „przekroczone” nie występuje.                                               |
 | Przejście po produkcji, makieta, wydruk A4   | Odbiór wymaga oceny przez człowieka.                                                               |
 
-Produkcja z prawdziwymi klientami dopiero po D8 i D17.
+Produkcja z prawdziwymi klientami dopiero po D8 (D17 ustalone: 1 rok).

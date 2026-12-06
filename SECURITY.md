@@ -82,7 +82,7 @@ Każdy odczyt danych i akcja serwerowa woła `requireStaff()`; strony i akcje ty
 
 ## Jeszcze niezrobione
 
-- Okres przechowywania danych (D17): mechanizm anonimizacji jest gotowy, okres do ustalenia przez właściciela przed danymi prawdziwych osób.
+- Okres przechowywania danych (D17): okres ustalony przez właściciela: 1 rok (365 dni). Mechanizm anonimizacji jest ręczny (admin), bez automatu po upływie okresu.
 - Treść warunków przyjęcia (D8): od właściciela, najlepiej po konsultacji prawnej.
 - Osobny projekt produkcyjny Supabase (D40): po odbiorze na Development.
 - Dane wpisane w polach wolnego tekstu nie są automatycznie czyszczone przy anonimizacji.

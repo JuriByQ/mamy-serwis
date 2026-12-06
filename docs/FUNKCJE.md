@@ -226,7 +226,7 @@ Tylko admin, w każdym statusie, z **powodem** (D38). Usunięcie jest **logiczne
 
 Tylko admin, z obowiązkowym **powodem**, **nieodwracalnie**, i tylko gdy klient nie ma otwartych zleceń. Dane osobowe karty, historii zmian, zdjęć danych w dokumentach i wydaniach zamieniają się na „Klient zanonimizowany”; numery zleceń i przebieg zostają. Zdarzenie trafia do audytu. Zanonimizowana karta jest zamrożona.
 
-**Dlaczego:** RODO wymaga możliwości usunięcia danych osobowych bez niszczenia historii finansowo-serwisowej. Okres przechowywania do ustalenia przez właściciela (przed prawdziwymi klientami). Znane ograniczenie: dane wpisane w polach wolnego tekstu nie są automatycznie czyszczone.
+**Dlaczego:** RODO wymaga możliwości usunięcia danych osobowych bez niszczenia historii finansowo-serwisowej. Okres przechowywania ustalony przez właściciela: 1 rok (365 dni); anonimizacja jest ręczna, bez automatu. Znane ograniczenie: dane wpisane w polach wolnego tekstu nie są automatycznie czyszczone.
 
 ## 20. Statystyki
 
