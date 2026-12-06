@@ -305,3 +305,13 @@
 - **Problemy:** na wolniejszej maszynie CI test nacisnął Ctrl/Cmd+K, zanim uruchomiły się skrypty strony; test ponawia teraz skrót. Aplikacja bez zmian.
 - **Pozostałe zadania:** push poprawki i zielone CI, kopia chmury (T29), ekrany w podglądzie po zalogowaniu, produkcja (D8 i D17 przed prawdziwymi klientami).
 - **Stan git:** commit i push poprawki na `feature/p0-14-acceptance` za zgodą właściciela.
+
+## 2026-12-06: przebudowa interfejsu U1 i nowe logo (lokalnie)
+
+- **Decyzje właściciela:** układ A z makietą; wciągnąć logo i wdrażać nowy interfejs.
+- **Zakres:** kolory i etykiety statusów, widoki i tryby w „Zleceniach”, „Dziś”, menu z czterema pozycjami i paskiem na telefonie, przekierowania starych adresów; nazwa, ikony i płytka logowania „mamyserwis” (z gałęzi `feature/logo`).
+- **Zmienione pliki:** `src/modules/orders/**`, `src/app/**`, `src/components/**`, `src/lib/navigation.ts`, `next.config.ts`, testy, dokumentacja. Bez migracji.
+- **Testy:** patrz `TEST_REPORT.md`.
+- **Problemy:** zielony z makiety miał za mały kontrast i został przyciemniony; porównanie z makietą wykryło cztery błędy wyglądu, poprawione.
+- **Pozostałe zadania:** logo w menu, U2, U3, niezależny przegląd; push i pull request za zgodą właściciela.
+- **Stan git:** commity lokalne na `feature/u1-nawigacja`.

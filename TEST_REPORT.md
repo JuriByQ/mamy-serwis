@@ -1,5 +1,20 @@
 # Raport testów
 
+## U1 przebudowa interfejsu (lokalnie), 2026-12-06, gałąź `feature/u1-nawigacja`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| TypeScript, lint, format, build | PASS | kod 0 |
+| Unit | PASS | 145/145 |
+| Testy bazy (pgTAP) | PASS | 234/234 |
+| Integracyjne | PASS | 45/45 |
+| E2E | PASS | 75/75; ostrzeżenia `@supabase/ssr` o ciasteczku w logu pochodzą z testu, który celowo je psuje |
+| `npm audit` zależności produkcyjnych | PASS | 0 podatności |
+| Paczka przeglądarki bez kluczy serwisowych | PASS | 38 plików |
+| Porównanie z makietą, 1280×800 i 375×812: Dziś, Zlecenia, Klienci, nowe zlecenie, ekran zlecenia, aktywność, wydruk A4 | PASS po poprawkach | zrzuty obejrzane; poprawione: brak koloru liczb na „Dziś”, brak typu urządzenia w kolumnach techników, etykiety w stosie, łamanie numeru na telefonie |
+| Logowanie i Ustawienia na zrzutach | NOT RUN | tylko testy automatyczne |
+| CI na GitHubie, chmura, podgląd | NOT RUN | bez pusha |
+
 ## P0.14 testy końcowe (lokalnie), 2026-12-05, gałąź `feature/p0-14-acceptance`
 
 | Sprawdzenie | Wynik | Dowód |
