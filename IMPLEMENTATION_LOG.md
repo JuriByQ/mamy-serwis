@@ -561,3 +561,11 @@ Każdą sprawę sprawdziłem względem obecnego projektu, zamiast wdrażać ją,
 - **Kontrola po wdrożeniu (tylko odczyt):** 26 migracji w historii, 26 tabel bez braków RLS, 0 uprawnień anon do tabel, 0 funkcji wykonywalnych przez anon, widok listy zleceń z `security_invoker`, dane bez zmian (4 pracowników, 4 usługi, 2 zlecenia, 1 konto).
 - **Skutek:** nowe dokumenty w chmurze powstają z jawnej listy pól, bez uwag wewnętrznych w zapisanej kopii. Dokumenty sprzed wdrożenia zostały bez zmian; ich wyświetlanie i wydruk pomijają uwagi dzięki `publicSnapshot()`.
 - **Uwaga techniczna:** host poolera projektu to `aws-1-eu-west-1` (nie `aws-0-…`), co sprawdzono próbnym połączeniem bez hasła.
+
+## 2026-12-07: czyszczenie danych testowych
+
+- **Powód:** dotychczasowe dane (w chmurze i lokalnie) były testowe; baza ma być czysta przed prawdziwymi danymi.
+- **Chmura (Development):** `scripts/cloud-clean-test-data.sh` pokazał stan (2 zlecenia, 1 klient, 4 dokumenty), po wpisaniu `WYCZYSC` przez właściciela usunął zlecenia z całą zawartością, klientów z historią i liczniki numeracji w jednej transakcji. Zostały: 4 pracowników, 4 usługi, 19 szablonów, 3 limity SLA, konta i dziennik zdarzeń. Po czyszczeniu 0 wyłączonych wyzwalaczy; numeracja zaczyna się od `…/00001`.
+- **Skrypt:** wyzwalacze użytkownika wyłączane tylko na tabelach czyszczonych i tylko w transakcji, potem włączane z kontrolą (musi być 0 wyłączonych). Wcześniej sprawdzony na lokalnej bazie. Dziennika zdarzeń (`audit_logs`) nie czyści.
+- **Kopie:** na życzenie właściciela usunięto lokalne kopie `~/ServiceDesk-kopie/` (zawierały tylko dane testowe) i zresetowano lokalną bazę. Czyszczenie chmury jest nieodwracalne.
+- **Użycie w przyszłości:** skrypt jest jednorazowy dla danych testowych. Nie uruchamiać na bazie z prawdziwymi danymi.
