@@ -537,3 +537,10 @@ Każdą sprawę sprawdziłem względem obecnego projektu, zamiast wdrażać ją,
 - **Testy:** `npm test` 289 PASS, typecheck, `eslint src` i build PASS, e2e 125 PASS i 1 FAIL (`roles.spec.ts` D33/D34: brak lokalnego konta testowego „employee”, błąd środowiska testowego, nie tej zmiany). Podgląd wizualny NOT RUN.
 - **Pozostałe zadania:** ikony przy przyciskach działań (Drukuj, Pauza, Play) i ekranie zlecenia; `npm run db:test-users` przed ponownym e2e ról.
 - **Stan git:** commit na `feature/p0-14-acceptance`.
+
+## 2026-12-06: ikony przycisków działań
+
+- **Zakres:** ikony lucide (20 px, `aria-hidden`) przy „Pauza”, „Start/Wznów” w stoperze, „Drukuj” (podgląd dokumentu) i „Drukuj potwierdzenie przyjęcia”. Etykiety bez zmian.
+- **Zmienione pliki:** `src/modules/work-logs/stopwatch.tsx`, `src/modules/documents/print-button.tsx`, `src/app/(app)/zlecenia/[id]/page.tsx`, ten dziennik.
+- **Testy:** `npm test` 289 PASS, typecheck i `eslint src` PASS, e2e 125 PASS i 1 FAIL (`roles.spec.ts` D33/D34, brak lokalnego konta testowego „employee”, jak wcześniej). Podgląd wizualny NOT RUN.
+- **Stan git:** commit na `feature/p0-14-acceptance`.

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { Printer } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { IssueButton } from "@/modules/documents/issue-button";
 import { requireStaff } from "@/lib/auth/require-staff";
@@ -96,6 +97,7 @@ export default async function OrderPage({
                 href={`/dokumenty/${intake.id}`}
                 className={buttonVariants({ variant: "outline", className: "min-h-11" })}
               >
+                <Printer aria-hidden="true" data-icon="inline-start" />
                 Drukuj potwierdzenie przyjęcia
               </Link>
             ) : (
