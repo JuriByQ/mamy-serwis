@@ -24,7 +24,7 @@ Wymagania i decyzje: `SERVICEDESK_SPEC_ADDENDUM.md`. Stan wyjściowy: `SERVICE_D
 | E4 | kolumny usunięcia, funkcje usuń i przywróć, filtry, ekran usuniętych, edycja zlecenia i urządzenia z audytem | testy soft delete i audytu | E1a, E1b |
 | E5 (**gotowe lokalnie 2026-12-06**, migracja `…210000`; wyzwalacz stoi na `order_status_history`, nie na `service_orders.status`: każda zmiana statusu, kontrola jakości i wydanie już tam trafiają, a czas pauzy jest dokładnie czasem wpisu) | `order_sla_pauses` uzupełniane wyzwalaczem na statusie, jedna otwarta pauza na zlecenie, `sla_limits` bez wartości, widok trzech czasów, uzupełnienie pauz z historii | testy SLA | E1a |
 | E6 (**gotowe lokalnie 2026-12-06**, migracja `…220000`; D30 i D31, odcinki w `work_timer_segments`) | `work_timers` rozbudowane do sesji, segmenty i zdarzenia, jeden trwający segment na pracownika, osobne sesje techników, ręczny czas i korekty z uzasadnieniem | testy timera, w tym równoczesne starty | E1b |
-| E7 | podsumowanie realizacji; oś czasu z P0.13 rozszerzona o SLA, sesje, notatki, komunikaty i usunięcia | przegląd na 1100 i 390 px | E2, E4–E6 |
+| E7 (**gotowe lokalnie 2026-12-06**, bez migracji) | podsumowanie realizacji; oś czasu z P0.13 rozszerzona o SLA, sesje, notatki, komunikaty i usunięcia | przegląd na 1100 i 390 px | E2, E4–E6 |
 | E8 | statystyki czasu pracy i SLA, osobno | testy zapytań i E2E | E5, E6 |
 | E9 | pełne testy jednostkowe, integracyjne, E2E, bezpieczeństwa; razem z P0.14 | wszystkie krytyczne PASS | E1a–E8 |
 

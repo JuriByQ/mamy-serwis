@@ -1,5 +1,16 @@
 # Raport testów
 
+## E7 podsumowanie i Przebieg (lokalnie), 2026-12-06, gałąź `feature/e2-notes`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| Unit | PASS | 284/284, w tym 5 nowych (odcinki i usunięcie w osi czasu, filtry, podsumowanie) |
+| Testy bazy (pgTAP) | PASS | 561/561 (bez zmian, E7 nie ma migracji) |
+| Integracyjne | PASS | 60/60 |
+| E2E | PASS | 125/125; test układu na 375 px wykrył i pilnuje, że główna akcja zostaje na pierwszym ekranie |
+| Lint, format, build, paczka | PASS | bez uwag |
+| Przegląd wizualny 1100 i 390 px | NOT RUN | do zrobienia przez właściciela przy porównaniu z makietą |
+
 ## E6 sesje stopera (lokalnie), 2026-12-06, gałąź `feature/e2-notes`
 
 | Sprawdzenie | Wynik | Dowód |

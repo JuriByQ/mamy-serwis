@@ -437,3 +437,13 @@ Każdą sprawę sprawdziłem względem obecnego projektu, zamiast wdrażać ją,
 - **Testy:** jednostkowe 279, integracyjne 60, baza 561 (nowy plik: 32), E2E 125 (3 nowe: D30, dwóch techników, uzasadnienie), lint, format, build, paczka bez uwag. Testy E2E sesji używają techników innych niż Mateusz, bo D30 nie pozwala dwóm równoległym testom na trwający pomiar tego samego technika.
 - **Pozostałe zadania:** migracja `…220000` w chmurze po kopii i zgodzie; E7.
 - **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita.
+
+## 2026-12-06: E7 podsumowanie i Przebieg (lokalnie)
+
+- **Zakres:** bez migracji. Sekcja „Podsumowanie realizacji” na ekranie zlecenia (diagnoza, czas pracy z liczbą techników i sesji, wpisy dziennika, punkty notatek, komunikaty dla klienta, dokumenty), liczona z danych już pobranych na stronie (`orders/summary.ts`).
+- **Przebieg:** do `timeline.ts` doszły odcinki pomiaru (`session`: technik, czynność, czas trwania, „trwa”, „odrzucony”; czas sprzed zapisu odcinków pominięty, bo nie ma prawdziwych godzin) i usunięcie zlecenia (`deletion`, widzi je tylko admin). Odcinki są w filtrze „Prace”, usunięcie w „Zmianach”. SLA, notatki i komunikaty były już podłączone w E2 i E5.
+- **Układ:** podsumowanie stoi w głównej kolumnie pod „Zgłoszoną usterką” i akcjami, a nie nad nimi: na telefonie (375×812) przesuwało główny przycisk akcji poza pierwszy ekran i test układu to wykrył.
+- **Poprawka w trakcie:** świeża sesja bez zapisanych sekund pokazywała „brak zapisanego czasu”; teraz pokazuje czas także przy samych sesjach.
+- **Testy:** jednostkowe 284 (5 nowych), integracyjne 60, baza 561, E2E 125 (rozszerzony spec sesji: podsumowanie i odcinki w Przebiegu), lint, format, build, paczka bez uwag. Wizualnego przeglądu 1100 i 390 px w przeglądarce nie robiłem; układ sprawdza test na 375 px.
+- **Pozostałe zadania:** E8 (statystyki), E9 (testy końcowe i P0.14), migracje w chmurze po kopii i zgodzie.
+- **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita.

@@ -5,6 +5,8 @@ import type { CustomerMessage } from "@/modules/messages/messages";
 import { activePoints, type NotePoint } from "@/modules/notes/points";
 import { ACTIVITIES, formatMinutes, type WorkLog } from "@/modules/work-logs/activities";
 import { PAUSE_REASONS, type SlaPause } from "@/modules/sla/sla";
+import { formatDuration } from "@/modules/sla/sla";
+import { segmentRows, type SessionRow } from "@/modules/work-logs/sessions";
 import { STATUS_LABELS, type OrderStatus } from "./status";
 
 type Employee = { name: string };
@@ -34,6 +36,10 @@ export type TimelineSource = {
   note_points: NotePoint[];
   customer_messages: CustomerMessage[];
   sla_pauses?: SlaPause[];
+  /** E6/E7: sesje pomiaru czasu z odcinkami; brak, gdy tabeli jeszcze nie ma. */
+  work_sessions?: SessionRow[];
+  /** E4: usunięte zlecenie (widzi je tylko admin). */
+  deletion?: { deleted_at: string; reason: string } | null;
   quality_checks: {
     id: string;
     passed: boolean;
@@ -61,9 +67,11 @@ const RANK = {
   technician: 4,
   diagnosis: 5,
   work: 6,
+  session: 6.5,
   note: 7,
   client: 8,
   document: 9,
+  deletion: 10,
 } as const;
 
 export type EventKind = keyof typeof RANK;
@@ -145,6 +153,25 @@ export function timeline(order: TimelineSource): TimelineEvent[] {
     add("diagnosis", report.id, report.created_at, title, report.findings);
   }
 
+  // Odcinki pomiaru: jedno zdarzenie na odcinek. Czas sprzed zapisu odcinków nie ma prawdziwych godzin.
+  const sessions = order.work_sessions ?? [];
+  for (const segment of segmentRows(sessions)) {
+    if (segment.historical) continue;
+    const owner = sessions.find((session) => segment.key.startsWith(`${session.id}-`));
+    const discarded = owner ? owner.closed_at !== null && owner.work_log_id === null : false;
+    const end = segment.endedAt ? Date.parse(segment.endedAt) : null;
+    const length = end
+      ? `trwał ${formatDuration((end - Date.parse(segment.startedAt)) / 1000)}`
+      : "trwa";
+    add(
+      "session",
+      segment.key,
+      segment.startedAt,
+      `Pomiar: ${segment.name}, ${ACTIVITIES[segment.activity]}${discarded ? " (odrzucony)" : ""}`,
+      length,
+    );
+  }
+
   for (const log of order.work_logs) {
     const prefix = log.corrects_id ? "Dziennik, korekta" : "Dziennik";
     const time = log.minutes ? `, ${formatMinutes(log.minutes)}` : "";
@@ -212,6 +239,10 @@ export function timeline(order: TimelineSource): TimelineEvent[] {
   for (const document of order.documents) {
     const title = `Dokument: ${DOCUMENT_TITLES[document.type]}, wersja ${document.version}`;
     add("document", document.id, document.created_at, title);
+  }
+
+  if (order.deletion) {
+    add("deletion", "order", order.deletion.deleted_at, "Zlecenie usunięte", order.deletion.reason);
   }
 
   return events

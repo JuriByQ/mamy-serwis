@@ -14,6 +14,7 @@ import { legacyTab } from "@/modules/orders/legacy-tab";
 import { OrderActions } from "@/modules/orders/order-actions";
 import { OrderHeader } from "@/modules/orders/order-header";
 import { getOrderTimes } from "@/modules/sla/queries";
+import { OrderSummary } from "@/modules/orders/order-summary";
 import { OrderSide } from "@/modules/orders/order-side";
 import { getOrder, type Order } from "@/modules/orders/queries";
 import { visibleForm } from "@/modules/orders/stage";
@@ -76,6 +77,7 @@ export default async function OrderPage({
         />
         <Feed
           order={order}
+          sessions={sessions}
           filter={readFeedFilter(query.filtr)}
           oldestFirst={query.kolejnosc === "najstarsze"}
         />
@@ -129,6 +131,7 @@ export default async function OrderPage({
               />
               {hint && <p className="text-muted-foreground text-sm">{hint}</p>}
             </section>
+            <OrderSummary order={order} sessions={sessions} />
             {form && (
               <EntryPanel
                 order={order}
@@ -139,6 +142,7 @@ export default async function OrderPage({
             )}
             <Feed
               order={order}
+              sessions={sessions}
               filter={readFeedFilter(query.filtr)}
               oldestFirst={query.kolejnosc === "najstarsze"}
             />

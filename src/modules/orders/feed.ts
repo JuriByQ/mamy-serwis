@@ -17,7 +17,7 @@ export const readFeedFilter = (value: unknown): FeedFilter | undefined =>
 const filterOf = (kind: EventKind): FeedFilter =>
   kind === "diagnosis"
     ? "diagnozy"
-    : kind === "work"
+    : kind === "work" || kind === "session"
       ? "prace"
       : kind === "note"
         ? "notatki"

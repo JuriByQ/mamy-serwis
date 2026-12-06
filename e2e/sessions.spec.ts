@@ -92,6 +92,15 @@ test("D30: dwóch techników pracuje równolegle w jednym zleceniu, a nakład to
   await expect(times).toContainText("sesje: 1");
   await expect(page.getByText("Odcinki pracy (2)")).toBeAttached();
 
+  // E7: podsumowanie u góry i odcinki pomiaru w Przebiegu (filtr „Prace”).
+  const summary = page.getByRole("region", { name: "Podsumowanie realizacji" });
+  await expect(summary).toContainText("technicy: 2, sesje: 2");
+  await page.getByRole("navigation", { name: "Filtr przebiegu" }).getByText("Prace").click();
+  const feed = page.getByRole("region", { name: "Przebieg" });
+  await expect(feed).toContainText("Pomiar: Wiktor, Naprawa");
+  await expect(feed).toContainText("Pomiar: Łukasz, Naprawa");
+  await expect(feed).toContainText("trwa");
+
   await chooseTechnician(page, "Łukasz");
   await step.getByRole("button", { name: "Pauza" }).click();
   await expect(step.getByRole("button", { name: "Wznów" })).toBeVisible();

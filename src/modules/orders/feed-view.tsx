@@ -2,6 +2,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { describeReport } from "@/modules/diagnostics/results";
 import { currentLogs } from "@/modules/work-logs/activities";
+import type { SessionRow } from "@/modules/work-logs/sessions";
 import { feed, FEED_FILTERS, type FeedFilter } from "./feed";
 import { feedMoment } from "./feed-moment";
 import type { Order } from "./queries";
@@ -95,14 +96,16 @@ function Event({
 /** Jedna oś zlecenia z pełną treścią wpisów. */
 export function Feed({
   order,
+  sessions = [],
   filter,
   oldestFirst,
 }: {
   order: Order;
+  sessions?: SessionRow[];
   filter?: FeedFilter;
   oldestFirst: boolean;
 }) {
-  const events = feed(order, { filter, oldestFirst });
+  const events = feed({ ...order, work_sessions: sessions }, { filter, oldestFirst });
   const open = !CLOSED.includes(order.status);
   // Poprawia się ostatni raport i każdy wpis bez nowszej korekty.
   const correctable = new Set(
