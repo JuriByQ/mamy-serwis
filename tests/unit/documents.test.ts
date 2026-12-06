@@ -111,6 +111,40 @@ describe("describeDocument", () => {
   });
 });
 
+describe("notatki serwisu na wydruku", () => {
+  const withRelease = { ...base, status: "completed" as const, release };
+
+  it("sekcja jest tylko przy niepustych notatkach, po wykonanych pracach", () => {
+    expect(flat(describeDocument("release", withRelease))).not.toContain("Notatki serwisu");
+    expect(
+      describeDocument("release", { ...withRelease, notes: [] }).sections.map((s) => s.title),
+    ).not.toContain("Notatki serwisu");
+    const doc = describeDocument("release", {
+      ...withRelease,
+      work: [{ activity: "repair", description: "lut" }],
+      notes: [
+        { activity: "repair", points: ["wymieniona pasta", "sprawdzone zasilanie"] },
+        { activity: "testing", points: ["test 1 h"] },
+      ],
+    });
+    const titles = doc.sections.map((s) => s.title);
+    expect(titles.indexOf("Notatki serwisu")).toBe(titles.indexOf("Wykonane prace") + 1);
+    const notes = doc.sections.find((s) => s.title === "Notatki serwisu")!;
+    expect(notes.rows).toEqual([
+      ["Naprawa", "• wymieniona pasta\n• sprawdzone zasilanie"],
+      ["Testowanie", "• test 1 h"],
+    ]);
+  });
+
+  it("przyjęcie nie ma notatek", () => {
+    const doc = describeDocument("intake", {
+      ...base,
+      notes: [{ activity: "repair", points: ["x"] }],
+    });
+    expect(doc.sections.map((s) => s.title)).not.toContain("Notatki serwisu");
+  });
+});
+
 describe("formularze wydania", () => {
   const guid = "00000000-0000-4000-8000-000000000001";
 

@@ -26,6 +26,12 @@ for (const path of PROTECTED) {
   });
 }
 
+test("T02: ekran rejestracji jest otwarty bez logowania", async ({ page }) => {
+  await page.goto("/rejestracja");
+  await expect(page).toHaveURL(/\/rejestracja$/);
+  await expect(page.getByRole("button", { name: "Załóż konto" })).toBeVisible();
+});
+
 test("złe hasło nie wpuszcza", async ({ page }) => {
   await signIn(page, { ...users().admin, password: "zle-haslo-123456" });
   await expect(page.getByRole("main").getByRole("alert")).toHaveText(

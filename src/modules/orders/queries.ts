@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { DeviceRow } from "@/modules/devices/describe";
 import type { Report } from "@/modules/diagnostics/results";
 import type { PrintChoice } from "@/modules/documents/print";
+import type { NotePoint } from "@/modules/notes/points";
 import type { WorkLog } from "@/modules/work-logs/activities";
 import { readTimer, type Timer, type TimerRow } from "@/modules/work-logs/timer";
 import type { OrderStatus, Priority } from "./status";
@@ -35,6 +36,8 @@ export type Order = {
   work_logs: WorkLog[];
   /** Niezakończone pomiary czasu. */
   timers: Timer[];
+  /** Punkty notatek, od najstarszego; puste, gdy baza nie ma jeszcze tabeli. */
+  note_points: NotePoint[];
   order_releases: TimelineSource["order_releases"];
   quality_checks: TimelineSource["quality_checks"];
   /** Od najnowszego. */
@@ -105,8 +108,19 @@ export async function getOrder(id: string): Promise<Order | null> {
     .maybeSingle();
   if (error) throw new Error("Nie udało się odczytać zlecenia.");
   if (!data) return null;
-  const { work_timers, ...order } = data as unknown as Omit<Order, "timers"> & {
+  const { work_timers, ...order } = data as unknown as Omit<Order, "timers" | "note_points"> & {
     work_timers: TimerRow[];
   };
-  return { ...order, timers: work_timers.map((row) => readTimer(row)) };
+  // Osobne zapytanie: zlecenie otwiera się także wtedy, gdy tabeli notatek jeszcze nie ma.
+  const notes = await supabase
+    .from("order_note_points")
+    .select("id, activity, body, created_at, withdrawn_at")
+    .eq("order_id", id)
+    .order("created_at")
+    .order("id");
+  return {
+    ...order,
+    timers: work_timers.map((row) => readTimer(row)),
+    note_points: notes.error ? [] : (notes.data as NotePoint[]),
+  };
 }

@@ -34,6 +34,7 @@ const source: TimelineSource = {
       employees: kuba,
     },
   ],
+  note_points: [],
   quality_checks: [],
   order_releases: null,
   documents: [{ id: "d1", type: "intake", version: 1, created_at: at("12:00:00") }],
@@ -58,6 +59,41 @@ describe("feed", () => {
       ["intake", "1"],
       ["document", "d1"],
     ]);
+  });
+
+  it("notatki: jedno zdarzenie na czynność i osobne zdarzenie dla wycofania", () => {
+    const point = (
+      id: string,
+      activity: "repair" | "testing",
+      time: string,
+      withdrawn: string | null = null,
+    ) => ({
+      id,
+      activity,
+      body: `treść ${id}`,
+      created_at: at(time),
+      withdrawn_at: withdrawn ? at(withdrawn) : null,
+    });
+    const withNotes: TimelineSource = {
+      ...source,
+      note_points: [
+        point("a", "repair", "11:10:00"),
+        point("b", "repair", "11:20:00"),
+        point("c", "repair", "11:30:00", "11:40:00"),
+        point("d", "testing", "11:15:00"),
+      ],
+    };
+    const notes = feed(withNotes, { filter: "notatki", oldestFirst: true });
+    expect(notes.map((event) => [event.title, event.detail, event.at])).toEqual([
+      ["Notatka: Testowanie", "• treść d", at("11:15:00")],
+      ["Notatka: Naprawa", "• treść a\n• treść b", at("11:20:00")],
+      ["Wycofano punkt notatki: Naprawa", "treść c", at("11:40:00")],
+    ]);
+    // Bez punktów nie ma zdarzeń; notatki nie wchodzą do „Zmian”.
+    expect(feed(source, { filter: "notatki" })).toEqual([]);
+    expect(feed(withNotes, { filter: "zmiany" }).some((event) => event.kind === "note")).toBe(
+      false,
+    );
   });
 
   it("odrzuca nieznany filtr", () => {

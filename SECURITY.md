@@ -10,7 +10,7 @@ Stan po P0.14, E1a i E1b (lokalnie). Opisuje to, co istnieje.
 | `src/app/(app)/layout.tsx` | ponowna kontrola `requireStaff()`; menu bez Ustawień dla pracownika |
 | Akcja logowania | konto bez roli (`admin` lub `employee`) jest od razu wylogowywane |
 | Rola | wyłącznie `app_metadata.role` równe `admin` lub `employee`; `user_metadata` i inne wartości są ignorowane |
-| Rejestracja | wyłączona w `supabase/config.toml` (lokalnie), logowanie anonimowe wyłączone |
+| Rejestracja | publiczna (decyzja właściciela 2026-12-06): konto bez roli niczego nie widzi (RLS), logowanie od razu je wylogowuje; rolę `employee` nadaje wyłącznie administrator funkcją `assign_employee_account` (tylko konto z potwierdzonym adresem). Logowanie anonimowe wyłączone |
 | Hasła | minimum 12 znaków (lokalna konfiguracja) |
 
 Każdy odczyt danych i akcja serwerowa woła `requireStaff()`; strony i akcje tylko dla admina (Ustawienia, pracownicy, usługi, powiązanie kont) wołają `requireAdmin()`. Właściwą barierą dla danych jest RLS.
@@ -19,6 +19,7 @@ Każdy odczyt danych i akcja serwerowa woła `requireStaff()`; strony i akcje ty
 
 - Pracownik: przegląda i przyjmuje zlecenia, edytuje klientów, zmienia statusy, przypisuje techników, wystawia dokumenty, zapisuje diagnostykę, prace, kontrolę i czas. Nie czyta pełnego audytu (`audit_logs`) ani historii danych klienta (`customer_history`), nie zapisuje `employees` i `service_catalog`, nie wiąże kont.
 - Wykonawca (D34): `employees.user_id` wiąże konto z profilem pracownika. Pracownik zapisuje diagnostykę, pracę, kontrolę i stoper tylko jako własny aktywny profil (`private.require_performer`); admin jako dowolny. Pomiaru stopera innej osoby pracownik nie pauzuje, nie kończy i nie odrzuca. Wydanie sprzętu jest poza D34 (uzupełnienie go nie wymienia), ale interfejs też podsuwa pracownikowi tylko jego profil.
+- Notatki serwisu (U4/E2a): punkty (`order_note_points`) czytają i dopisują zalogowani pracownicy i admin, tylko funkcjami `add_note_point` i `withdraw_note_point`; bez edycji i kasowania (wycofanie jest jednorazowe, z audytem). Punkty są wewnętrzne. Notatka trafia do kopii dokumentu wydania lub zwrotu wyłącznie po zaznaczeniu całej notatki czynności; to świadome oznaczenie jej treści jako informacji dla klienta (odstępstwo 11.1 projektu UX). Niewybrane i wycofane punkty oraz nazwiska autorów nie trafiają do danych dokumentu; nieaktualny wybór kończy się odmową (SD002). Pole ostrzega, żeby nie wpisywać haseł, PIN-ów ani kodów.
 - Pracownik bez powiązanego profilu pracuje na zleceniach, ale nie zapisze niczego „jako on sam”; zlecenie pokazuje komunikat.
 - Zakładanie kont: właściciel tworzy konto w Supabase Auth i ustawia `app_metadata.role` na `employee` (konsola Supabase, nie aplikacja). Potem admin w Ustawieniach → Pracownicy wpisuje adres konta przy profilu (`link_employee_account`). Odebranie roli działa do wygaśnięcia tokenu; konto można też zablokować w Supabase Auth.
 - Na karcie klienta „Historia zmian” (z audytu) widzi tylko admin.
@@ -53,7 +54,7 @@ Każdy odczyt danych i akcja serwerowa woła `requireStaff()`; strony i akcje ty
 ## Chmura (projekt Development `mamy-serwis`), stan z 2026-12-05
 
 - Migracje P0.4–P0.13 (ze stoperem) zastosowane; RLS na 17 tabelach, `anon` bez uprawnień do tabel i funkcji aplikacji.
-- Wyłączone: rejestracja nowych użytkowników, logowania anonimowe, ręczne łączenie kont. Minimalna długość hasła: 12. Potwierdzanie e-maila włączone.
+- Wyłączone: logowania anonimowe, ręczne łączenie kont. Rejestracja nowych kont jest włączona od E1b (patrz wiersz „Rejestracja”); ryzyko: spam kont bez roli, ograniczony limitami Auth i wymogiem potwierdzenia e-maila. W chmurze trzeba włączyć rejestrację i potwierdzanie adresu w panelu Supabase. Rola z tokenu działa od następnego logowania. Minimalna długość hasła: 12. Potwierdzanie e-maila włączone.
 - Security Advisor: 0 błędów, 13 ostrzeżeń. Dwanaście to „zalogowany może wywołać funkcję `security definer`” (`create_service_order`, `assign_technician`, `change_order_status`, `issue_document`, `record_quality_check`, `release_order`, `record_diagnostic`, `record_work_log`, `start_timer`, `pause_timer`, `finish_timer`, `discard_timer`). Zamierzone: każda sprawdza w środku `auth.uid()` i rolę admina. Trzynaste to wyłączona ochrona przed hasłami z wycieków.
 - Ochrona przed hasłami z wycieków wymaga planu Pro: niewłączona.
 - Jedno konto, potwierdzone, z rolą admina w `app_metadata`. Założył je właściciel; hasła nie znamy.

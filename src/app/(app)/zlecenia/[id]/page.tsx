@@ -121,6 +121,7 @@ export default async function OrderPage({
               orderId={order.id}
               status={order.status}
               timers={order.timers}
+              notePoints={order.note_points}
               employees={active}
               technician={
                 active.some((employee) => employee.id === order.assigned_technician)

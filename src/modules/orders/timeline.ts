@@ -1,6 +1,7 @@
 import type { Report } from "@/modules/diagnostics/results";
 import { RESULTS } from "@/modules/diagnostics/results";
 import { DOCUMENT_TITLES, type DocumentType } from "@/modules/documents/describe";
+import { activePoints, type NotePoint } from "@/modules/notes/points";
 import { ACTIVITIES, formatMinutes, type WorkLog } from "@/modules/work-logs/activities";
 import { STATUS_LABELS, type OrderStatus } from "./status";
 
@@ -28,6 +29,7 @@ export type TimelineSource = {
     "id" | "result" | "findings" | "corrects_id" | "created_at" | "employees"
   >[];
   work_logs: WorkLog[];
+  note_points: NotePoint[];
   quality_checks: {
     id: string;
     passed: boolean;
@@ -54,7 +56,8 @@ const RANK = {
   technician: 4,
   diagnosis: 5,
   work: 6,
-  document: 7,
+  note: 7,
+  document: 8,
 } as const;
 
 export type EventKind = keyof typeof RANK;
@@ -124,6 +127,20 @@ export function timeline(order: TimelineSource): TimelineEvent[] {
     const time = log.minutes ? `, ${formatMinutes(log.minutes)}` : "";
     const title = `${prefix}: ${ACTIVITIES[log.activity]}${time} (${log.employees.name})`;
     add("work", log.id, log.created_at, title, log.description);
+  }
+
+  // Jedno zdarzenie na czynność, w chwili ostatniego aktywnego punktu; wycofanie to osobne zdarzenie.
+  for (const activity of Object.keys(ACTIVITIES) as (keyof typeof ACTIVITIES)[]) {
+    const active = activePoints(order.note_points, activity);
+    const last = active.at(-1);
+    if (!last) continue;
+    const detail = active.map((point) => `• ${point.body}`).join("\n");
+    add("note", activity, last.created_at, `Notatka: ${ACTIVITIES[activity]}`, detail);
+  }
+  for (const point of order.note_points) {
+    if (!point.withdrawn_at) continue;
+    const title = `Wycofano punkt notatki: ${ACTIVITIES[point.activity]}`;
+    add("note", `withdrawn-${point.id}`, point.withdrawn_at, title, point.body);
   }
 
   for (const check of order.quality_checks) {

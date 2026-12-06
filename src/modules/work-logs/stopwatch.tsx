@@ -4,6 +4,8 @@ import { cn } from "cn";
 import { useEffect, useState, useTransition, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { field } from "@/lib/field";
+import { NoteBox } from "@/modules/notes/note-box";
+import { noteDraft, type NotePoint } from "@/modules/notes/points";
 import type { OrderStatus } from "@/modules/orders/status";
 import type { FormResult } from "./actions";
 import { ACTIVITIES, type Activity } from "./activities";
@@ -38,12 +40,15 @@ function Finish({
   orderId,
   timer,
   employees,
+  draft,
   pending,
   run,
 }: {
   orderId: string;
   timer: Timer;
   employees: Person[];
+  /** Punkty notatki tej czynności jako edytowalna wartość początkowa. */
+  draft: string;
   pending: boolean;
   run: Run;
 }) {
@@ -82,7 +87,12 @@ function Finish({
       </div>
       <label className={label}>
         Notatka
-        <textarea className={cn(field, "py-2")} name="description" rows={2} maxLength={4000} />
+        <textarea
+          className={cn(field, "py-2")}
+          name="description"
+          rows={draft ? 4 : 2}
+          defaultValue={draft}
+        />
       </label>
       <p className="text-muted-foreground text-sm">
         Czas możesz poprawić, np. po zapomnianej pauzie. Zapisanego wpisu nie można zmienić;
@@ -134,6 +144,7 @@ function Step({
   timer,
   technician,
   employees,
+  notePoints,
   pending,
   run,
 }: {
@@ -143,6 +154,7 @@ function Step({
   timer: Timer | undefined;
   technician: string;
   employees: Person[];
+  notePoints: NotePoint[];
   pending: boolean;
   run: Run;
 }) {
@@ -200,7 +212,14 @@ function Step({
         )}
       </div>
       {timer && finishing === timer.id && !timer.running && (
-        <Finish orderId={orderId} timer={timer} employees={employees} pending={pending} run={run} />
+        <Finish
+          orderId={orderId}
+          timer={timer}
+          employees={employees}
+          draft={noteDraft(notePoints, activity)}
+          pending={pending}
+          run={run}
+        />
       )}
     </li>
   );
@@ -212,12 +231,14 @@ export function Stopwatch({
   status,
   timers,
   employees,
+  notePoints,
   technician,
 }: {
   orderId: string;
   status: OrderStatus;
   timers: Timer[];
   employees: Person[];
+  notePoints: NotePoint[];
   /** Przypisany technik jako podpowiedź. */
   technician: string;
 }) {
@@ -270,11 +291,13 @@ export function Stopwatch({
             timer={timers.find((timer) => timer.activity === activity)}
             technician={chosen}
             employees={employees}
+            notePoints={notePoints}
             pending={pending}
             run={run}
           />
         ))}
       </ul>
+      <NoteBox orderId={orderId} activity={selected} points={notePoints} />
       <p className="text-muted-foreground text-sm">
         Stoper liczy także po zamknięciu strony. „Zakończ krok” zapisuje czas do dziennika pracy.
       </p>

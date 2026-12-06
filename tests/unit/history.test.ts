@@ -14,6 +14,7 @@ const empty: TimelineSource = {
   order_assignments: [],
   diagnostics: [],
   work_logs: [],
+  note_points: [],
   quality_checks: [],
   order_releases: null,
   documents: [],

@@ -353,3 +353,19 @@
 - **Problemy:** komunikat logowania zmieniony na „To konto nie ma przypisanej roli.”; sprawdzenie wykonawcy stoi przed odczytem zlecenia, żeby odmowa nie zależała od stanu zlecenia.
 - **Pozostałe zadania:** E2 (z U4), E3, E4, E5, E6, E7, E8, E9. Migracja w chmurze dopiero po sprawdzonej kopii (D39) i zgodzie.
 - **Stan git:** zmiany lokalne na `feature/e1b-roles`, bez commita.
+
+## 2026-12-06: rejestracja kont i zatwierdzanie przez administratora (lokalnie)
+
+- **Decyzja właściciela:** publiczny formularz rejestracji, a w Ustawieniach wybór konta z listy zamiast wpisywania e-maila; administrator zatwierdza konto i wiąże je z profilem.
+- **Zakres:** migracja `20261206150000_account_approval.sql` (`list_accounts`, `assign_employee_account`), strona `/rejestracja`, akcja `register`, lista kont w `EmployeeRow`, `enable_signup = true` lokalnie, ścieżka `/rejestracja` otwarta w `src/proxy.ts`; testy `accounts.test.sql`, `register.test.ts`, zmieniony T03 i nowy E2E w `roles.spec.ts`.
+- **Testy:** jednostkowe 233, integracyjne 53, baza 379, E2E 107, lint i format bez uwag.
+- **Pozostałe zadania:** w chmurze migracja dopiero po sprawdzonej kopii i zgodzie; włączyć tam rejestrację i potwierdzanie adresu. E2a: interfejs notatek i wydruku (zadania 3–5 planu U4).
+- **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita.
+
+## 2026-12-06: E2a notatki serwisu i wybór do wydruku (lokalnie)
+
+- **Zakres:** pole „Notatka: <czynność>” pod stoperem (Enter dodaje punkt, ✕ wycofuje po potwierdzeniu, klucz żądania zależny od treści, wysyłki kolejno, zwinięte na telefonie), punkty jako szkic w polu „Notatka” przy „Zakończ krok”, zdarzenia „Notatka” i „Wycofano punkt notatki” w „Przebiegu” z filtrem „Notatki”, wybór notatek czynności w oknie wydruku z podglądem, sekcja „Notatki serwisu” w dokumencie wydania i zwrotu.
+- **Zmienione pliki:** `src/modules/notes/**`, `work-logs/stopwatch.tsx`, `orders/{queries,timeline,feed,order-side,entry-panel}`, `documents/{print,schema,describe,sheet,print-picker}`, testy jednostkowe i `e2e/notes.spec.ts`, dokumentacja.
+- **Decyzje:** punkty czyta osobne zapytanie, żeby zlecenie otwierało się także w chmurze bez nowej tabeli; sekcja notatek na wydruku może przechodzić na kolejne strony.
+- **Pozostałe zadania:** ocena układu 1280 i 375 px oraz wydruku A4 na oko; migracja w chmurze dopiero po sprawdzonej kopii i zgodzie; E2b (komunikaty dla klienta), E3–E9.
+- **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita.
