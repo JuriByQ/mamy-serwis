@@ -16,7 +16,7 @@ set local role authenticated;
 
 -- zawartość początkowa i odczyt
 select is((select count(*)::int from template_categories), 5, 'pięć kategorii');
-select is((select count(*)::int from templates where is_active), 19, 'zawartość początkowa: 19 szablonów');
+select is((select count(*)::int from templates where is_active and created_by is null), 19, 'zawartość początkowa: 19 szablonów');
 select is((select count(*)::int from templates t join template_categories c on c.id = t.category_id
   where c.code = 'customer_messages' and t.visibility = 'public'), 6, 'komunikaty dla klienta są publiczne');
 select is((select count(*)::int from templates t join template_categories c on c.id = t.category_id

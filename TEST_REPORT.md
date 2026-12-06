@@ -460,6 +460,16 @@ Wszystkie: NOT RUN.
 | Zwrot z jedną z dwóch notatek, nowa wersja pamięta wybór, 40 punktów na co najmniej 2 stronach PDF | PASS | E2E `notes.spec.ts`, razem 113 |
 | Porównanie z makietą przy 1280 i 375 px, wydruk A4 na oko | NIE WYKONANO | do obejrzenia przez właściciela |
 
+## Usuwanie logiczne i edycja E4 (lokalnie, 2026-12-06)
+
+| Obszar | Wynik | Dowód |
+| --- | --- | --- |
+| Uprawnienia, powód, blokada przy trwającym pomiarze, znikanie z list i wyszukiwarki, zamrożenie usuniętego, widoczność dla pracownika, przywrócenie, historia usunięć, audyt | PASS | pgTAP `order-deletion.test.sql` (28), razem 475 |
+| Tabela historii usunięć niedostępna anonimowo | PASS | integracyjne, razem 57 |
+| Edycja terminu, priorytetu i urządzenia; usunięcie z powodem, widok „Usunięte”, przywrócenie | PASS | E2E `deletion.spec.ts`, razem 118 |
+| `notes.spec.ts` (wydruk wielostronicowy) | UWAGA | raz padł w pełnym równoległym przebiegu, w osobnym uruchomieniu przechodzi (7/7) |
+| Oglądowa ocena układu przy 1280 i 375 px | NIE WYKONANO | do obejrzenia przez właściciela |
+
 ## Szablony E3 (lokalnie, 2026-12-06)
 
 | Obszar | Wynik | Dowód |

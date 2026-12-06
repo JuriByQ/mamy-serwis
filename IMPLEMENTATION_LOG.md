@@ -385,3 +385,11 @@
 - **Testy:** jednostkowe 255, integracyjne 56, baza 447, E2E 117, lint, format i kontrola paczki bez uwag.
 - **Pozostałe zadania:** migracja w chmurze po sprawdzonej kopii i zgodzie; oglądowa ocena układu; E4–E9.
 - **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita.
+
+## 2026-12-06: E4 usuwanie logiczne i edycja zlecenia (lokalnie)
+
+- **Zakres:** migracja `…180000`: kolumny usunięcia, `order_deletions`, funkcje `delete_order`, `restore_order`, `update_order_details`, `update_device`, polityka odczytu bez usuniętych dla pracownika, wyzwalacze blokujące zmiany usuniętego zlecenia i fizyczne usunięcie, `order_list` bez usuniętych, `deleted_order_list`. Interfejs: „Usuń zlecenie” w menu „•••” (admin) z powodem, ekran usuniętego zlecenia z „Przywróć zlecenie”, widok „Usunięte” pod „Więcej” w Zleceniach, „Edytuj” przy terminie i priorytecie oraz w sekcji „Urządzenie i akcesoria”.
+- **Decyzje:** otwarte pytanie z planu (stare wartości tekstów wolnych w historii) rozstrzygnięte bez przechowywania: audyt zapisuje nazwy zmienionych pól, jak dotąd; bez tego nie ma też czego anonimizować. Usunięte zlecenie widzi tylko admin, zamrożenie pilnuje baza. Termin i priorytet edytuje się tylko w otwartym zleceniu, urządzenie zawsze (poza usuniętym), typ urządzenia pozostaje. Admin ma teraz w menu „•••” także zamkniętych zleceń pozycję „Usuń zlecenie”.
+- **Testy:** jednostkowe 255, integracyjne 57, baza 475, E2E 118, lint, format i kontrola paczki bez uwag.
+- **Pozostałe zadania:** migracja w chmurze po sprawdzonej kopii i zgodzie; zapytania aktywności (diagnozy, prace, dokumenty) mogą u admina pokazywać wpisy usuniętych zleceń; oglądowa ocena układu; E5–E9.
+- **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita.

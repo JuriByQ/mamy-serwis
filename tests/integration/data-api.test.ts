@@ -23,6 +23,7 @@ const TABLES = [
   "order_customer_messages",
   "template_categories",
   "templates",
+  "order_deletions",
 ];
 
 describe("Data API", () => {

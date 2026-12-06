@@ -41,6 +41,8 @@ export type Order = {
   note_points: NotePoint[];
   /** Komunikaty dla klienta, od najstarszego; puste, gdy baza nie ma jeszcze tabeli. */
   customer_messages: CustomerMessage[];
+  /** Usunięte zlecenie widzi tylko admin; `null`, gdy zlecenie nie jest usunięte. */
+  deletion: { deleted_at: string; reason: string } | null;
   order_releases: TimelineSource["order_releases"];
   quality_checks: TimelineSource["quality_checks"];
   /** Od najnowszego. */
@@ -113,7 +115,7 @@ export async function getOrder(id: string): Promise<Order | null> {
   if (!data) return null;
   const { work_timers, ...order } = data as unknown as Omit<
     Order,
-    "timers" | "note_points" | "customer_messages"
+    "timers" | "note_points" | "customer_messages" | "deletion"
   > & {
     work_timers: TimerRow[];
   };
@@ -130,8 +132,22 @@ export async function getOrder(id: string): Promise<Order | null> {
     .eq("order_id", id)
     .order("created_at")
     .order("id");
+  // Stan usunięcia czyta osobne zapytanie: zlecenie otwiera się także przed migracją E4.
+  const deleted = await supabase
+    .from("service_orders")
+    .select("deleted_at, deletion_reason")
+    .eq("id", id)
+    .maybeSingle();
+  const deletion =
+    !deleted.error && deleted.data?.deleted_at
+      ? {
+          deleted_at: deleted.data.deleted_at as string,
+          reason: deleted.data.deletion_reason as string,
+        }
+      : null;
   return {
     ...order,
+    deletion,
     timers: work_timers.map((row) => readTimer(row)),
     note_points: notes.error ? [] : (notes.data as NotePoint[]),
     customer_messages: messages.error ? [] : (messages.data as CustomerMessage[]),

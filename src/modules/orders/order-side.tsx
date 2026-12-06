@@ -3,15 +3,16 @@ import { cn } from "@/lib/utils";
 import { Details } from "@/components/details";
 import { countOrdersByCustomer } from "@/modules/customers/queries";
 import { displayName } from "@/modules/customers/display-name";
-import { describeDevice } from "@/modules/devices/describe";
+import { DeviceEditor } from "@/modules/devices/device-editor";
 import { DocumentList } from "@/modules/documents/document-list";
 import { IssueButton } from "@/modules/documents/issue-button";
 import { PrintPicker } from "@/modules/documents/print-picker";
 import { CustomerSection } from "@/modules/messages/customer-section";
 import { describeParts } from "@/modules/intake/describe-part";
+import { DetailsEditor } from "./details-editor";
 import { TechnicianForm } from "./order-forms";
 import type { Order } from "./queries";
-import { CLOSED, formatDay, priorityLabel } from "./status";
+import { CLOSED } from "./status";
 
 const received = new Intl.DateTimeFormat("pl-PL", {
   dateStyle: "medium",
@@ -132,16 +133,15 @@ export async function OrderSide({
             employees={employees}
           />
         )}
-        <Rows
-          spread
-          rows={[
-            ["Termin", order.due_date ? formatDay(order.due_date) : "bez terminu"],
-            ["Priorytet", priorityLabel(order.priority)],
-          ]}
+        <DetailsEditor
+          orderId={order.id}
+          priority={order.priority}
+          dueDate={order.due_date}
+          editable={!CLOSED.includes(order.status)}
         />
       </section>
       <Fold id="urzadzenie" title="Urządzenie i akcesoria">
-        <Rows rows={describeDevice(order.devices)} />
+        <DeviceEditor orderId={order.id} device={order.devices} editable />
       </Fold>
       <Fold title="Klient">
         <p>

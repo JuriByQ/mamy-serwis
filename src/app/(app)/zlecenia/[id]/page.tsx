@@ -9,6 +9,7 @@ import { EntryPanel } from "@/modules/orders/entry-panel";
 import { FaultText } from "@/modules/orders/fault-text";
 import { readFeedFilter } from "@/modules/orders/feed";
 import { Feed } from "@/modules/orders/feed-view";
+import { DeletedBanner } from "@/modules/orders/deleted-banner";
 import { legacyTab } from "@/modules/orders/legacy-tab";
 import { OrderActions } from "@/modules/orders/order-actions";
 import { OrderHeader } from "@/modules/orders/order-header";
@@ -59,6 +60,25 @@ export default async function OrderPage({
   const form = visibleForm(query.formularz, order.status, released);
   const intake = latest(order, "intake");
 
+  // D38: usunięte zlecenie (widzi je tylko admin) jest zamrożone: nagłówek, przywrócenie i historia.
+  if (order.deletion) {
+    return (
+      <section className="max-w-[1008px] space-y-4">
+        <OrderHeader order={order} />
+        <DeletedBanner
+          orderId={order.id}
+          deletedAt={order.deletion.deleted_at}
+          reason={order.deletion.reason}
+        />
+        <Feed
+          order={order}
+          filter={readFeedFilter(query.filtr)}
+          oldestFirst={query.kolejnosc === "najstarsze"}
+        />
+      </section>
+    );
+  }
+
   return (
     <TemplatesProvider templates={templates}>
       <section className="max-w-[1008px] space-y-4">
@@ -101,6 +121,7 @@ export default async function OrderPage({
                 report={noFault ? "no_fault" : order.diagnostics[0] ? "other" : "none"}
                 released={released}
                 releaseDocumentId={latest(order, "release")?.id}
+                isAdmin={isAdmin}
               />
               {hint && <p className="text-muted-foreground text-sm">{hint}</p>}
             </section>
