@@ -22,7 +22,7 @@ for (const [id, type, label] of [
     await expect(main).toContainText("Przyjęte");
     await expect(main).toContainText("Nieprzypisany");
     await expect(main).toContainText("diagnoza i naprawa");
-    await page.getByRole("link", { name: "Urządzenie" }).click();
+    await page.getByRole("group", { name: "Urządzenie i akcesoria" }).locator("summary").click();
     await expect(main).toContainText(label);
     await expect(main).toContainText("Firma");
   });

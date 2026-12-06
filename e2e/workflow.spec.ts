@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { changeStatus, confirmStatus } from "./helpers";
+import { changeStatus, confirmStatus, feedItems } from "./helpers";
 import { fillOrder, saveOrder, unique } from "./order-form";
 
 async function newOrder(page: Page) {
@@ -37,11 +37,8 @@ test("T13, T17: nieprzypisane, przypisanie technika, kolejka i historia", async 
   await page.getByLabel("Zmień technika").selectOption({ label: "Mateusz" });
   await page.getByRole("button", { name: "Zapisz technika" }).click();
   await expect(page.getByTestId("order-technician")).toHaveText("Technik: Mateusz");
-  await page.getByRole("link", { name: "Historia" }).click();
-  const assignments = page
-    .getByRole("region", { name: "Historia zlecenia" })
-    .getByRole("listitem")
-    .filter({ hasText: "Technik" });
+  await page.goto(`${order.url}?kolejnosc=najstarsze`);
+  const assignments = feedItems(page, /Technik/);
   await expect(assignments).toHaveText([/Technik: Kuba/, /Technik: Mateusz/]);
 });
 
@@ -58,8 +55,7 @@ test("T18, T32: zmiany statusu z notatką, historia, anulowanie i zwrot", async 
   await changeStatus(page, "Anuluj zlecenie", "Anulowane", "rezygnacja klienta");
   await expect(page.getByRole("button", { name: "Więcej działań" })).toHaveCount(0);
 
-  await page.getByRole("link", { name: "Historia" }).click();
-  const history = page.getByRole("region", { name: "Historia zlecenia" });
+  const history = page.getByRole("region", { name: "Przebieg" });
   await expect(history.getByRole("listitem").filter({ hasText: "Status:" })).toHaveCount(4);
   await expect(history).toContainText("akceptacja kosztu");
   await expect(history).toContainText("rezygnacja klienta");

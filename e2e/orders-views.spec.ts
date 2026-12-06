@@ -79,7 +79,7 @@ test("śmieci w adresie dają ekran domyślny", async ({ page }) => {
 test("aktywność: dokumenty, prace i diagnozy prowadzą do zlecenia", async ({ page }) => {
   const order = await newOrder(page);
   // Potwierdzenie przyjęcia wystawia się przy zapisie zlecenia.
-  await page.goto(`${order.url}?zakladka=dziennik`);
+  await page.goto(`${order.url}?formularz=praca`);
   const work = page.getByRole("region", { name: "Nowy wpis" });
   await work.getByLabel("Pracownik").selectOption({ label: "Mateusz" });
   await work.getByLabel("Czynność").selectOption({ label: "Testowanie" });
@@ -87,7 +87,7 @@ test("aktywność: dokumenty, prace i diagnozy prowadzą do zlecenia", async ({ 
   await work.getByRole("button", { name: "Zapisz wpis" }).click();
   await expect(work.getByLabel("Notatka")).toHaveValue("");
 
-  await page.goto(`${order.url}?zakladka=diagnostyka`);
+  await page.goto(`${order.url}?formularz=diagnoza`);
   const report = page.getByRole("region", { name: "Nowy raport" });
   await report.getByLabel("Technik").selectOption({ label: "Mateusz" });
   await report.getByLabel("Wynik").selectOption({ index: 1 });
@@ -95,9 +95,9 @@ test("aktywność: dokumenty, prace i diagnozy prowadzą do zlecenia", async ({ 
   await expect(report).toContainText("Raport zapisany.");
 
   await page.goto("/zlecenia?tryb=aktywnosc");
-  await expect(row(page, order.number).first()).toHaveAttribute("href", /zakladka=diagnostyka/);
+  await expect(row(page, order.number).first()).toHaveAttribute("href", /filtr=diagnozy/);
   await main(page).getByRole("link", { name: "Prace", exact: true }).click();
-  await expect(row(page, order.number).first()).toHaveAttribute("href", /zakladka=dziennik/);
+  await expect(row(page, order.number).first()).toHaveAttribute("href", /filtr=prace/);
   await expect(main(page)).toContainText(`praca ${order.number}`);
   await main(page).getByRole("link", { name: "Dokumenty", exact: true }).click();
   await expect(main(page)).toContainText(order.number);

@@ -24,7 +24,7 @@ async function call(
     logError(name, error);
     const messages: Record<string, string> = {
       SD002: "Zlecenie zmieniło się w międzyczasie. Odśwież stronę.",
-      SD005: "Najpierw zakończ albo odrzuć pomiar czasu (sekcja „Stoper”).",
+      SD005: "Najpierw zakończ albo odrzuć pomiar czasu w stoperze.",
       P0001: "Wybrany pracownik jest już nieaktywny. Odśwież stronę.",
     };
     return { error: messages[error.code] ?? FAILED };

@@ -49,3 +49,31 @@ export async function changeStatus(page: Page, action: string, expected: string,
   await confirmStatus(page, action, note);
   await expect(page.getByTestId("order-status")).toHaveText(expected);
 }
+
+/** „+ Dodaj wpis” → „Praca” albo „Diagnoza”. */
+export async function openEntry(page: Page, kind: "Praca" | "Diagnoza") {
+  const form = page.getByRole("region", { name: kind === "Praca" ? "Nowy wpis" : "Nowy raport" });
+  await expect(async () => {
+    const item = page.getByRole("menuitem", { name: kind, exact: true });
+    if (!(await item.isVisible())) {
+      await page.getByRole("button", { name: "+ Dodaj wpis" }).click({ timeout: 1000 });
+    }
+    await item.click({ timeout: 1000 });
+    await expect(form).toBeVisible({ timeout: 3000 });
+  }).toPass({ timeout: 15_000 });
+}
+
+export const feedItems = (page: Page, text?: RegExp) => {
+  const items = page.getByRole("region", { name: "Przebieg" }).getByRole("listitem");
+  return text ? items.filter({ hasText: text }) : items;
+};
+
+/** Główny przycisk, który otwiera formularz (kontrola, wydanie, zwrot). */
+export async function openForm(page: Page, action: string, region: string) {
+  await expect(async () => {
+    await page.getByRole("main").getByRole("link", { name: action, exact: true }).click({
+      timeout: 1000,
+    });
+    await expect(page.getByRole("region", { name: region })).toBeVisible({ timeout: 3000 });
+  }).toPass({ timeout: 15_000 });
+}

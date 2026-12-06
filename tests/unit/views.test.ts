@@ -7,7 +7,7 @@ import {
   readKind,
   readMode,
   resolveView,
-  tabFor,
+  feedFilterFor,
 } from "@/modules/orders/views";
 
 const f = (patch = {}) => ({ q: "", ...patch });
@@ -31,10 +31,10 @@ describe("widoki i adresy listy zleceń", () => {
       "/zlecenia?q=a+b&widok=odbior&priorytet=urgent&tryb=technicy",
     ));
   it("adres bez parametrów", () => expect(ordersHref(f(), "lista")).toBe("/zlecenia"));
-  it("zakładka zlecenia z listy", () => {
-    expect(tabFor("diagnostyka", undefined)).toBe("diagnostyka");
-    expect(tabFor(undefined, "in_progress")).toBe("dziennik");
-    expect(tabFor("otwarte", undefined)).toBeUndefined();
+  it("filtr „Przebiegu” z listy", () => {
+    expect(feedFilterFor("diagnostyka", undefined)).toBe("diagnozy");
+    expect(feedFilterFor(undefined, "in_progress")).toBe("prace");
+    expect(feedFilterFor("otwarte", undefined)).toBeUndefined();
   });
   it("wymaga reakcji: bez technika, pilne albo po terminie", () =>
     expect(attentionFilter("2026-12-06")).toBe(

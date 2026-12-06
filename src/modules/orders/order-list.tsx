@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { extraPhone } from "@/modules/customers/display-name";
 import { deviceLabel } from "@/modules/devices/options";
+import type { FeedFilter } from "./feed";
 import { LIST_LIMIT, type OrderRow } from "./list";
 import { formatDay, isOverdue, priorityLabel, todayInWarsaw } from "./status";
 import { StatusBadge } from "./status-badge";
@@ -8,12 +9,12 @@ import { StatusBadge } from "./status-badge";
 export function OrderList({
   orders,
   limit = LIST_LIMIT,
-  tab,
+  filter,
 }: {
   orders: OrderRow[];
   limit?: number;
-  /** Zakładka zlecenia, którą otwiera odnośnik. */
-  tab?: string;
+  /** Filtr „Przebiegu”, z którym otwiera się zlecenie. */
+  filter?: FeedFilter;
 }) {
   if (orders.length === 0) return <p className="text-muted-foreground mt-3">Brak zleceń.</p>;
   const today = todayInWarsaw();
@@ -38,7 +39,7 @@ export function OrderList({
                 <p className="text-muted-foreground text-[12.5px] break-words">
                   {/* Odnośnik rozciąga się na cały wiersz. */}
                   <Link
-                    href={`/zlecenia/${order.id}${tab ? `?zakladka=${tab}` : ""}`}
+                    href={`/zlecenia/${order.id}${filter ? `?filtr=${filter}` : ""}`}
                     className="block break-all underline after:absolute after:inset-0 sm:inline"
                   >
                     {order.order_number}

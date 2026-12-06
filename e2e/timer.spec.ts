@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { confirmStatus } from "./helpers";
+import { confirmStatus, feedItems } from "./helpers";
 import { fillOrder, saveOrder, unique } from "./order-form";
 
 test("D25: play, pauza, zakończenie kroku i blokada zamknięcia", async ({ page }) => {
@@ -57,8 +57,9 @@ test("D25: play, pauza, zakończenie kroku i blokada zamknięcia", async ({ page
   await expect(testing.getByRole("button", { name: "Zakończ krok" })).toHaveCount(0);
 
   await page.goto(`${url}?zakladka=dziennik`);
-  const entries = page.getByRole("region", { name: "Wpisy" }).getByRole("article");
+  await expect(page).toHaveURL(/filtr=prace/);
+  const entries = feedItems(page, /Dziennik(, korekta)?:/);
   await expect(entries).toHaveCount(1);
-  await expect(entries).toContainText("Diagnostyka · 1 min");
+  await expect(entries).toContainText("Dziennik: Diagnostyka, 1 min");
   await expect(entries).toContainText("sprawdzone zasilanie");
 });

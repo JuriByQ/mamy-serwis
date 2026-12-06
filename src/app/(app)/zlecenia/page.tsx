@@ -16,7 +16,7 @@ import {
   readMode,
   resolveView,
   SAVED_VIEWS,
-  tabFor,
+  feedFilterFor,
   type Mode,
 } from "@/modules/orders/views";
 
@@ -30,7 +30,7 @@ const MODES: [Mode, string][] = [
 
 async function List({ filters }: { filters: Filters }) {
   const orders = await listOrders(filters, { queue: isQueue(filters.view) });
-  return <OrderList orders={orders} tab={tabFor(filters.view, filters.status)} />;
+  return <OrderList orders={orders} filter={feedFilterFor(filters.view, filters.status)} />;
 }
 
 export default async function OrdersPage({

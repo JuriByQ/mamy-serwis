@@ -1,3 +1,4 @@
+import type { FeedFilter } from "./feed";
 import type { Filters, View } from "./filters";
 import { NEVER_OVERDUE, type OrderStatus } from "./status";
 
@@ -70,12 +71,15 @@ const QUEUES: readonly View[] = [
 ];
 export const isQueue = (view?: View) => view !== undefined && QUEUES.includes(view);
 
-/** Zakładka zlecenia, którą otwiera odnośnik z listy (do U2). */
-export function tabFor(view: View | undefined, status: OrderStatus | undefined) {
+/** Filtr „Przebiegu”, z którym odnośnik z listy otwiera zlecenie. */
+export function feedFilterFor(
+  view: View | undefined,
+  status: OrderStatus | undefined,
+): FeedFilter | undefined {
   if (view === "diagnostyka" || status === "waiting_diagnostics" || status === "diagnostics") {
-    return "diagnostyka" as const;
+    return "diagnozy";
   }
-  return status === "in_progress" ? ("dziennik" as const) : undefined;
+  return status === "in_progress" ? "prace" : undefined;
 }
 
 const settled = `(${NEVER_OVERDUE.join(",")})`;

@@ -6,6 +6,7 @@ import { DocumentList } from "@/modules/documents/document-list";
 import { DOCUMENT_LIMIT, listDocuments } from "@/modules/documents/queries";
 import { ACTIVITIES, formatMinutes } from "@/modules/work-logs/activities";
 import { listWorkLogs, WORK_LOG_LIMIT } from "@/modules/work-logs/queries";
+import type { FeedFilter } from "./feed";
 import type { ActivityKind } from "./views";
 
 function Limit({ count, limit }: { count: number; limit: number }) {
@@ -19,19 +20,19 @@ function Limit({ count, limit }: { count: number; limit: number }) {
 
 function Entry({
   order,
-  tab,
+  filter,
   title,
   text,
 }: {
   order: { id: string; order_number: string };
-  tab: string;
+  filter: FeedFilter;
   title: string;
   text?: string | null;
 }) {
   return (
     <li className="space-y-1 border-t py-3 first:border-t-0">
       <Link
-        href={`/zlecenia/${order.id}?zakladka=${tab}`}
+        href={`/zlecenia/${order.id}?filtr=${filter}`}
         className="font-semibold break-all underline"
       >
         {order.order_number}
@@ -58,7 +59,7 @@ async function Reports() {
           <Entry
             key={report.id}
             order={report.service_orders}
-            tab="diagnostyka"
+            filter="diagnozy"
             title={`${RESULTS[report.result]} · ${report.employees.name} · ${formatMoment(report.created_at)}`}
             text={report.findings}
           />
@@ -85,7 +86,7 @@ async function WorkLogs() {
           <Entry
             key={log.id}
             order={log.service_orders}
-            tab="dziennik"
+            filter="prace"
             title={[
               ACTIVITIES[log.activity],
               log.minutes === null ? "" : formatMinutes(log.minutes),

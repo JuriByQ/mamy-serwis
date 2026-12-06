@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { changeStatus } from "./helpers";
+import { changeStatus, openForm } from "./helpers";
 import { fillOrder, saveOrder, unique } from "./order-form";
 
 async function newOrder(page: Page) {
@@ -68,6 +68,7 @@ test("T24: kontrola jakości, wydanie i dokument wydania", async ({ page }) => {
   const order = await newOrder(page);
   await toQualityCheck(page);
 
+  await openForm(page, "Wykonaj kontrolę", "Kontrola jakości");
   const quality = page.getByRole("region", { name: "Kontrola jakości" });
   for (const label of [
     "Usterka sprawdzona",
@@ -81,6 +82,7 @@ test("T24: kontrola jakości, wydanie i dokument wydania", async ({ page }) => {
   await quality.getByRole("button", { name: "Zapisz kontrolę" }).click();
   await expect(page.getByTestId("order-status")).toHaveText("Gotowe do odbioru");
 
+  await openForm(page, "Wydaj sprzęt", "Wydanie sprzętu");
   const release = page.getByRole("region", { name: "Wydanie sprzętu" });
   await expect(release.getByLabel("Kto odebrał")).toHaveValue(`Wydanie${order.id}`);
   await release.getByLabel("Kto wydał").selectOption({ label: "Kuba" });
@@ -100,6 +102,7 @@ test("T24: kontrola jakości, wydanie i dokument wydania", async ({ page }) => {
 test("niezaliczona kontrola wraca do realizacji", async ({ page }) => {
   await newOrder(page);
   await toQualityCheck(page);
+  await openForm(page, "Wykonaj kontrolę", "Kontrola jakości");
   const quality = page.getByRole("region", { name: "Kontrola jakości" });
   await quality.getByLabel("Kto sprawdził").selectOption({ label: "Mateusz" });
   await quality.getByRole("button", { name: "Zapisz kontrolę" }).click();
@@ -109,6 +112,7 @@ test("niezaliczona kontrola wraca do realizacji", async ({ page }) => {
 test("T31: zwrot po anulowaniu znika z „Do zwrotu” i ma powód na dokumencie", async ({ page }) => {
   const order = await newOrder(page);
   await changeStatus(page, "Anuluj zlecenie", "Anulowane", "klient zrezygnował");
+  await openForm(page, "Zwróć sprzęt", "Zwrot sprzętu");
   const release = page.getByRole("region", { name: "Zwrot sprzętu" });
   await release.getByLabel("Kto wydał").selectOption({ label: "Wiktor" });
   await release.getByRole("button", { name: "Wydaj sprzęt" }).click();

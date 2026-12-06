@@ -123,3 +123,31 @@ test("karty boczne: dokumenty, urządzenie, klient i technik", async ({ page }) 
   await expect(page.getByRole("main")).toContainText("Technik zapisany.");
   await expect(page.getByTestId("order-technician")).toHaveText("Technik: Kuba");
 });
+
+test("zamiast zakładek jeden ekran; stare adresy prowadzą dalej", async ({ page }) => {
+  const order = await newOrder(page);
+  await page.goto(`${order.url}?zakladka=dziennik`);
+  await expect(page).toHaveURL(/\?filtr=prace$/);
+  await expect(page.getByRole("navigation", { name: "Zakładki zlecenia" })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Przebieg" })).toBeVisible();
+
+  const response = await page.goto(`${order.url}?formularz=wydanie`);
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole("button", { name: "Wydaj sprzęt" })).toHaveCount(0);
+});
+
+test("„popraw” z obcym identyfikatorem daje zwykły nowy wpis", async ({ page }) => {
+  const order = await newOrder(page);
+  await page.goto(`${order.url}?formularz=praca`);
+  const form = page.getByRole("region", { name: "Nowy wpis" });
+  await form.getByLabel("Pracownik").selectOption({ label: "Mateusz" });
+  await form.getByLabel("Czynność").selectOption({ label: "Testowanie" });
+  await form.getByLabel("Notatka").fill("pierwszy");
+  await form.getByRole("button", { name: "Zapisz wpis" }).click();
+  await expect(form.getByLabel("Notatka")).toHaveValue("");
+
+  await page.goto(`${order.url}?formularz=praca&popraw=00000000-0000-4000-8000-000000000000`);
+  await expect(form.getByLabel("Rodzaj wpisu").locator("option:checked")).toHaveText(
+    "Nowy, bez korekty",
+  );
+});

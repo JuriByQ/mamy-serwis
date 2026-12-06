@@ -15,16 +15,19 @@ export function WorkLogForm({
   employees,
   technician,
   logs,
+  corrects = "",
 }: {
   orderId: string;
   employees: { id: string; name: string }[];
   /** Przypisany technik jako podpowiedź. */
   technician: string;
   logs: WorkLog[];
+  /** Wpis wybrany przyciskiem „Popraw”; obcy lub już poprawiony daje nowy wpis. */
+  corrects?: string;
 }) {
   const [state, run, pending] = useActionState(addWorkLog.bind(null, orderId), {} as FormResult);
   // Po zapisie poprawiony wpis znika z listy, więc wybór sam wraca na nowy wpis.
-  const [corrected, setCorrected] = useState("");
+  const [corrected, setCorrected] = useState(corrects);
   const current = currentLogs(logs);
   const source = current.find((log) => log.id === corrected);
 
@@ -115,8 +118,8 @@ export function WorkLogForm({
         </div>
         <p className="text-muted-foreground text-sm">
           Zapisanego wpisu nie można zmienić; poprawka to nowy wpis, możliwy do zamknięcia zlecenia.
-          Czas można też zmierzyć stoperem na „Podsumowaniu”. Notatkę można później wydrukować
-          klientowi. Nie wpisuj haseł ani PIN-ów.
+          Czas można też zmierzyć stoperem. Notatkę można później wydrukować klientowi. Nie wpisuj
+          haseł ani PIN-ów.
         </p>
         <Button type="submit" disabled={pending} className="min-h-11">
           Zapisz wpis
