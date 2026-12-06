@@ -4,9 +4,10 @@ import { cn } from "cn";
 import { useEffect, useState, useTransition, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { field } from "@/lib/field";
+import type { OrderStatus } from "@/modules/orders/status";
 import type { FormResult } from "./actions";
 import { ACTIVITIES, type Activity } from "./activities";
-import { formatClock, measuredMinutes, type Timer } from "./timer";
+import { defaultActivity, formatClock, measuredMinutes, stopwatchRows, type Timer } from "./timer";
 import { discardTimer, finishTimer, pauseTimer, startTimer } from "./timer-actions";
 
 const label = "block text-sm font-medium";
@@ -15,7 +16,7 @@ type Person = { id: string; name: string };
 type Run = (action: () => Promise<FormResult>) => void;
 
 /** Czas rośnie na ekranie; prawdę trzyma baza. Klucz zeruje licznik po zmianie danych. */
-function Clock({ seconds, running }: { seconds: number; running: boolean }) {
+function Clock({ seconds, running, large }: { seconds: number; running: boolean; large: boolean }) {
   const [extra, setExtra] = useState(0);
   useEffect(() => {
     if (!running) return;
@@ -24,7 +25,10 @@ function Clock({ seconds, running }: { seconds: number; running: boolean }) {
     return () => clearInterval(tick);
   }, [running]);
   return (
-    <span role="timer" className="font-mono text-base tabular-nums">
+    <span
+      role="timer"
+      className={cn("font-mono tabular-nums", large ? "text-[26px]" : "text-base")}
+    >
       {formatClock(seconds + extra)}
     </span>
   );
@@ -126,6 +130,7 @@ function Finish({
 function Step({
   orderId,
   activity,
+  selected,
   timer,
   technician,
   employees,
@@ -134,6 +139,7 @@ function Step({
 }: {
   orderId: string;
   activity: Activity;
+  selected: boolean;
   timer: Timer | undefined;
   technician: string;
   employees: Person[];
@@ -144,14 +150,16 @@ function Step({
   const [finishing, setFinishing] = useState("");
   const name = ACTIVITIES[activity];
   return (
-    <li role="group" aria-label={name} className="px-3 py-2">
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="min-w-40 flex-1 text-sm font-medium">{name}</span>
+    <li role="group" aria-label={name} className="py-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className={cn("text-sm font-medium", selected ? "sr-only" : "w-full")}>{name}</span>
         <Clock
           key={`${timer?.id}-${timer?.seconds}-${timer?.running}`}
           seconds={timer?.seconds ?? 0}
           running={timer?.running ?? false}
+          large={selected}
         />
+        <span className="flex-1" />
         {timer?.running ? (
           <Button
             type="button"
@@ -173,7 +181,7 @@ function Step({
               run(() => startTimer(orderId, activity, timer?.employee_id ?? technician));
             }}
           >
-            Play
+            {timer ? "Wznów" : "Start"}
           </Button>
         )}
         {timer && finishing !== timer.id && (
@@ -198,26 +206,29 @@ function Step({
   );
 }
 
-/** D25: czas kroku mierzony od „Play” do „Pauza”, dowolnie wiele razy. */
+/** D25: czas kroku mierzony od „Start” do „Pauza”, dowolnie wiele razy. */
 export function Stopwatch({
   orderId,
+  status,
   timers,
   employees,
   technician,
 }: {
   orderId: string;
+  status: OrderStatus;
   timers: Timer[];
   employees: Person[];
   /** Przypisany technik jako podpowiedź. */
   technician: string;
 }) {
   const [chosen, setChosen] = useState(technician || (timers[0]?.employee_id ?? ""));
+  const [selected, setSelected] = useState(() => defaultActivity(status, timers));
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
   const run: Run = (action) => start(async () => setError((await action()).error ?? ""));
   return (
-    <section className="space-y-3 rounded-md border p-4" aria-labelledby="timer-heading">
-      <h2 id="timer-heading" className="font-semibold">
+    <section id="stoper" className="sd-card scroll-mt-4 space-y-3" aria-labelledby="timer-heading">
+      <h2 id="timer-heading" className="text-muted-foreground text-[13px] font-semibold">
         Stoper
       </h2>
       <label className={label}>
@@ -235,12 +246,27 @@ export function Stopwatch({
           ))}
         </select>
       </label>
-      <ul className="divide-y rounded-md border">
-        {(Object.keys(ACTIVITIES) as Activity[]).map((activity) => (
+      <label className={label}>
+        Czynność
+        <select
+          className={field}
+          value={selected}
+          onChange={(event) => setSelected(event.target.value as Activity)}
+        >
+          {Object.entries(ACTIVITIES).map(([value, name]) => (
+            <option key={value} value={value}>
+              {name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <ul className="divide-y">
+        {stopwatchRows(timers, selected).map((activity) => (
           <Step
             key={activity}
             orderId={orderId}
             activity={activity}
+            selected={activity === selected}
             timer={timers.find((timer) => timer.activity === activity)}
             technician={chosen}
             employees={employees}

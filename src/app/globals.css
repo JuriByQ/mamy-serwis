@@ -5,6 +5,12 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --color-accent-soft: var(--accent-soft);
+  --color-segment: var(--segment);
+  --color-tone-blue: var(--tone-blue);
+  --color-tone-red-foreground: var(--tone-red-foreground);
+  --color-tone-amber-foreground: var(--tone-amber-foreground);
+  --color-tone-green-foreground: var(--tone-green-foreground);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
@@ -49,30 +55,42 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --background: #f6f6f4;
+  --foreground: #17181a;
+  --card: #ffffff;
+  --card-foreground: #17181a;
+  --popover: #ffffff;
+  --popover-foreground: #17181a;
+  --primary: #2f5bea;
+  --primary-foreground: #ffffff;
+  --secondary: #ecece8;
+  --secondary-foreground: #17181a;
+  --muted: #eeeeeb;
+  --muted-foreground: #64676d;
+  --accent: #eeeeeb;
+  --accent-foreground: #17181a;
+  --destructive: #bd3030;
+  --border: #e7e7e3;
+  --input: #dcdcd7;
+  --ring: #2f5bea;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
   --radius: 0.625rem;
+  --accent-soft: #edf1fe;
+  --segment: #ecece8;
+  --tone-grey: #eeeeeb;
+  --tone-grey-foreground: #55585e;
+  --tone-blue: #edf1fe;
+  --tone-blue-foreground: #2f5bea;
+  --tone-amber: #fcf1dc;
+  --tone-amber-foreground: #96610a;
+  --tone-green: #e5f5ee;
+  --tone-green-foreground: #126b4b;
+  --tone-red: #fcebea;
+  --tone-red-foreground: #bd3030;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -126,6 +144,95 @@
   }
   html {
     @apply font-sans;
+  }
+  body {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  h1 {
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Wspólne elementy nowego układu (makieta: docs/superpowers/specs/makiety). */
+@layer components {
+  .sd-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+  }
+  .sd-tag {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 2px 11px;
+    font-size: 12.5px;
+    font-weight: 550;
+    white-space: nowrap;
+  }
+  .sd-tag-grey {
+    background: var(--tone-grey);
+    color: var(--tone-grey-foreground);
+  }
+  .sd-tag-blue {
+    background: var(--tone-blue);
+    color: var(--tone-blue-foreground);
+  }
+  .sd-tag-amber {
+    background: var(--tone-amber);
+    color: var(--tone-amber-foreground);
+  }
+  .sd-tag-green {
+    background: var(--tone-green);
+    color: var(--tone-green-foreground);
+  }
+  .sd-tag-red {
+    background: var(--tone-red);
+    color: var(--tone-red-foreground);
+  }
+  .sd-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px 13px;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .sd-chip[aria-current],
+  .sd-chip[aria-pressed="true"] {
+    background: var(--foreground);
+    border-color: var(--foreground);
+    color: #fff;
+  }
+  .sd-segmented {
+    display: inline-flex;
+    flex-wrap: wrap;
+    background: var(--segment);
+    border-radius: 10px;
+    padding: 3px;
+  }
+  .sd-segmented > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 38px;
+    border-radius: 8px;
+    padding: 5px 13px;
+  }
+  .sd-segmented > a[aria-current] {
+    background: var(--card);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.06);
+    font-weight: 550;
+  }
+  @media (pointer: coarse) {
+    .sd-chip {
+      min-height: 44px;
+    }
+    .sd-segmented > a {
+      min-height: 44px;
+    }
   }
 }
 /* Wydruk dokumentów: A4, białe tło niezależnie od motywu. */

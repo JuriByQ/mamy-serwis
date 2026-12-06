@@ -18,7 +18,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
   return (
     <section>
       <Link href="/klienci" className="text-sm underline">
-        ← Baza klientów
+        ← Klienci
       </Link>
       <h1 className="mt-2 text-2xl font-semibold break-all">{displayName(customer)}</h1>
       <Link href={`/zlecenia/nowe?klient=${customer.id}`} className="mt-2 inline-block underline">

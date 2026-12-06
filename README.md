@@ -4,6 +4,14 @@ Prywatna aplikacja do zarządzania zleceniami serwisowymi. Interfejs po polsku, 
 
 **Stan:** P0.1 (szkielet) oraz lokalne części P0.3 (logowanie administratora), P0.4 (tabele, RLS, audyt), P0.5 (baza klientów, pracownicy), P0.6 (formularz urządzenia, usługi, lista części) i P0.7 (zapis zleceń i numeracja w bazie). Działa też P0.8 (przyjęcie zlecenia z ekranu, ekran zlecenia) i P0.9 (listy z filtrami, kolejki, statusy z historią, wyszukiwarka, panel główny). Działa też P0.10 (kontrola jakości, wydanie i zwrot, wydruki A4 przyjęcia i wydania). Działa też P0.11 (raporty diagnostyczne) oraz P0.12 (dziennik pracy, stoper kroków serwisu i wybór treści wydruku wydania). Działa też P0.13 (oś czasu zlecenia, historia zmian klienta, kontrola spójności i zapis błędów).
 
+**Nazwa i logo:** aplikacja nazywa się „mamyserwis” (menu, ikony, ekran logowania, tytuły kart).
+
+**Przebudowa interfejsu U1:** cztery pozycje menu (Dziś, Zlecenia, Klienci, Ustawienia) i „+ Nowe zlecenie”, na telefonie pasek na dole. W „Zleceniach” widoki (np. Po terminie, Bez technika, Diagnostyka) i tryby Lista, Według techników, Aktywność.
+
+**Przebudowa interfejsu U2:** ekran zlecenia bez zakładek: pasek etapów, usterka z jednym głównym przyciskiem, „+ Dodaj wpis” i „•••”, „Przebieg” z filtrami, z boku stoper i zwijane sekcje; na telefonie dolny pasek działań. Stare adresy zakładek przekierowują.
+
+**Przebudowa interfejsu U3:** przyjęcie zlecenia w czterech krokach (Klient, Urządzenie, Usterka i usługi, Podsumowanie): wyszukiwanie klienta w trakcie pisania, typ, uszkodzenia, akcesoria i usługi jako przełączniki, rzadsze pola pod „Więcej”, „Wstecz” przeglądarki cofa o krok.
+
 ## Wymagania
 
 Node.js 22.12 lub nowszy, npm, Docker i Supabase CLI.

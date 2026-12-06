@@ -10,12 +10,14 @@ export function IssueButton({
   type,
   children,
   options,
+  variant = "outline",
 }: {
   orderId: string;
   type: DocumentType;
   children: React.ReactNode;
   /** Pola formularza wysyłane razem z żądaniem. */
   options?: React.ReactNode;
+  variant?: "default" | "outline";
 }) {
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
@@ -28,7 +30,7 @@ export function IssueButton({
   return (
     <form onSubmit={issue} method="post" className="space-y-3">
       {options}
-      <Button type="submit" variant="outline" className="min-h-11" disabled={pending}>
+      <Button type="submit" variant={variant} className="min-h-11" disabled={pending}>
         {children}
       </Button>
       {error && (

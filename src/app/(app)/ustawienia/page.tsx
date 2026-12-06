@@ -19,7 +19,7 @@ export default async function SettingsPage() {
         Pracowników nie usuwamy. Nieaktywnego nie można wybrać w nowych wpisach, ale zostaje w
         historii.
       </p>
-      <ul aria-labelledby="employees" className="mt-4 divide-y rounded-md border">
+      <ul aria-labelledby="employees" className="mt-4 bg-card divide-y rounded-xl border">
         {employees.map((employee) => (
           <EmployeeRow key={`${employee.id}-${employee.name}`} employee={employee} />
         ))}
@@ -31,7 +31,7 @@ export default async function SettingsPage() {
       <p className="text-muted-foreground mt-1 text-sm">
         Nieaktywnej usługi nie można wybrać w nowym zleceniu.
       </p>
-      <ul aria-labelledby="services" className="mt-4 divide-y rounded-md border">
+      <ul aria-labelledby="services" className="mt-4 bg-card divide-y rounded-xl border">
         {services.map((service) => (
           <ServiceRow key={service.id} service={service} />
         ))}

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { NAV_ITEMS } from "../src/lib/navigation";
+import { NAV_ITEMS, NEW_ORDER } from "../src/lib/navigation";
 import { signIn, users } from "./helpers";
 
 async function expectLoginScreen(page: Page) {
@@ -8,7 +8,18 @@ async function expectLoginScreen(page: Page) {
   await expect(page.getByRole("navigation", { name: "Menu główne" })).toHaveCount(0);
 }
 
-for (const path of [...NAV_ITEMS.map((item) => item.href), "/nie-ma-takiej-strony"]) {
+const PROTECTED = [
+  ...NAV_ITEMS.map((item) => item.href),
+  NEW_ORDER.href,
+  "/zlecenia/nieprzypisane",
+  "/kolejki",
+  "/diagnostyka",
+  "/dziennik",
+  "/dokumenty",
+  "/nie-ma-takiej-strony",
+];
+
+for (const path of PROTECTED) {
   test(`T02: bez logowania ${path} prowadzi do logowania`, async ({ page }) => {
     await page.goto(path);
     await expectLoginScreen(page);
@@ -37,7 +48,7 @@ for (const name of ["noRole", "fakeAdmin"] as const) {
 
 test("wylogowanie zamyka dostęp, także po powrocie na chronioną stronę", async ({ page }) => {
   await signIn(page, users().admin);
-  await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Dziś" })).toBeVisible();
   await page.getByRole("button", { name: "Wyloguj się" }).click();
   await expectLoginScreen(page);
   await page.goto("/klienci");
@@ -50,5 +61,36 @@ test("zepsute ciasteczko sesji kończy się logowaniem, nie błędem", async ({ 
   ]);
   const response = await page.goto("/klienci");
   expect(response?.status()).toBe(200);
+  await expectLoginScreen(page);
+});
+
+test("logowanie pokazuje płytkę z nazwą i mieści się na telefonie", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/logowanie");
+  await expect(page).toHaveTitle("Logowanie | mamyserwis");
+  const board = page.getByRole("img", { name: "mamyserwis" });
+  await expect(board).toBeVisible();
+  await expect
+    .poll(() => board.evaluate((el: HTMLImageElement) => el.naturalWidth))
+    .toBeGreaterThan(0);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
+for (const [path, type] of [
+  ["/icon.svg", "image/svg+xml"],
+  ["/apple-icon.png", "image/png"],
+]) {
+  test(`ikona ${path} jest dostępna bez logowania`, async ({ request }) => {
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toContain(type);
+  });
+}
+
+test("wyjątek dla ikon nie otwiera innych adresów", async ({ page }) => {
+  await page.goto("/icon.svgx");
   await expectLoginScreen(page);
 });

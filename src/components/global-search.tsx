@@ -19,10 +19,10 @@ export function GlobalSearch() {
   }, []);
 
   return (
-    <Form action="/zlecenia" role="search" className="max-w-3xl">
+    <Form action="/zlecenia" role="search" className="relative max-w-[460px]">
       <input
         ref={input}
-        className={`${field} mt-0`}
+        className={`${field} mt-0 md:pr-14`}
         type="search"
         name="q"
         aria-label="Szukaj zlecenia"
@@ -30,6 +30,12 @@ export function GlobalSearch() {
         placeholder="Numer, telefon, nazwisko, model, S/N"
         title="Szukaj zlecenia (Ctrl/Cmd+K)"
       />
+      <kbd
+        aria-hidden="true"
+        className="text-muted-foreground pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded-[5px] border px-1.5 font-mono text-[11px] md:block"
+      >
+        ⌘K
+      </kbd>
     </Form>
   );
 }

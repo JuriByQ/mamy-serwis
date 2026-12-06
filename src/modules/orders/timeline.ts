@@ -45,8 +45,6 @@ export type TimelineSource = {
   documents: { id: string; type: DocumentType; version: number; created_at: string }[];
 };
 
-export type TimelineEvent = { key: string; at: string; title: string; detail: string | null };
-
 // Zdarzenia z jednej transakcji mają zwykle ten sam czas (`now()`), wtedy decyduje rodzaj.
 const RANK = {
   intake: 0,
@@ -59,6 +57,17 @@ const RANK = {
   document: 7,
 } as const;
 
+export type EventKind = keyof typeof RANK;
+export type TimelineEvent = {
+  key: string;
+  kind: EventKind;
+  /** Identyfikator wiersza, z którego pochodzi zdarzenie. */
+  sourceId: string;
+  at: string;
+  title: string;
+  detail: string | null;
+};
+
 /** Czas w mikrosekundach: `Date` gubi je poniżej milisekundy. */
 const micros = (value: string) => {
   const fraction = /\.(\d+)/.exec(value)?.[1] ?? "";
@@ -68,15 +77,18 @@ const micros = (value: string) => {
 
 /** D26: wszystkie zdarzenia zlecenia od najstarszego. */
 export function timeline(order: TimelineSource): TimelineEvent[] {
-  const events: (TimelineEvent & { kind: keyof typeof RANK; order: number })[] = [];
+  const events: (TimelineEvent & { order: number })[] = [];
   const add = (
-    kind: keyof typeof RANK,
+    kind: EventKind,
     id: string | number,
     at: string,
     title: string,
     detail: string | null = null,
     order = micros(at),
-  ) => events.push({ kind, order, key: `${kind}-${id}`, at, title, detail: detail || null });
+  ) => {
+    const key = `${kind}-${id}`;
+    events.push({ kind, order, key, sourceId: String(id), at, title, detail: detail || null });
+  };
 
   for (const entry of order.order_status_history) {
     if (!entry.from_status) {
@@ -140,5 +152,12 @@ export function timeline(order: TimelineSource): TimelineEvent[] {
 
   return events
     .sort((a, b) => a.order - b.order || RANK[a.kind] - RANK[b.kind])
-    .map(({ key, at, title, detail }) => ({ key, at, title, detail }));
+    .map(({ key, kind, sourceId, at, title, detail }) => ({
+      key,
+      kind,
+      sourceId,
+      at,
+      title,
+      detail,
+    }));
 }

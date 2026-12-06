@@ -314,4 +314,32 @@
 - **Testy:** patrz `TEST_REPORT.md`.
 - **Problemy:** P0.14 nadal PARTIAL; praca na osobnej gałęzi od `1b6d338`, bez niezapisanych notatek P0.14 z głównego folderu (przy scalaniu możliwy konflikt w dokumentach). Lokalna baza ma już nową migrację.
 - **Pozostałe zadania:** E1b. Migracja w chmurze dopiero po sprawdzonej kopii (D39) i zgodzie.
-- **Stan git:** commit na `feature/e1a-audit` za zgodą właściciela, bez pushu.
+- **Stan git:** commit `c188768` na `feature/e1a-audit`, wypchnięty; CI zielone (uruchomienie 47588767869). Bez PR, bez migracji w chmurze.
+
+## 2026-12-06: przebudowa interfejsu U1 i nowe logo (lokalnie)
+
+- **Decyzje właściciela:** układ A z makietą; wciągnąć logo i wdrażać nowy interfejs.
+- **Zakres:** kolory i etykiety statusów, widoki i tryby w „Zleceniach”, „Dziś”, menu z czterema pozycjami i paskiem na telefonie, przekierowania starych adresów; nazwa, ikony i płytka logowania „mamyserwis” (z gałęzi `feature/logo`).
+- **Zmienione pliki:** `src/modules/orders/**`, `src/app/**`, `src/components/**`, `src/lib/navigation.ts`, `next.config.ts`, testy, dokumentacja. Bez migracji.
+- **Testy:** patrz `TEST_REPORT.md`.
+- **Problemy:** zielony z makiety miał za mały kontrast i został przyciemniony; porównanie z makietą wykryło cztery błędy wyglądu, poprawione.
+- **Pozostałe zadania:** U2, U3, niezależny przegląd; push i pull request za zgodą właściciela.
+- **Stan git:** commity lokalne na `feature/u1-nawigacja`.
+
+## 2026-12-06: przebudowa interfejsu U2, ekran zlecenia (lokalnie)
+
+- **Zakres:** pasek etapów i działania zależne od statusu, okno zmiany statusu, „Przebieg” zamiast zakładek, karta boczna, zwarty stoper, powrót do tej samej listy, dolny pasek na telefonie.
+- **Zmienione pliki:** `src/modules/orders/**`, `src/modules/work-logs/**`, `src/app/(app)/**`, `src/components/**`, `src/lib/navigation.ts`, testy, dokumentacja. Bez migracji.
+- **Testy:** patrz `TEST_REPORT.md`.
+- **Problemy:** przyciski w ramkach budowane bez `cn` traciły ramkę (poprawione w `button.tsx`); porównanie z makietą wykryło kilka różnic wyglądu, poprawione.
+- **Pozostałe zadania:** U3, niezależny przegląd; push i pull request za zgodą właściciela.
+- **Stan git:** commity lokalne na `feature/u2-zlecenie`.
+
+## 2026-12-06: przebudowa interfejsu U3, przyjęcie w krokach (lokalnie)
+
+- **Zakres:** cztery kroki przyjęcia z paskiem kroków, „Wstecz” przeglądarki, błędy z numerem kroku, wyszukiwanie klienta w trakcie pisania, przełączniki zamiast list wyboru i pól wyboru, rzadsze pola pod „Więcej”.
+- **Zmienione pliki:** `src/modules/intake/**`, `src/components/details.tsx`, `src/app/(app)/zlecenia/nowe/page.tsx`, testy E2E i unit, dokumentacja. Bez migracji; nazwy pól formularza i ładunek `create_service_order` bez zmian.
+- **Testy:** patrz `TEST_REPORT.md`.
+- **Problemy:** po zapisie potwierdzenie przyjęcia już istnieje (wystawia się przy zapisie), więc ekran pokazuje „Drukuj potwierdzenie przyjęcia”, nie „Wystaw”.
+- **Pozostałe zadania:** niezależny przegląd całości; push i pull request za zgodą właściciela; U4 po E1a/E1b.
+- **Stan git:** commity lokalne na `feature/u3-przyjecie`.

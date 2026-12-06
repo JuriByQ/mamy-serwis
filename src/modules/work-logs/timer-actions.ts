@@ -22,7 +22,7 @@ async function call(
   const { error } = await supabase.rpc(name, args);
   // Odświeżamy także po błędzie: najczęściej ekran jest nieaktualny.
   revalidatePath(`/zlecenia/${orderId}`);
-  revalidatePath("/dziennik");
+  revalidatePath("/zlecenia");
   if (!error) return { saved: true };
   logError(name, error);
   const messages: Record<string, string> = {

@@ -1,22 +1,19 @@
 import { expect, test, type Page } from "@playwright/test";
-import { fillOrder, saveOrder, unique } from "./order-form";
+import { changeStatus, confirmStatus, feedItems } from "./helpers";
+import { fillOrder, goToStep, saveOrder, unique } from "./order-form";
 
 async function newOrder(page: Page) {
   const id = unique();
   await page.goto("/zlecenia/nowe");
   await fillOrder(page, { type: "laptop", lastName: `Kolejka${id}`, phone: `3${id}` });
+  await goToStep(page, "Urządzenie");
   await page.getByLabel("Numer seryjny").fill(`SER-${id}`);
+  await goToStep(page, "Usterka i usługi");
   await page.getByLabel("Naprawa", { exact: true }).check();
   await page.getByLabel("Opis: Naprawa").fill("x");
   await saveOrder(page);
-  const number = await page.getByRole("heading", { level: 1 }).innerText();
+  const number = await page.getByTestId("order-number").innerText();
   return { id, number, url: page.url().split("?")[0]! };
-}
-
-async function changeStatus(page: Page, status: string, note = "") {
-  await page.getByLabel("Nowy status").selectOption({ label: status });
-  await page.getByLabel("Notatka").fill(note);
-  await page.getByRole("button", { name: "Zmień status" }).click();
 }
 
 const current = (page: Page) => page.getByTestId("order-status");
@@ -42,30 +39,25 @@ test("T13, T17: nieprzypisane, przypisanie technika, kolejka i historia", async 
   await page.getByLabel("Zmień technika").selectOption({ label: "Mateusz" });
   await page.getByRole("button", { name: "Zapisz technika" }).click();
   await expect(page.getByTestId("order-technician")).toHaveText("Technik: Mateusz");
-  await page.getByRole("link", { name: "Historia" }).click();
-  const assignments = page
-    .getByRole("region", { name: "Historia zlecenia" })
-    .getByRole("listitem")
-    .filter({ hasText: "Technik" });
+  await page.goto(`${order.url}?kolejnosc=najstarsze`);
+  const assignments = feedItems(page, /Technik/);
   await expect(assignments).toHaveText([/Technik: Kuba/, /Technik: Mateusz/]);
 });
 
 test("T18, T32: zmiany statusu z notatką, historia, anulowanie i zwrot", async ({ page }) => {
   const order = await newOrder(page);
-  await changeStatus(page, "Oczekuje na diagnostykę");
-  await expect(current(page)).toHaveText("Oczekuje na diagnostykę");
-  await changeStatus(page, "W diagnostyce");
-  await changeStatus(page, "Oczekuje na decyzję klienta");
-  await expect(page.getByRole("main").getByRole("alert")).toContainText("Dodaj notatkę");
+  await changeStatus(page, "Przekaż do diagnostyki", "Oczekuje na diagnostykę");
+  await changeStatus(page, "Rozpocznij diagnostykę", "W diagnostyce");
+  const dialog = await confirmStatus(page, "Czekam na decyzję klienta");
+  await expect(dialog.getByRole("alert")).toContainText("Dodaj notatkę");
   await expect(current(page)).toHaveText("W diagnostyce");
-  await changeStatus(page, "Oczekuje na decyzję klienta", "akceptacja kosztu");
+  await dialog.getByLabel(/^Notatka/).fill("akceptacja kosztu");
+  await dialog.getByRole("button", { name: "Potwierdź" }).click();
   await expect(current(page)).toHaveText("Oczekuje na decyzję klienta");
-  await changeStatus(page, "Anulowane", "rezygnacja klienta");
-  await expect(current(page)).toHaveText("Anulowane");
-  await expect(page.getByRole("button", { name: "Zmień status" })).toHaveCount(0);
+  await changeStatus(page, "Anuluj zlecenie", "Anulowane", "rezygnacja klienta");
+  await expect(page.getByRole("button", { name: "Więcej działań" })).toHaveCount(0);
 
-  await page.getByRole("link", { name: "Historia" }).click();
-  const history = page.getByRole("region", { name: "Historia zlecenia" });
+  const history = page.getByRole("region", { name: "Przebieg" });
   await expect(history.getByRole("listitem").filter({ hasText: "Status:" })).toHaveCount(4);
   await expect(history).toContainText("akceptacja kosztu");
   await expect(history).toContainText("rezygnacja klienta");
@@ -78,10 +70,9 @@ test("druga karta ze starym statusem dostaje odmowę", async ({ page, context })
   const order = await newOrder(page);
   const second = await context.newPage();
   await second.goto(order.url);
-  await changeStatus(page, "Oczekuje na diagnostykę");
-  await expect(current(page)).toHaveText("Oczekuje na diagnostykę");
-  await changeStatus(second, "Anulowane", "za późno");
-  await expect(second.getByRole("main").getByRole("alert")).toContainText("w międzyczasie");
+  await changeStatus(page, "Przekaż do diagnostyki", "Oczekuje na diagnostykę");
+  const dialog = await confirmStatus(second, "Anuluj zlecenie", "za późno");
+  await expect(dialog.getByRole("alert")).toContainText("w międzyczasie");
 });
 
 test("wyszukiwarka: skrót klawiszowy i numer seryjny", async ({ page }) => {
@@ -100,22 +91,36 @@ test("wyszukiwarka: skrót klawiszowy i numer seryjny", async ({ page }) => {
   await expect(page.getByRole("link", { name: order.number })).toBeVisible();
 });
 
-test("panel: karty prowadzą do list", async ({ page }) => {
+test("Dziś: liczby i listy prowadzą do zleceń", async ({ page }) => {
+  const order = await newOrder(page);
   await page.goto("/");
   const main = page.getByRole("main");
-  for (const card of [
+  await expect(main.getByRole("heading", { level: 1 })).toHaveText("Dziś");
+  for (const name of [
+    "Po terminie",
+    "Bez technika",
+    "Do odbioru",
+    "Otwarte",
     "Przyjęte dzisiaj",
     "Przyjęte w miesiącu",
-    "Realizowane",
-    "Oczekujące na diagnostykę",
-    "Oczekujące na części",
-    "Gotowe do odbioru",
-    "Przeterminowane",
-    "Nieprzypisane",
-    "Do zwrotu",
   ]) {
-    await expect(main.getByRole("link", { name: new RegExp(`^${card}`) })).toBeVisible();
+    await expect(main.getByRole("link", { name: new RegExp(`^${name}`) })).toBeVisible();
   }
-  await main.getByRole("link", { name: /^Do zwrotu/ }).click();
-  await expect(page).toHaveURL(/widok=zwrot/);
+  for (const [name, color] of [
+    ["Po terminie", "rgb(189, 48, 48)"],
+    ["Do odbioru", "rgb(18, 107, 75)"],
+  ]) {
+    const value = main
+      .getByRole("link", { name: new RegExp(`^${name}`) })
+      .locator("span")
+      .last();
+    await expect(value).toHaveCSS("color", color!);
+  }
+  await expect(main.getByRole("region", { name: "W toku" })).toBeVisible();
+  await expect(main.getByRole("region", { name: "Wymaga reakcji" })).toBeVisible();
+  await page.goto(`/zlecenia?widok=reakcja&q=${encodeURIComponent(order.number)}`);
+  await expect(main.getByRole("link", { name: order.number })).toBeVisible();
+  await page.goto("/");
+  await main.getByRole("link", { name: /^Bez technika/ }).click();
+  await expect(page).toHaveURL(/widok=nieprzypisane/);
 });

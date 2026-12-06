@@ -15,7 +15,6 @@ const FAILED = "Nie udało się zapisać. Spróbuj ponownie.";
 function refresh(id: string) {
   revalidatePath(`/zlecenia/${id}`);
   revalidatePath("/zlecenia");
-  revalidatePath("/kolejki");
   revalidatePath("/");
 }
 
@@ -52,7 +51,7 @@ export async function changeStatus(
     const messages: Record<string, string> = {
       SD002: "Takie przejście nie jest dozwolone.",
       SD003: "Status zmienił się w międzyczasie. Odśwież stronę.",
-      SD005: "Najpierw zakończ albo odrzuć pomiar czasu (sekcja „Stoper”).",
+      SD005: "Najpierw zakończ albo odrzuć pomiar czasu w stoperze.",
       SD004:
         to.data === "quality_check"
           ? "Najpierw dodaj raport z wynikiem „Nie stwierdzono usterki”."

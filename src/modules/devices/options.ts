@@ -95,3 +95,7 @@ export const ACCESSORIES: Record<DeviceType, Option[]> = {
   gpu: list(["box", "pudełko"], ["power_adapter", "adapter zasilania"]),
   smartphone: list(["charger", "ładowarka"], ["cable", "kabel"], ["case", "etui"]),
 };
+
+/** Typ i nazwa z listy zleceń; bez nazwy zostaje sam typ. */
+export const deviceLabel = (type: string, name: string | null) =>
+  [DEVICE_TYPES.find((item) => item.value === type)?.label, name].filter(Boolean).join(" ");
