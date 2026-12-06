@@ -90,3 +90,18 @@ test("menu nie trafia na wydruk", async ({ page }) => {
   await expect(page.getByRole("navigation", { name: "Menu główne" })).toBeHidden();
   await expect(page.getByRole("link", { name: NEW_ORDER.label })).toBeHidden();
 });
+
+for (const width of [1280, 375]) {
+  test(`logo widać raz przy ${width} px, a na wydruku wcale`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto("/");
+    const logo = page.getByRole("img", { name: "mamyserwis" }).filter({ visible: true });
+    await expect(logo).toHaveCount(1);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+    await page.emulateMedia({ media: "print" });
+    await expect(logo).toHaveCount(0);
+  });
+}

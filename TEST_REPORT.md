@@ -13,6 +13,7 @@
 | Paczka przeglądarki bez kluczy serwisowych | PASS | 38 plików |
 | Porównanie z makietą, 1280×800 i 375×812: Dziś, Zlecenia, Klienci, nowe zlecenie, ekran zlecenia, aktywność, wydruk A4 | PASS po poprawkach | zrzuty obejrzane; poprawione: brak koloru liczb na „Dziś”, brak typu urządzenia w kolumnach techników, etykiety w stosie, łamanie numeru na telefonie |
 | Logowanie i Ustawienia na zrzutach | NOT RUN | tylko testy automatyczne |
+| Logo w menu i na telefonie | PASS | E2E 77/77, unit 145/145; zrzuty 1280 i 375 px, w tym Ustawienia |
 | CI na GitHubie, chmura, podgląd | NOT RUN | bez pusha |
 
 ## P0.14 testy końcowe (lokalnie), 2026-12-05, gałąź `feature/p0-14-acceptance`

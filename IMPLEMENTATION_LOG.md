@@ -313,5 +313,5 @@
 - **Zmienione pliki:** `src/modules/orders/**`, `src/app/**`, `src/components/**`, `src/lib/navigation.ts`, `next.config.ts`, testy, dokumentacja. Bez migracji.
 - **Testy:** patrz `TEST_REPORT.md`.
 - **Problemy:** zielony z makiety miał za mały kontrast i został przyciemniony; porównanie z makietą wykryło cztery błędy wyglądu, poprawione.
-- **Pozostałe zadania:** logo w menu, U2, U3, niezależny przegląd; push i pull request za zgodą właściciela.
+- **Pozostałe zadania:** U2, U3, niezależny przegląd; push i pull request za zgodą właściciela.
 - **Stan git:** commity lokalne na `feature/u1-nawigacja`.

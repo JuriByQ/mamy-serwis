@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { BrandLogo } from "@/components/brand-logo";
 import { buttonVariants } from "@/components/ui/button";
 import { activeHref, NAV_ITEMS, NEW_ORDER } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
@@ -22,7 +23,7 @@ export function SidebarNav({ children }: { children: React.ReactNode }) {
 
   return (
     <aside className="bg-card fixed inset-x-0 bottom-0 z-40 flex flex-col gap-1 border-t px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:sticky md:top-0 md:h-screen md:w-52 md:shrink-0 md:self-start md:overflow-y-auto md:border-t-0 md:border-r md:px-3.5 md:pt-5 print:hidden">
-      <p className="hidden px-2.5 pb-3 text-[15px] font-semibold md:block">ServiceDesk</p>
+      <BrandLogo className="hidden px-1.5 pb-4 md:flex" />
       <Link href={NEW_ORDER.href} className={buttonVariants({ className: "min-h-11 md:mb-3" })}>
         {NEW_ORDER.label}
       </Link>
