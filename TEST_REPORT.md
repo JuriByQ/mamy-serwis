@@ -460,6 +460,16 @@ Wszystkie: NOT RUN.
 | Zwrot z jedną z dwóch notatek, nowa wersja pamięta wybór, 40 punktów na co najmniej 2 stronach PDF | PASS | E2E `notes.spec.ts`, razem 113 |
 | Porównanie z makietą przy 1280 i 375 px, wydruk A4 na oko | NIE WYKONANO | do obejrzenia przez właściciela |
 
+## Szablony E3 (lokalnie, 2026-12-06)
+
+| Obszar | Wynik | Dowód |
+| --- | --- | --- |
+| Zawartość początkowa, zapis i edycja przez pracownika, walidacje, widoczność a kategoria, wyłączanie, brak usuwania, konto bez roli, audyt | PASS | pgTAP `templates.test.sql` (23), razem 447 |
+| Filtrowanie wybieraka, pole dla klienta tylko z szablonami „dla klienta”, wstawianie kopii z limitem | PASS | jednostkowe `templates.test.ts`, razem 255 |
+| Tabele szablonów niedostępne anonimowo | PASS | integracyjne, razem 56 |
+| Zarządzanie w Ustawieniach, wybierak w komunikacie dla klienta i w notatce, pracownik widzi tylko Szablony | PASS | E2E `templates.spec.ts`, `roles.spec.ts`, razem 117 |
+| Oglądowa ocena układu przy 1280 i 375 px | NIE WYKONANO | do obejrzenia przez właściciela |
+
 ## Komunikaty dla klienta E2b (lokalnie, 2026-12-06)
 
 | Obszar | Wynik | Dowód |

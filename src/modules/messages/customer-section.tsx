@@ -5,6 +5,7 @@ import { useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { field } from "@/lib/field";
 import type { OrderStatus } from "@/modules/orders/status";
+import { TemplatePicker } from "@/modules/templates/template-picker";
 import type { FormResult } from "@/modules/work-logs/actions";
 import { addCustomerMessage, publishCustomerMessage, withdrawCustomerMessage } from "./actions";
 import {
@@ -38,6 +39,8 @@ export function CustomerSection({
   const [confirming, setConfirming] = useState("");
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
+  const newText = useRef<HTMLTextAreaElement>(null);
+  const editText = useRef<HTMLTextAreaElement>(null);
   const keys = useRef(new Map<string, string>());
   const live = liveMessages(messages);
   const published = publishedMessages(messages);
@@ -122,6 +125,7 @@ export function CustomerSection({
                 {editing?.id === message.id ? (
                   <div className="space-y-2">
                     <textarea
+                      ref={editText}
                       className={cn(field, "py-2")}
                       aria-label="Treść poprawki"
                       rows={3}
@@ -129,6 +133,7 @@ export function CustomerSection({
                       value={editing.text}
                       onChange={(event) => setEditing({ id: message.id, text: event.target.value })}
                     />
+                    <TemplatePicker target={editText} publicOnly />
                     <div className="flex flex-wrap gap-2">
                       <Button
                         type="button"
@@ -220,6 +225,7 @@ export function CustomerSection({
           <label className="block font-medium">
             Nowy komunikat dla klienta
             <textarea
+              ref={newText}
               className={cn(field, "py-2")}
               rows={3}
               maxLength={MESSAGE_MAX}
@@ -227,6 +233,7 @@ export function CustomerSection({
               onChange={(event) => setText(event.target.value)}
             />
           </label>
+          <TemplatePicker target={newText} publicOnly />
           <Button
             type="button"
             variant="outline"

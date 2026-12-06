@@ -3,6 +3,7 @@
 import { useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { field } from "@/lib/field";
+import { TemplatePicker } from "@/modules/templates/template-picker";
 import { ACTIVITIES, type Activity } from "@/modules/work-logs/activities";
 import { addNotePoint, withdrawNotePoint } from "./actions";
 import { activePoints, NOTE_MAX, type NotePoint } from "./points";
@@ -41,6 +42,7 @@ export function NoteBox({
   );
   const [manual, setManual] = useState<boolean | null>(null);
   const open = manual ?? wide;
+  const input = useRef<HTMLInputElement>(null);
   const keys = useRef(new Map<string, string>());
   const queue = useRef<Promise<void>>(Promise.resolve());
   const name = ACTIVITIES[activity];
@@ -154,6 +156,7 @@ export function NoteBox({
         <label className="block text-sm font-medium">
           Dodaj punkt do notatki
           <input
+            ref={input}
             className={field}
             value={text}
             maxLength={NOTE_MAX}
@@ -162,6 +165,10 @@ export function NoteBox({
             onKeyDown={onKeyDown}
           />
         </label>
+        <TemplatePicker
+          target={input}
+          categories={["service_actions", "internal_notes", "recommendations"]}
+        />
         <p className="text-muted-foreground text-sm">
           Nie wpisuj haseł, PIN-ów ani kodów. Wewnętrzna. Na wydruk trafia tylko to, co zaznaczysz.
         </p>

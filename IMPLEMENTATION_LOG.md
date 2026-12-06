@@ -377,3 +377,11 @@
 - **Testy:** jednostkowe 250, integracyjne 54, baza 424, E2E 115, lint, format i kontrola paczki bez uwag.
 - **Pozostałe zadania:** migracja w chmurze po sprawdzonej kopii i zgodzie; oglądowa ocena układu; E3–E9.
 - **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita.
+
+## 2026-12-06: E3 szablony tekstów (lokalnie)
+
+- **Zakres:** tabele `template_categories` i `templates` z zawartością początkową (migracja `…170000`), funkcje `save_template` i `set_template_active`, wybierak „Wstaw szablon” (wyszukiwanie, kategoria) w polu notatki serwisu, komunikacie dla klienta i jego poprawce, raporcie diagnozy, wpisie pracy i notatce przy zmianie statusu, sekcja „Szablony” w Ustawieniach (dodawanie, edycja, wyłączanie, wyszukiwanie, filtr kategorii).
+- **Decyzje:** wstawiana jest kopia na końcu pola (z kontrolą limitu), bez zapisu i publikacji; „walidacja” internal a public: pola widoczne dla klienta oferują tylko szablony „dla klienta”, a kategorie „Komunikaty dla klienta” i „Notatki wewnętrzne” mają widoczność wymuszoną; Ustawienia są teraz dla każdego pracownika, ale pracownicy, konta i usługi widzi tylko admin; odczyt szablonów jest tolerancyjny, więc zlecenie otwiera się także w bazie bez migracji.
+- **Testy:** jednostkowe 255, integracyjne 56, baza 447, E2E 117, lint, format i kontrola paczki bez uwag.
+- **Pozostałe zadania:** migracja w chmurze po sprawdzonej kopii i zgodzie; oglądowa ocena układu; E4–E9.
+- **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita.

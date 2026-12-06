@@ -47,9 +47,12 @@ test("D33, D34: pracownik pracuje na zleceniu jako własny profil, bez Ustawień
 
   const menu = page.getByRole("navigation", { name: "Menu główne" });
   await expect(menu.getByRole("link", { name: "Zlecenia" })).toBeVisible();
-  await expect(menu.getByRole("link", { name: "Ustawienia" })).toHaveCount(0);
-  await page.goto("/ustawienia");
-  await expect(page.getByRole("heading", { level: 1, name: "Dziś" })).toBeVisible();
+  await menu.getByRole("link", { name: "Ustawienia" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Ustawienia" })).toBeVisible();
+  // Pracownik zarządza szablonami, ale nie widzi pracowników, kont ani usług.
+  await expect(page.getByRole("heading", { name: "Szablony" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Pracownicy" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Usługi" })).toHaveCount(0);
 
   const id = unique();
   await page.goto("/zlecenia/nowe");

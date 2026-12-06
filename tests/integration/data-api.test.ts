@@ -21,6 +21,8 @@ const TABLES = [
   "customer_history",
   "order_note_points",
   "order_customer_messages",
+  "template_categories",
+  "templates",
 ];
 
 describe("Data API", () => {

@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { requireStaff } from "@/lib/auth/require-staff";
 import { AddEmployeeForm, EmployeeRow } from "@/modules/employees/employee-forms";
 import { listAccounts, listEmployees } from "@/modules/employees/queries";
 import { listServices } from "@/modules/services/queries";
 import { ServiceRow } from "@/modules/services/service-row";
+import { listTemplates } from "@/modules/templates/queries";
+import { TemplateSettings } from "@/modules/templates/template-settings";
 
 export const metadata: Metadata = { title: "Ustawienia" };
 
-export default async function SettingsPage() {
-  // D33: pracownicy i katalog usług należą do admina.
-  const { isAdmin } = await requireStaff();
-  if (!isAdmin) redirect("/");
+/** D33: pracownicy, konta i katalog usług należą do admina. */
+async function AdminSettings() {
   const [employees, services, accounts] = await Promise.all([
     listEmployees(),
     listServices(),
@@ -21,9 +20,8 @@ export default async function SettingsPage() {
     accounts?.filter((account) => account.employee_id === null && account.confirmed) ?? null;
 
   return (
-    <section className="max-w-2xl">
-      <h1 className="text-2xl font-semibold">Ustawienia</h1>
-      <h2 id="employees" className="mt-6 text-lg font-semibold">
+    <>
+      <h2 id="employees" className="mt-10 text-lg font-semibold">
         Pracownicy
       </h2>
       <p className="text-muted-foreground mt-1 text-sm">
@@ -52,6 +50,27 @@ export default async function SettingsPage() {
           <ServiceRow key={service.id} service={service} />
         ))}
       </ul>
+    </>
+  );
+}
+
+export default async function SettingsPage() {
+  // E3: szablony prowadzi też pracownik; reszta Ustawień jest tylko dla admina.
+  const { isAdmin } = await requireStaff();
+  const templates = await listTemplates();
+
+  return (
+    <section className="max-w-2xl">
+      <h1 className="text-2xl font-semibold">Ustawienia</h1>
+      <h2 id="templates" className="mt-6 text-lg font-semibold">
+        Szablony
+      </h2>
+      <p className="text-muted-foreground mt-1 text-sm">
+        Szablon wstawia kopię tekstu do pola; późniejsza zmiana szablonu nie zmienia wpisów.
+        Szablonów nie usuwamy, tylko wyłączamy.
+      </p>
+      <TemplateSettings templates={templates} />
+      {isAdmin && <AdminSettings />}
     </section>
   );
 }

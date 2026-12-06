@@ -29,7 +29,12 @@ describe("visibleNavItems", () => {
     expect(visibleNavItems(true).map((item) => item.href)).toContain("/ustawienia");
   });
 
-  it("pracownik ich nie widzi, a reszta menu zostaje", () => {
-    expect(visibleNavItems(false).map((item) => item.href)).toEqual(["/", "/zlecenia", "/klienci"]);
+  it("pracownik też widzi Ustawienia (szablony), a zawartość admina ukrywa strona", () => {
+    expect(visibleNavItems(false).map((item) => item.href)).toEqual([
+      "/",
+      "/zlecenia",
+      "/klienci",
+      "/ustawienia",
+    ]);
   });
 });

@@ -5,6 +5,7 @@ import { startTransition, useActionState, useState, type FormEvent } from "react
 import { Button } from "@/components/ui/button";
 import { field } from "@/lib/field";
 import { formatMoment } from "@/modules/documents/describe";
+import { TemplatePicker } from "@/modules/templates/template-picker";
 import { addWorkLog, type FormResult } from "./actions";
 import { ACTIVITIES, currentLogs, type WorkLog } from "./activities";
 
@@ -115,6 +116,10 @@ export function WorkLogForm({
               defaultValue={source?.description ?? ""}
             />
           </label>
+          <TemplatePicker
+            name="description"
+            categories={["service_actions", "internal_notes", "recommendations"]}
+          />
         </div>
         <p className="text-muted-foreground text-sm">
           Zapisanego wpisu nie można zmienić; poprawka to nowy wpis, możliwy do zamknięcia zlecenia.
