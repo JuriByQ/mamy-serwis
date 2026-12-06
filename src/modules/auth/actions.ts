@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { isAdmin } from "@/lib/auth/is-admin";
+import { isStaff } from "@/lib/auth/roles";
 import { logError } from "@/lib/log-error";
 import { createClient } from "@/lib/supabase/server";
 
@@ -29,9 +29,9 @@ export async function login(_previous: LoginState, formData: FormData): Promise<
     };
   }
 
-  if (!isAdmin(data.user)) {
+  if (!isStaff(data.user)) {
     await supabase.auth.signOut({ scope: "local" });
-    return { error: "To konto nie ma uprawnień administratora.", email };
+    return { error: "To konto nie ma przypisanej roli.", email };
   }
 
   redirect("/");

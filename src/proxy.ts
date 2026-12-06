@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { isAdmin } from "@/lib/auth/is-admin";
+import { isStaff } from "@/lib/auth/roles";
 import { supabaseEnv } from "@/lib/supabase/env";
 
 const LOGIN_PATH = "/logowanie";
@@ -28,7 +28,7 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (request.nextUrl.pathname === LOGIN_PATH || isAdmin(user)) return response;
+  if (request.nextUrl.pathname === LOGIN_PATH || isStaff(user)) return response;
 
   const redirect = NextResponse.redirect(new URL(LOGIN_PATH, request.url));
   for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);

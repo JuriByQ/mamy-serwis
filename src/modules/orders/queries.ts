@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { requireAdmin } from "@/lib/auth/require-admin";
+import { requireStaff } from "@/lib/auth/require-staff";
 import { createClient } from "@/lib/supabase/server";
 import type { DeviceRow } from "@/modules/devices/describe";
 import type { Report } from "@/modules/diagnostics/results";
@@ -87,7 +87,7 @@ const COLUMNS = `id, order_number, status, priority, due_date, received_at, faul
   order_parts(position, category, name, quantity, serial_number, supplied_by, unit_price)`;
 
 export async function getOrder(id: string): Promise<Order | null> {
-  await requireAdmin();
+  await requireStaff();
   if (!z.guid().safeParse(id).success) return null;
   const supabase = await createClient();
   const { data, error } = await supabase

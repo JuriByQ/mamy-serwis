@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/auth/require-admin";
+import { requireStaff } from "@/lib/auth/require-staff";
 import { logError } from "@/lib/log-error";
 import { createClient } from "@/lib/supabase/server";
 import { customerSchema } from "./schema";
@@ -40,7 +40,7 @@ export async function createCustomer(
   _previous: CustomerState,
   formData: FormData,
 ): Promise<CustomerState> {
-  await requireAdmin();
+  await requireStaff();
   const { values, parsed } = read(formData);
   if (!parsed.success) return { values, error: parsed.error.issues[0]!.message };
 
@@ -79,7 +79,7 @@ export async function updateCustomer(
   _previous: CustomerState,
   formData: FormData,
 ): Promise<CustomerState> {
-  await requireAdmin();
+  await requireStaff();
   const { values, parsed } = read(formData);
   if (!z.guid().safeParse(id).success) return { values, error: SAVE_FAILED };
   if (!parsed.success) return { values, error: parsed.error.issues[0]!.message };

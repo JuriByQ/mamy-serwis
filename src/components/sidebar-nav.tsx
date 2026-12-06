@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 import { buttonVariants } from "@/components/ui/button";
-import { activeHref, isOrderScreen, NAV_ITEMS, NEW_ORDER } from "@/lib/navigation";
+import { activeHref, isOrderScreen, NEW_ORDER, visibleNavItems } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 const item =
@@ -15,7 +15,7 @@ const current = "text-primary md:bg-background md:text-foreground font-semibold"
 const SECONDARY: string = "/ustawienia";
 
 /** Od `md` panel z boku, niżej stały pasek na dole (poza ekranem zlecenia). `children` to akcja pod listą. */
-export function SidebarNav({ children }: { children: React.ReactNode }) {
+export function SidebarNav({ children, isAdmin }: { children: React.ReactNode; isAdmin: boolean }) {
   const pathname = usePathname();
   const active = activeHref(pathname);
   const [openAt, setOpenAt] = useState<string | null>(null);
@@ -34,7 +34,7 @@ export function SidebarNav({ children }: { children: React.ReactNode }) {
       </Link>
       <nav aria-label="Menu główne">
         <ul className="grid grid-cols-4 md:flex md:flex-col md:gap-0.5">
-          {NAV_ITEMS.map(({ href, label }) => (
+          {visibleNavItems(isAdmin).map(({ href, label }) => (
             <li
               key={href}
               className={cn(

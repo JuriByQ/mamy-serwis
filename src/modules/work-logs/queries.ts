@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/lib/auth/require-admin";
+import { requireStaff } from "@/lib/auth/require-staff";
 import { createClient } from "@/lib/supabase/server";
 import type { WorkLog } from "./activities";
 
@@ -7,7 +7,7 @@ export const WORK_LOG_LIMIT = 100;
 export type WorkLogRow = WorkLog & { service_orders: { id: string; order_number: string } };
 
 export async function listWorkLogs(): Promise<WorkLogRow[]> {
-  await requireAdmin();
+  await requireStaff();
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("work_logs")

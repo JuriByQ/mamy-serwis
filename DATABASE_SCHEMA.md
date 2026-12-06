@@ -1,13 +1,13 @@
 # Schemat bazy
 
-Stan po E1a (lokalnie). Źródło prawdy: `supabase/migrations/`.
+Stan po E1b (lokalnie). Źródło prawdy: `supabase/migrations/`.
 
 ## Tabele
 
 | Tabela | Zawartość | Najważniejsze ograniczenia |
 |---|---|---|
 | `customers` | klienci | wymagane co najmniej jedno z: imię, nazwisko, telefon, e-mail (D20); `phone_normalized` istnieje razem z `phone`, 3–15 cyfr, **nieunikalny** |
-| `employees` | pracownicy; startowo Wiktor, Łukasz, Kuba, Mateusz | nazwa unikalna bez względu na wielkość liter, `is_active` zamiast usuwania |
+| `employees` | pracownicy; startowo Wiktor, Łukasz, Kuba, Mateusz; `user_id` wiąże konto (unikalne, opcjonalne) | nazwa unikalna bez względu na wielkość liter, `is_active` zamiast usuwania |
 | `service_orders` | zlecenia | unikalne `order_number` (format `serwis234628/RRRR/MM/00001`) i `idempotency_key`; numer, dane utworzenia i przyjęcia niezmienne; `priority` domyślnie `normal`, `due_date` opcjonalny (D13) |
 | `devices` | urządzenie zlecenia | jedno na zlecenie; `data_policy` wymagane, bez wartości domyślnej; `damage` i `accessories` tylko z listy typu (D14), do tego pola „inne”; brak pola na hasło lub PIN |
 | `service_catalog` | katalog usług: `repair`, `upgrade`, `pc_build`, `data_recovery` | unikalny `code`; nieaktywnej usługi nie można dodać do zlecenia |
@@ -44,14 +44,15 @@ Stan po E1a (lokalnie). Źródło prawdy: `supabase/migrations/`.
 | Rola | Odczyt | Dodawanie i edycja | Usuwanie |
 |---|---|---|---|
 | `anon` | brak | brak | brak |
-| `authenticated` bez roli admina | zero wierszy | brak | brak |
+| `authenticated` bez roli admina lub pracownika | zero wierszy | brak | brak |
+| `authenticated` z `app_metadata.role = "employee"` | wszystkie tabele poza `audit_logs` i `customer_history` | `customers` | brak |
 | `authenticated` z `app_metadata.role = "admin"` | wszystkie tabele | `customers`, `employees`, `service_catalog` | brak |
 
 Zapisy do pozostałych tabel idą przez funkcje PostgreSQL; kolejne dojdą w swoich etapach. Nowe tabele i funkcje tworzone przez `postgres` nie dostają domyślnie uprawnień dla `anon` ani `authenticated`; każdy `grant` trzeba dodać jawnie.
 
 ## Funkcje dostępne przez Data API
 
-Funkcje zapisujące są `security definer` z pustym `search_path`, sprawdzają `auth.uid()` i rolę admina, a `execute` ma tylko `authenticated`.
+Funkcje zapisujące są `security definer` z pustym `search_path`, sprawdzają `auth.uid()` i rolę admina lub pracownika (`is_staff()`), a `execute` ma tylko `authenticated`.
 
 | Funkcja | Działanie |
 |---|---|
@@ -96,7 +97,8 @@ Numer: `private.next_order_number()` zwiększa `monthly_counters` jednym `insert
 
 | Funkcja | Rola |
 |---|---|
-| `is_admin()` | sprawdza rolę w tokenie; jedyna wykonywalna dla `authenticated` |
+| `is_admin()`, `is_staff()` | sprawdzają rolę w tokenie (`admin`; `admin` lub `employee`); jedyne wykonywalne dla `authenticated` |
+| `current_employee_id()`, `require_performer(uuid)` | D34: aktywny profil zalogowanego konta; odmowa (`42501`), gdy pracownik wskazuje cudzy profil |
 | `reject_change()` | blokuje `update`, `delete`, `truncate` tabel historycznych |
 | `guard_assignment()`, `guard_order()`, `touch_updated_at()` | niezmienność przypisań i numeru, `updated_at` |
 | `require_active_employee()` | D3: nieaktywnego pracownika nie można wskazać w nowym zleceniu, przypisaniu, diagnostyce ani pracy; stare wpisy zostają |

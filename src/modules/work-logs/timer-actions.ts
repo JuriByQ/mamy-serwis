@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/auth/require-admin";
+import { requireStaff } from "@/lib/auth/require-staff";
 import { logError } from "@/lib/log-error";
 import { createClient } from "@/lib/supabase/server";
 import { ACTIVITIES, type Activity } from "./activities";
@@ -37,7 +37,7 @@ export async function startTimer(
   step: string,
   employeeId: string,
 ): Promise<FormResult> {
-  await requireAdmin();
+  await requireStaff();
   if (!employeeId) return { error: "Wybierz technika." };
   const input = z
     .object({ orderId: guid, step: activity, employeeId: guid })
@@ -51,7 +51,7 @@ export async function startTimer(
 }
 
 export async function pauseTimer(orderId: string, timerId: string): Promise<FormResult> {
-  await requireAdmin();
+  await requireStaff();
   if (!guid.safeParse(orderId).success || !guid.safeParse(timerId).success) {
     return { error: FAILED };
   }
@@ -59,7 +59,7 @@ export async function pauseTimer(orderId: string, timerId: string): Promise<Form
 }
 
 export async function discardTimer(orderId: string, timerId: string): Promise<FormResult> {
-  await requireAdmin();
+  await requireStaff();
   if (!guid.safeParse(orderId).success || !guid.safeParse(timerId).success) {
     return { error: FAILED };
   }
@@ -71,7 +71,7 @@ export async function finishTimer(
   timerId: string,
   formData: FormData,
 ): Promise<FormResult> {
-  await requireAdmin();
+  await requireStaff();
   if (!guid.safeParse(orderId).success || !guid.safeParse(timerId).success) {
     return { error: FAILED };
   }

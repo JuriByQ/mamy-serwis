@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/auth/require-admin";
+import { requireStaff } from "@/lib/auth/require-staff";
 import { logError } from "@/lib/log-error";
 import { createClient } from "@/lib/supabase/server";
 import { workLogSchema } from "./schema";
@@ -16,7 +16,7 @@ export async function addWorkLog(
   _previous: FormResult,
   formData: FormData,
 ): Promise<FormResult> {
-  await requireAdmin();
+  await requireStaff();
   if (!z.guid().safeParse(orderId).success) return { error: FAILED };
   const parsed = workLogSchema.safeParse({
     employee_id: formData.get("employee_id"),

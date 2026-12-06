@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { buttonVariants } from "@/components/ui/button";
 import { IssueButton } from "@/modules/documents/issue-button";
-import { listEmployees } from "@/modules/employees/queries";
+import { requireStaff } from "@/lib/auth/require-staff";
+import { currentEmployeeId, listEmployees } from "@/modules/employees/queries";
 import { EntryPanel } from "@/modules/orders/entry-panel";
 import { FaultText } from "@/modules/orders/fault-text";
 import { readFeedFilter } from "@/modules/orders/feed";
@@ -34,14 +35,21 @@ export default async function OrderPage({
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const moved = legacyTab(query.zakladka);
   if (moved !== undefined) redirect(`/zlecenia/${id}${moved}`);
-  const [order, everyone] = await Promise.all([getOrder(id), listEmployees()]);
+  const [{ isAdmin }, order, everyone] = await Promise.all([
+    requireStaff(),
+    getOrder(id),
+    listEmployees(),
+  ]);
   if (!order) notFound();
 
   const employees = everyone.filter(
     (employee) => employee.is_active || employee.id === order.assigned_technician,
   );
   // D3: w nowych wpisach tylko aktywni.
-  const active = everyone.filter((employee) => employee.is_active);
+  const activeAll = everyone.filter((employee) => employee.is_active);
+  // D34: pracownik zapisuje diagnozę, pracę, kontrolę i czas tylko jako własny profil.
+  const own = isAdmin ? null : await currentEmployeeId();
+  const active = isAdmin ? activeAll : activeAll.filter((employee) => employee.id === own);
   const released = Boolean(order.order_releases);
   const noFault = order.diagnostics[0]?.result === "no_fault_found";
   const hint = order.status === "diagnostics" && noFault ? undefined : HINTS[order.status];
@@ -68,6 +76,12 @@ export default async function OrderPage({
         </div>
       )}
       <OrderHeader order={order} />
+      {!isAdmin && own === null && (
+        <p role="status" className="sd-card text-sm">
+          To konto nie ma powiązanego profilu pracownika, więc nie zapiszesz diagnozy, pracy,
+          kontroli ani czasu. Poproś administratora o powiązanie konta w Ustawieniach.
+        </p>
+      )}
       <StepBar status={order.status} />
       <div className="grid items-start gap-[22px] lg:grid-cols-[minmax(0,1fr)_330px]">
         <div className="min-w-0 space-y-4">

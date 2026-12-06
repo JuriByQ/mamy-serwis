@@ -62,6 +62,13 @@ Układ ekranów: `docs/superpowers/specs/2026-12-06-przebudowa-ux-design.md` (zl
 
 Decyzje właściciela z 2026-12-06: pracownik widzi statystyki; komunikaty dla klienta mają własną sekcję w panelu bocznym; układ stopera dopasowany do E6 w planie (zmiana kodu dopiero w E6).
 
+## Wykonanie E1b
+
+- Migracja `20261206125000_roles.sql`, plan `docs/superpowers/plans/2026-12-06-e1b-roles.md`.
+- Rola `employee`, `private.is_staff()`, powiązanie konta z profilem (`employees.user_id`, `link_employee_account`), D34 w diagnostyce, dzienniku, kontroli i stoperze.
+- Interfejs: menu bez Ustawień dla pracownika, wybór wykonawcy ograniczony do własnego profilu, historia zmian klienta tylko dla admina, powiązanie konta w Ustawieniach.
+- Do potwierdzenia: czy wydanie sprzętu ma też wymagać własnego profilu (dziś nie, bo D34 go nie wymienia); czy limity SLA są widoczne dla pracownika (dziś tylko admin).
+
 ## Ryzyka
 
 | Ryzyko | Skutek | Reakcja |

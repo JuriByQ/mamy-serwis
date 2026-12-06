@@ -27,18 +27,22 @@ if (!existsSync(".env.local")) {
 
 const file = "tests/fixtures/local-users.local.json";
 const password = () => `Test-${randomBytes(18).toString("base64url")}`;
-const users = existsSync(file)
-  ? JSON.parse(readFileSync(file, "utf8"))
-  : {
-      admin: { email: "admin@servicedesk.test", password: password() },
-      noRole: { email: "bez-roli@servicedesk.test", password: password() },
-      fakeAdmin: { email: "podszywacz@servicedesk.test", password: password() },
-    };
+const defaults = {
+  admin: { email: "admin@servicedesk.test", password: password() },
+  employee: { email: "pracownik@servicedesk.test", password: password() },
+  employeeNoProfile: { email: "pracownik-bez-profilu@servicedesk.test", password: password() },
+  noRole: { email: "bez-roli@servicedesk.test", password: password() },
+  fakeAdmin: { email: "podszywacz@servicedesk.test", password: password() },
+};
+// Istniejące hasła zostają; brakujące konta są dopisywane.
+const users = { ...defaults, ...(existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {}) };
 mkdirSync("tests/fixtures", { recursive: true });
 writeFileSync(file, `${JSON.stringify(users, null, 2)}\n`);
 
 const metadata = {
   admin: { app_metadata: { role: "admin" } },
+  employee: { app_metadata: { role: "employee" } },
+  employeeNoProfile: { app_metadata: { role: "employee" } },
   noRole: {},
   fakeAdmin: { user_metadata: { role: "admin" } },
 };

@@ -343,3 +343,13 @@
 - **Problemy:** po zapisie potwierdzenie przyjęcia już istnieje (wystawia się przy zapisie), więc ekran pokazuje „Drukuj potwierdzenie przyjęcia”, nie „Wystaw”.
 - **Pozostałe zadania:** niezależny przegląd całości; push i pull request za zgodą właściciela; U4 po E1a/E1b.
 - **Stan git:** commity lokalne na `feature/u3-przyjecie`.
+
+## 2026-12-06: E1b role admin i pracownik (lokalnie)
+
+- **Decyzje właściciela:** start E1b po nowym układzie ekranów; pracownik widzi statystyki (E8) i zarządza szablonami (E3); komunikaty dla klienta w osobnej sekcji (E2).
+- **Zakres:** rola `employee` obok `admin`, powiązanie konta z profilem pracownika, wykonawca tylko jako własny profil (D34), menu i Ustawienia według roli, historia zmian klienta tylko dla admina.
+- **Zmienione pliki:** migracja `20261206125000_roles.sql`, `supabase/tests/roles.test.sql`, `src/lib/auth/{roles,require-staff}.ts`, `src/proxy.ts`, moduły z `requireStaff()`, `src/modules/employees/**`, menu, strona zlecenia, testy jednostkowe, integracyjne i E2E, `scripts/local-test-users.mjs`, dokumentacja.
+- **Testy:** patrz `TEST_REPORT.md`.
+- **Problemy:** komunikat logowania zmieniony na „To konto nie ma przypisanej roli.”; sprawdzenie wykonawcy stoi przed odczytem zlecenia, żeby odmowa nie zależała od stanu zlecenia.
+- **Pozostałe zadania:** E2 (z U4), E3, E4, E5, E6, E7, E8, E9. Migracja w chmurze dopiero po sprawdzonej kopii (D39) i zgodzie.
+- **Stan git:** zmiany lokalne na `feature/e1b-roles`, bez commita.

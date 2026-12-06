@@ -5,6 +5,13 @@ export const NAV_ITEMS = [
   { href: "/ustawienia", label: "Ustawienia" },
 ] as const;
 
+/** Ustawienia (pracownicy, usługi) należą do admina (D33). */
+export const ADMIN_ONLY: readonly string[] = ["/ustawienia"];
+
+export function visibleNavItems(isAdmin: boolean) {
+  return NAV_ITEMS.filter((item) => isAdmin || !ADMIN_ONLY.includes(item.href));
+}
+
 /** Główna akcja menu; nie jest pozycją listy. */
 export const NEW_ORDER = { href: "/zlecenia/nowe", label: "+ Nowe zlecenie" } as const;
 
