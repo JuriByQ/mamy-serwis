@@ -4,7 +4,7 @@ import { activeHref, NAV_ITEMS } from "@/lib/navigation";
 describe("NAV_ITEMS", () => {
   it("zawiera pozycje z roadmapy we właściwej kolejności", () => {
     expect(NAV_ITEMS.map((item) => item.label)).toEqual([
-      "Dashboard",
+      "Dziś",
       "Nowe zlecenie",
       "Zlecenia",
       "Nieprzypisane",

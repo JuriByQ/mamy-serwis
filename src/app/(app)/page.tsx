@@ -1,64 +1,85 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { Filters } from "@/modules/orders/filters";
+import type { Filters, View } from "@/modules/orders/filters";
 import { countOrders, listOrders } from "@/modules/orders/list";
 import { OrderList } from "@/modules/orders/order-list";
+import { ordersHref } from "@/modules/orders/views";
 
-export const metadata: Metadata = { title: "Dashboard" };
+export const metadata: Metadata = { title: "Dziś" };
 
-const CARDS: { title: string; href: string; filters: Omit<Filters, "q"> }[] = [
-  { title: "Przyjęte dzisiaj", href: "/zlecenia?widok=dzis", filters: { view: "dzis" } },
-  { title: "Przyjęte w miesiącu", href: "/zlecenia?widok=miesiac", filters: { view: "miesiac" } },
-  {
-    title: "Realizowane",
-    href: "/zlecenia?status=in_progress",
-    filters: { status: "in_progress" },
-  },
-  {
-    title: "Oczekujące na diagnostykę",
-    href: "/zlecenia?status=waiting_diagnostics",
-    filters: { status: "waiting_diagnostics" },
-  },
-  {
-    title: "Oczekujące na części",
-    href: "/zlecenia?status=waiting_parts",
-    filters: { status: "waiting_parts" },
-  },
-  {
-    title: "Gotowe do odbioru",
-    href: "/zlecenia?status=ready_for_pickup",
-    filters: { status: "ready_for_pickup" },
-  },
-  {
-    title: "Przeterminowane",
-    href: "/zlecenia?widok=przeterminowane",
-    filters: { view: "przeterminowane" },
-  },
-  { title: "Nieprzypisane", href: "/zlecenia/nieprzypisane", filters: { view: "nieprzypisane" } },
-  { title: "Do zwrotu", href: "/zlecenia?widok=zwrot", filters: { view: "zwrot" } },
+const CARDS: { title: string; view: View; tone?: string }[] = [
+  { title: "Po terminie", view: "przeterminowane", tone: "text-tone-red-foreground" },
+  { title: "Bez technika", view: "nieprzypisane" },
+  { title: "Do odbioru", view: "odbior", tone: "text-tone-green-foreground" },
+  { title: "Otwarte", view: "otwarte" },
+];
+const LISTS: { title: string; view: View; id: string }[] = [
+  { title: "Wymaga reakcji", view: "reakcja", id: "attention" },
+  { title: "W toku", view: "wtoku", id: "progress" },
+];
+const RECEIVED: { title: string; view: View }[] = [
+  { title: "Przyjęte dzisiaj", view: "dzis" },
+  { title: "Przyjęte w miesiącu", view: "miesiac" },
 ];
 
-const RECENT = 10;
+const SHOWN = 10;
 
-export default async function DashboardPage() {
-  const [counts, recent] = await Promise.all([
-    Promise.all(CARDS.map((card) => countOrders(card.filters))),
-    listOrders({ q: "" }, { limit: RECENT }),
+const href = (view: View) => ordersHref({ q: "" } as Filters, "lista", { view });
+const today = new Intl.DateTimeFormat("pl-PL", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  timeZone: "Europe/Warsaw",
+});
+
+export default async function TodayPage() {
+  const [counts, received, lists] = await Promise.all([
+    Promise.all(CARDS.map((card) => countOrders({ view: card.view }))),
+    Promise.all(RECEIVED.map((item) => countOrders({ view: item.view }))),
+    Promise.all(
+      LISTS.map((list) => listOrders({ q: "", view: list.view }, { queue: true, limit: SHOWN })),
+    ),
   ]);
 
   return (
-    <section className="max-w-3xl">
-      <h1 className="text-2xl font-semibold">Dashboard</h1>
-      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+    <section className="max-w-4xl">
+      <h1 className="text-[23px]">Dziś</h1>
+      <p className="text-muted-foreground first-letter:uppercase">{today.format(new Date())}</p>
+      <div className="my-5 grid grid-cols-2 gap-3 min-[820px]:grid-cols-4">
         {CARDS.map((card, index) => (
-          <Link key={card.title} href={card.href} className="hover:bg-muted rounded-md border p-4">
-            <span className="text-muted-foreground block text-sm">{card.title}</span>{" "}
-            <span className="mt-1 block text-2xl font-semibold">{counts[index]}</span>
+          <Link key={card.view} href={href(card.view)} className="sd-card hover:bg-muted block">
+            <span className="text-muted-foreground block">{card.title}</span>{" "}
+            <span className={`block text-3xl font-semibold ${card.tone ?? ""}`}>
+              {counts[index]}
+            </span>
           </Link>
         ))}
       </div>
-      <h2 className="mt-8 text-lg font-semibold">Ostatnie zlecenia</h2>
-      <OrderList orders={recent} limit={Infinity} />
+      {LISTS.map((list, index) => (
+        <section key={list.view} aria-labelledby={list.id} className="mt-5">
+          <h2 id={list.id} className="text-muted-foreground text-[13px] font-semibold">
+            {list.title}
+          </h2>
+          <OrderList orders={lists[index]!} limit={Infinity} />
+          {lists[index]!.length > 0 && (
+            <Link href={href(list.view)} className="inline-flex min-h-11 items-center underline">
+              Pokaż wszystkie
+              <span className="sr-only">: {list.title}</span>
+            </Link>
+          )}
+        </section>
+      ))}
+      <p className="text-muted-foreground mt-6 flex flex-wrap gap-x-5 text-[12.5px]">
+        {RECEIVED.map((item, index) => (
+          <Link
+            key={item.view}
+            href={href(item.view)}
+            className="inline-flex min-h-11 items-center"
+          >
+            {item.title}: {received[index]}
+          </Link>
+        ))}
+      </p>
     </section>
   );
 }

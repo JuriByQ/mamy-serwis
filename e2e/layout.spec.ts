@@ -4,7 +4,7 @@ import { NAV_ITEMS } from "../src/lib/navigation";
 test("strona jest po polsku i ma pełną nawigację", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "pl");
-  await expect(page).toHaveTitle("Dashboard | ServiceDesk");
+  await expect(page).toHaveTitle("Dziś | ServiceDesk");
   const nav = page.getByRole("navigation", { name: "Menu główne" });
   await expect(nav.getByRole("link")).toHaveText(NAV_ITEMS.map((item) => item.label));
 });

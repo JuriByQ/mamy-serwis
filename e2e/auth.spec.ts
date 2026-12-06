@@ -37,7 +37,7 @@ for (const name of ["noRole", "fakeAdmin"] as const) {
 
 test("wylogowanie zamyka dostęp, także po powrocie na chronioną stronę", async ({ page }) => {
   await signIn(page, users().admin);
-  await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Dziś" })).toBeVisible();
   await page.getByRole("button", { name: "Wyloguj się" }).click();
   await expectLoginScreen(page);
   await page.goto("/klienci");

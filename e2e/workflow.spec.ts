@@ -100,22 +100,26 @@ test("wyszukiwarka: skrót klawiszowy i numer seryjny", async ({ page }) => {
   await expect(page.getByRole("link", { name: order.number })).toBeVisible();
 });
 
-test("panel: karty prowadzą do list", async ({ page }) => {
+test("Dziś: liczby i listy prowadzą do zleceń", async ({ page }) => {
+  const order = await newOrder(page);
   await page.goto("/");
   const main = page.getByRole("main");
-  for (const card of [
+  await expect(main.getByRole("heading", { level: 1 })).toHaveText("Dziś");
+  for (const name of [
+    "Po terminie",
+    "Bez technika",
+    "Do odbioru",
+    "Otwarte",
     "Przyjęte dzisiaj",
     "Przyjęte w miesiącu",
-    "Realizowane",
-    "Oczekujące na diagnostykę",
-    "Oczekujące na części",
-    "Gotowe do odbioru",
-    "Przeterminowane",
-    "Nieprzypisane",
-    "Do zwrotu",
   ]) {
-    await expect(main.getByRole("link", { name: new RegExp(`^${card}`) })).toBeVisible();
+    await expect(main.getByRole("link", { name: new RegExp(`^${name}`) })).toBeVisible();
   }
-  await main.getByRole("link", { name: /^Do zwrotu/ }).click();
-  await expect(page).toHaveURL(/widok=zwrot/);
+  await expect(main.getByRole("region", { name: "W toku" })).toBeVisible();
+  await expect(main.getByRole("region", { name: "Wymaga reakcji" })).toBeVisible();
+  await page.goto(`/zlecenia?widok=reakcja&q=${encodeURIComponent(order.number)}`);
+  await expect(main.getByRole("link", { name: order.number })).toBeVisible();
+  await page.goto("/");
+  await main.getByRole("link", { name: /^Bez technika/ }).click();
+  await expect(page).toHaveURL(/widok=nieprzypisane/);
 });
