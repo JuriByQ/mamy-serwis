@@ -71,3 +71,55 @@ test("klawiatura: Escape zamyka okno i fokus wraca na przycisk", async ({ page }
   await expect(cancel).toBeHidden();
   await expect(page.getByRole("button", { name: "Więcej działań" })).toBeFocused();
 });
+
+const side = (page: Page, name: string) => page.getByRole("group", { name, exact: true });
+
+test("karty boczne: dokumenty, urządzenie, klient i technik", async ({ page }) => {
+  const id = unique();
+  const create = async () => {
+    await page.goto("/zlecenia/nowe");
+    await fillOrder(page, { type: "laptop", lastName: `Boczny${id}`, phone: `2${id}` });
+    await page.getByLabel("zasilacz", { exact: true }).check();
+    await page.getByLabel("Naprawa", { exact: true }).check();
+    await page.getByLabel("Opis: Naprawa").fill("x");
+    await saveOrder(page);
+  };
+  await create();
+  const documents = side(page, "Dokumenty");
+  await expect(
+    documents.getByRole("link", { name: /Potwierdzenie przyjęcia, wersja 1/ }),
+  ).toBeVisible();
+  await expect(async () => {
+    await documents.getByRole("button", { name: "Wystaw nową wersję przyjęcia" }).click();
+    await expect(documents.getByRole("link", { name: /przyjęcia, wersja 2/ })).toBeVisible({
+      timeout: 3000,
+    });
+  }).toPass();
+
+  const device = side(page, "Urządzenie i akcesoria");
+  await device.locator("summary").click();
+  await expect(device).toContainText("zasilacz");
+
+  await expect(device).toBeVisible();
+
+  await page.goto("/zlecenia/nowe");
+  await page.getByLabel("Istniejący klient").check();
+  await page.getByLabel("Szukaj klienta").fill(`2${id}`);
+  await page.getByRole("button", { name: "Szukaj klienta" }).click();
+  await page.getByRole("radio", { name: new RegExp(`Boczny${id}`) }).check();
+  await page.getByLabel("Typ urządzenia").selectOption("gpu");
+  await page.getByLabel("Co z danymi").selectOption("not_applicable");
+  await page.getByLabel("Opis usterki").fill("druga sprawa");
+  await page.getByLabel("Osoba przyjmująca").selectOption({ label: "Wiktor" });
+  await page.getByLabel("Naprawa", { exact: true }).check();
+  await page.getByLabel("Opis: Naprawa").fill("x");
+  await saveOrder(page);
+  const client = side(page, "Klient");
+  await client.locator("summary").click();
+  await expect(client).toContainText("Wcześniejsze zlecenia: 1");
+
+  await page.getByLabel("Zmień technika").selectOption({ label: "Kuba" });
+  await page.getByRole("button", { name: "Zapisz technika" }).click();
+  await expect(page.getByRole("main")).toContainText("Technik zapisany.");
+  await expect(page.getByTestId("order-technician")).toHaveText("Technik: Kuba");
+});

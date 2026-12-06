@@ -35,7 +35,6 @@ export function OrderHeader({ order }: { order: Order }) {
           </Link>
           {phone && <span>{phone}</span>}
           <span>przyjęto {received.format(new Date(order.received_at))}</span>
-          <span data-testid="order-technician">Technik: {order.technician?.name ?? "brak"}</span>
         </p>
       </div>
       <p className="flex flex-wrap items-center gap-1.5">

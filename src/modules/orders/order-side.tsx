@@ -1,0 +1,164 @@
+import Link from "next/link";
+import { Details } from "@/components/details";
+import { countOrdersByCustomer } from "@/modules/customers/queries";
+import { displayName } from "@/modules/customers/display-name";
+import { describeDevice } from "@/modules/devices/describe";
+import { DocumentList } from "@/modules/documents/document-list";
+import { IssueButton } from "@/modules/documents/issue-button";
+import { PrintPicker } from "@/modules/documents/print-picker";
+import { describeParts } from "@/modules/intake/describe-part";
+import { TechnicianForm } from "./order-forms";
+import type { Order } from "./queries";
+import { CLOSED, formatDay, priorityLabel } from "./status";
+
+const received = new Intl.DateTimeFormat("pl-PL", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "Europe/Warsaw",
+});
+
+/** Zwijana karta; nazwa karty jest też nazwą grupy dla czytników. */
+function Fold({
+  id,
+  title,
+  open,
+  children,
+}: {
+  id?: string;
+  title: string;
+  open?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <details id={id} open={open} aria-label={title} className="sd-card !py-1.5">
+      <summary className="flex min-h-11 cursor-pointer items-center font-semibold">{title}</summary>
+      <div className="space-y-3 pb-3 text-sm">{children}</div>
+    </details>
+  );
+}
+
+function Rows({ rows }: { rows: [string, string][] }) {
+  return (
+    <dl className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] gap-x-3 gap-y-1">
+      {rows.map(([label, value], index) => (
+        <div key={`${label}-${index}`} className="contents">
+          <dt className="text-muted-foreground break-words">{label}</dt>
+          <dd className="break-words whitespace-pre-wrap">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function Documents({ order }: { order: Order }) {
+  const latest = (type: "intake" | "release") =>
+    order.documents.filter((document) => document.type === type).at(-1);
+  return (
+    <>
+      <DocumentList documents={order.documents} />
+      <p className="text-muted-foreground">
+        Dokument pokazuje dane z chwili wystawienia. Po poprawieniu danych wystaw nową wersję;
+        poprzednie zostają.
+      </p>
+      <IssueButton orderId={order.id} type="intake">
+        {latest("intake") ? "Wystaw nową wersję przyjęcia" : "Wystaw potwierdzenie przyjęcia"}
+      </IssueButton>
+      {order.order_releases && (
+        <IssueButton
+          orderId={order.id}
+          type="release"
+          options={
+            <PrintPicker
+              // Nowa wersja ma zaczynać od zapisanego wyboru.
+              key={latest("release")?.id}
+              logs={order.work_logs}
+              report={order.diagnostics[0]}
+              previous={latest("release")?.print ?? undefined}
+            />
+          }
+        >
+          Wystaw nową wersję wydania
+        </IssueButton>
+      )}
+    </>
+  );
+}
+
+export async function OrderSide({
+  order,
+  employees,
+}: {
+  order: Order;
+  employees: { id: string; name: string }[];
+}) {
+  const { customers: customer } = order;
+  const counts = await countOrdersByCustomer([customer.id]);
+  const parts = describeParts(order.order_parts);
+  const services: [string, string][] = order.order_services.map((item) => [
+    item.service_catalog.name,
+    item.description,
+  ]);
+
+  return (
+    <div className="space-y-3">
+      <section aria-label="Zlecenie" className="sd-card space-y-3">
+        <p data-testid="order-technician" className="font-semibold">
+          Technik: {order.technician?.name ?? "brak"}
+        </p>
+        {CLOSED.includes(order.status) ? (
+          <p className="text-muted-foreground text-sm">
+            Zlecenie jest zamknięte, nie można zmienić technika.
+          </p>
+        ) : (
+          <TechnicianForm
+            orderId={order.id}
+            current={order.assigned_technician ?? ""}
+            employees={employees}
+          />
+        )}
+        <Rows
+          rows={[
+            ["Termin", order.due_date ? formatDay(order.due_date) : "bez terminu"],
+            ["Priorytet", priorityLabel(order.priority)],
+          ]}
+        />
+      </section>
+      <Fold id="urzadzenie" title="Urządzenie i akcesoria">
+        <Rows rows={describeDevice(order.devices)} />
+      </Fold>
+      <Fold title="Klient">
+        <p>
+          <Link href={`/klienci/${customer.id}`} className="break-all underline">
+            {displayName(customer)}
+          </Link>
+        </p>
+        <Rows
+          rows={[
+            ["Telefon", customer.phone ?? "brak"],
+            ["E-mail", customer.email ?? "brak"],
+          ]}
+        />
+        <p>Wcześniejsze zlecenia: {Math.max((counts[customer.id] ?? 1) - 1, 0)}</p>
+      </Fold>
+      <Fold title="Usługi i części">
+        <Details
+          sections={[
+            { title: "Usługi", rows: services },
+            ...(parts.length > 0 ? [{ title: "Części", rows: parts }] : []),
+          ]}
+        />
+      </Fold>
+      <Fold title="Przyjęcie">
+        <Rows
+          rows={[
+            ["Data przyjęcia", received.format(new Date(order.received_at))],
+            ["Osoba przyjmująca", order.receiver.name],
+          ]}
+        />
+      </Fold>
+      <Fold id="dokumenty" title="Dokumenty" open>
+        <Documents order={order} />
+      </Fold>
+    </div>
+  );
+}

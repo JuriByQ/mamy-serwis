@@ -58,6 +58,25 @@ export async function findCustomersByPhone(phoneNormalized: string): Promise<Cus
   return data;
 }
 
+/** Liczba wszystkich zleceń każdego z klientów. */
+export async function countOrdersByCustomer(ids: string[]): Promise<Record<string, number>> {
+  await requireAdmin();
+  const supabase = await createClient();
+  const entries = await Promise.all(
+    ids
+      .filter((id) => z.guid().safeParse(id).success)
+      .map(async (id) => {
+        const { count, error } = await supabase
+          .from("service_orders")
+          .select("id", { count: "exact", head: true })
+          .eq("customer_id", id);
+        if (error) throw new Error("Nie udało się policzyć zleceń klienta.");
+        return [id, count ?? 0] as const;
+      }),
+  );
+  return Object.fromEntries(entries);
+}
+
 export const CHANGE_LIMIT = 50;
 
 /** Od najnowszej. */

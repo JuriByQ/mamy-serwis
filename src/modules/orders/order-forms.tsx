@@ -6,7 +6,6 @@ import { field } from "@/lib/field";
 import { setTechnician, type FormResult } from "./actions";
 
 const label = "block text-sm font-medium";
-const box = "space-y-3 rounded-md border p-4";
 
 function useForm(action: (previous: FormResult, data: FormData) => Promise<FormResult>) {
   const [state, run, pending] = useActionState(action, {} as FormResult);
@@ -52,7 +51,7 @@ export function TechnicianForm({
   const [value, setValue] = useState(current);
 
   return (
-    <section className={box} aria-label="Technik">
+    <section aria-label="Technik">
       <form onSubmit={submit} method="post" className="space-y-3">
         <label className={label}>
           Zmień technika

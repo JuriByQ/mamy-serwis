@@ -2,7 +2,7 @@ import { cn } from "cn";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Details, type Section } from "@/components/details";
+import { Details } from "@/components/details";
 import { buttonVariants } from "@/components/ui/button";
 import { fullName } from "@/modules/customers/display-name";
 import { describeDevice } from "@/modules/devices/describe";
@@ -15,49 +15,18 @@ import { IssueButton } from "@/modules/documents/issue-button";
 import { PrintPicker } from "@/modules/documents/print-picker";
 import { QualityForm, ReleaseForm } from "@/modules/documents/release-forms";
 import { listEmployees } from "@/modules/employees/queries";
-import { describeParts } from "@/modules/intake/describe-part";
 import { History } from "@/modules/orders/history";
 import { OrderActions } from "@/modules/orders/order-actions";
-import { TechnicianForm } from "@/modules/orders/order-forms";
 import { OrderHeader } from "@/modules/orders/order-header";
+import { OrderSide } from "@/modules/orders/order-side";
 import { getOrder, type Order } from "@/modules/orders/queries";
-import { CLOSED, formatDay, HINTS, priorityLabel } from "@/modules/orders/status";
+import { CLOSED, HINTS } from "@/modules/orders/status";
 import { StepBar } from "@/modules/orders/step-bar";
 import { WorkLogForm } from "@/modules/work-logs/log-form";
 import { WorkLogList } from "@/modules/work-logs/log-list";
 import { Stopwatch } from "@/modules/work-logs/stopwatch";
 
 export const metadata: Metadata = { title: "Zlecenie" };
-
-const received = new Intl.DateTimeFormat("pl-PL", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: "Europe/Warsaw",
-});
-
-function summary(order: Order): Section[] {
-  const sections: Section[] = [
-    {
-      title: "Przyjęcie",
-      rows: [
-        ["Data przyjęcia", received.format(new Date(order.received_at))],
-        ["Osoba przyjmująca", order.receiver.name],
-        ["Technik", order.technician?.name ?? "Nieprzypisany"],
-        ["Priorytet", priorityLabel(order.priority)],
-        ["Termin", order.due_date ? formatDay(order.due_date) : "bez terminu"],
-      ],
-    },
-    {
-      title: "Usługi",
-      rows: order.order_services.map((item) => [item.service_catalog.name, item.description]),
-    },
-  ];
-  const parts = describeParts(order.order_parts);
-  if (parts.length > 0) {
-    sections.push({ title: "Części", rows: parts });
-  }
-  return sections;
-}
 
 const TABS = [
   ["", "Podsumowanie"],
@@ -217,9 +186,16 @@ export default async function OrderPage({
   return (
     <section className="max-w-[1008px] space-y-4">
       {zapisano && (
-        <p role="status" className="rounded-md border p-3 text-sm">
-          Zlecenie zapisane.
-        </p>
+        <div className="space-y-2">
+          <p role="status" className="sd-card text-sm">
+            Zlecenie zapisane.
+          </p>
+          {!latest(order, "intake") && (
+            <IssueButton orderId={order.id} type="intake">
+              Wystaw potwierdzenie przyjęcia
+            </IssueButton>
+          )}
+        </div>
       )}
       <OrderHeader order={order} />
       <StepBar status={order.status} />
@@ -253,11 +229,6 @@ export default async function OrderPage({
             </Link>
           );
         })}
-        {!latest(order, "intake") && !current && (
-          <IssueButton orderId={order.id} type="intake">
-            Wystaw potwierdzenie przyjęcia
-          </IssueButton>
-        )}
       </div>
       <nav aria-label="Zakładki zlecenia" className="flex flex-wrap border-b">
         {TABS.map(([key, label]) => (
@@ -279,35 +250,26 @@ export default async function OrderPage({
       {current === "historia" && <History order={order} />}
       {current === "dokumenty" && <Documents order={order} />}
       {current === "" && (
-        <>
-          <div id="formularz" className="scroll-mt-4">
-            <Closing order={order} employees={active} />
+        <div className="grid items-start gap-[22px] lg:grid-cols-[minmax(0,1fr)_330px]">
+          <div className="min-w-0 space-y-4">
+            <div id="formularz" className="scroll-mt-4">
+              <Closing order={order} employees={active} />
+            </div>
+            {!CLOSED.includes(order.status) && (
+              <Stopwatch
+                orderId={order.id}
+                timers={order.timers}
+                employees={active}
+                technician={
+                  active.some((employee) => employee.id === order.assigned_technician)
+                    ? order.assigned_technician!
+                    : ""
+                }
+              />
+            )}
           </div>
-          {!CLOSED.includes(order.status) && (
-            <Stopwatch
-              orderId={order.id}
-              timers={order.timers}
-              employees={active}
-              technician={
-                active.some((employee) => employee.id === order.assigned_technician)
-                  ? order.assigned_technician!
-                  : ""
-              }
-            />
-          )}
-          {CLOSED.includes(order.status) ? (
-            <p className="text-muted-foreground rounded-md border p-4 text-sm">
-              Zlecenie jest zamknięte, nie można zmienić technika.
-            </p>
-          ) : (
-            <TechnicianForm
-              orderId={order.id}
-              current={order.assigned_technician ?? ""}
-              employees={employees}
-            />
-          )}
-          <Details sections={summary(order)} />
-        </>
+          <OrderSide order={order} employees={employees} />
+        </div>
       )}
     </section>
   );
