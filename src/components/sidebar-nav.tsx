@@ -2,14 +2,29 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import {
+  Ellipsis,
+  LayoutDashboard,
+  SlidersHorizontal,
+  UsersRound,
+  ClipboardList,
+  type LucideIcon,
+} from "lucide-react";
 import { useState } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 import { buttonVariants } from "@/components/ui/button";
 import { activeHref, isOrderScreen, NEW_ORDER, visibleNavItems } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
+const ICONS: Record<string, LucideIcon> = {
+  "/": LayoutDashboard,
+  "/zlecenia": ClipboardList,
+  "/klienci": UsersRound,
+  "/ustawienia": SlidersHorizontal,
+};
+
 const item =
-  "text-muted-foreground flex min-h-11 w-full items-center justify-center rounded-lg text-[13px] md:min-h-10 md:justify-start md:px-2.5 md:text-sm pointer-coarse:min-h-11";
+  "text-muted-foreground flex min-h-11 w-full flex-col items-center justify-center gap-0.5 rounded-lg text-[13px] md:min-h-10 md:flex-row md:justify-start md:gap-2.5 md:px-2.5 md:text-sm pointer-coarse:min-h-11";
 const current = "text-primary md:bg-background md:text-foreground font-semibold";
 // Na telefonie te pozycje czekają pod „Więcej”.
 const SECONDARY: string = "/ustawienia";
@@ -29,29 +44,33 @@ export function SidebarNav({ children, isAdmin }: { children: React.ReactNode; i
       )}
     >
       <BrandLogo className="hidden px-1.5 pb-4 md:flex" />
-      <Link href={NEW_ORDER.href} className={buttonVariants({ className: "min-h-11 md:mb-3" })}>
+      <Link href={NEW_ORDER.href} className={buttonVariants({ className: "md:mb-3" })}>
         {NEW_ORDER.label}
       </Link>
       <nav aria-label="Menu główne">
         <ul className="grid grid-cols-4 md:flex md:flex-col md:gap-0.5">
-          {visibleNavItems(isAdmin).map(({ href, label }) => (
-            <li
-              key={href}
-              className={cn(
-                href === SECONDARY && "max-md:order-last max-md:col-span-4",
-                href === SECONDARY && !open && "max-md:hidden",
-              )}
-            >
-              <Link
-                href={href}
-                aria-current={href === active ? "page" : undefined}
-                onClick={() => setOpenAt(null)}
-                className={cn(item, href === active && current)}
+          {visibleNavItems(isAdmin).map(({ href, label }) => {
+            const Icon = ICONS[href];
+            return (
+              <li
+                key={href}
+                className={cn(
+                  href === SECONDARY && "max-md:order-last max-md:col-span-4",
+                  href === SECONDARY && !open && "max-md:hidden",
+                )}
               >
-                {label}
-              </Link>
-            </li>
-          ))}
+                <Link
+                  href={href}
+                  aria-current={href === active ? "page" : undefined}
+                  onClick={() => setOpenAt(null)}
+                  className={cn(item, href === active && current)}
+                >
+                  {Icon && <Icon className="size-5 shrink-0" aria-hidden="true" />}
+                  {label}
+                </Link>
+              </li>
+            );
+          })}
           <li className="md:hidden">
             <button
               type="button"
@@ -59,6 +78,7 @@ export function SidebarNav({ children, isAdmin }: { children: React.ReactNode; i
               onClick={() => setOpenAt(open ? null : pathname)}
               className={cn(item, (open || active === SECONDARY) && current)}
             >
+              <Ellipsis className="size-5 shrink-0" aria-hidden="true" />
               Więcej
             </button>
           </li>

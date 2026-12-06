@@ -528,3 +528,12 @@ Każdą sprawę sprawdziłem względem obecnego projektu, zamiast wdrażać ją,
 - **Zmienione pliki:** `IMPLEMENTATION_LOG.md`, `SECURITY.md` (sekcja „Jeszcze niezrobione” z `main`).
 - **Testy:** `npm test` 289 PASS, typecheck i `eslint src` PASS; build i e2e NOT RUN (sprawdza CI).
 - **Pozostałe zadania:** ikony w menu i przyciski 44 px można dołożyć osobno na bazie `main`.
+
+## 2026-12-06: ikony w menu i przyciski 44 px
+
+- **Decyzje właściciela:** zatwierdzony projekt „Mamy Serwis – spójny design”; zgoda na dołożenie ikon i przycisków na bazie `main`.
+- **Zakres:** ikony lucide (20 px) przy pozycjach menu „Dziś”, „Zlecenia”, „Klienci”, „Ustawienia” i „Więcej” (na telefonie nad podpisem, od `md` obok); przycisk domyślny 44 px (`sm` 36, na dotyku 44; `lg` 48; `icon` 44), ikony w przyciskach 20 px, najechanie na przycisk główny przyciemnia akcent. „+ Nowe zlecenie” bez osobnej ikony, bo plus jest w etykiecie.
+- **Zmienione pliki:** `src/components/sidebar-nav.tsx`, `src/components/ui/button.tsx`, ten dziennik.
+- **Testy:** `npm test` 289 PASS, typecheck, `eslint src` i build PASS, e2e 125 PASS i 1 FAIL (`roles.spec.ts` D33/D34: brak lokalnego konta testowego „employee”, błąd środowiska testowego, nie tej zmiany). Podgląd wizualny NOT RUN.
+- **Pozostałe zadania:** ikony przy przyciskach działań (Drukuj, Pauza, Play) i ekranie zlecenia; `npm run db:test-users` przed ponownym e2e ról.
+- **Stan git:** commit na `feature/p0-14-acceptance`.
