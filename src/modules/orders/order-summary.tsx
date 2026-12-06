@@ -6,7 +6,7 @@ import { orderSummary } from "./summary";
 export function OrderSummary({ order, sessions }: { order: Order; sessions: SessionRow[] }) {
   return (
     <section aria-label="Podsumowanie realizacji" className="sd-card">
-      <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:gap-x-6 lg:grid-cols-3">
         {orderSummary(order, sessions).map(([label, value]) => (
           <div key={label} className="min-w-0">
             <dt className="text-muted-foreground text-[12.5px]">{label}</dt>

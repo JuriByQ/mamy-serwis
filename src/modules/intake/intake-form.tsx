@@ -170,87 +170,92 @@ export function IntakeForm({ services, employees, idempotencyKey, customer }: Pr
 
       {step < 4 && state.errors && !checking && <Errors errors={state.errors} />}
 
-      <div hidden={step !== 1} className="space-y-6">
-        {title(1)}
-        <CustomerPicker mode={mode} onMode={setMode} picked={picked} onPick={setPicked} />
-        {duplicates && !checking && (
-          <div role="alert" className="border-destructive space-y-2 rounded-md border p-4 text-sm">
-            <p className="font-medium">Ten numer jest już w bazie. Kogo dotyczy zlecenie?</p>
-            <div className="flex flex-wrap gap-2">
-              {duplicates.map((person) => (
+      <div hidden={step === 4} className="sd-card max-w-[560px] space-y-6">
+        <div hidden={step !== 1} className="space-y-6">
+          {title(1)}
+          <CustomerPicker mode={mode} onMode={setMode} picked={picked} onPick={setPicked} />
+          {duplicates && !checking && (
+            <div
+              role="alert"
+              className="border-destructive space-y-2 rounded-md border p-4 text-sm"
+            >
+              <p className="font-medium">Ten numer jest już w bazie. Kogo dotyczy zlecenie?</p>
+              <div className="flex flex-wrap gap-2">
+                {duplicates.map((person) => (
+                  <Button
+                    key={person.id}
+                    type="button"
+                    variant="outline"
+                    className="min-h-11"
+                    onClick={() => {
+                      setPicked(person);
+                      setMode("existing");
+                      setAnswered(state);
+                    }}
+                  >
+                    Wybierz: {customerLabel(person)}
+                  </Button>
+                ))}
                 <Button
-                  key={person.id}
                   type="button"
                   variant="outline"
                   className="min-h-11"
-                  onClick={() => {
-                    setPicked(person);
-                    setMode("existing");
-                    setAnswered(state);
-                  }}
+                  onClick={() => send(runCheck, { confirm_phone: state.duplicatePhone! })}
                 >
-                  Wybierz: {customerLabel(person)}
+                  To inna osoba, dodaj nową
                 </Button>
-              ))}
-              <Button
-                type="button"
-                variant="outline"
-                className="min-h-11"
-                onClick={() => send(runCheck, { confirm_phone: state.duplicatePhone! })}
-              >
-                To inna osoba, dodaj nową
-              </Button>
+              </div>
             </div>
+          )}
+          <div className="flex justify-end gap-3">
+            <Button type="submit" className="min-h-11">
+              Dalej
+            </Button>
           </div>
-        )}
-        <div className="flex justify-end gap-3">
-          <Button type="submit" className="min-h-11">
-            Dalej
-          </Button>
         </div>
-      </div>
 
-      <div hidden={step !== 2} className="space-y-6">
-        {title(2)}
-        <StepDevice type={type} onType={setType} fields={state.fields ?? []} />
-        <div className="flex justify-end gap-3">
-          <Button
-            type="button"
-            variant="outline"
-            className="min-h-11"
-            onClick={() => go((step - 1) as Step)}
-          >
-            Wstecz
-          </Button>
-          <Button type="submit" className="min-h-11">
-            Dalej
-          </Button>
+        <div hidden={step !== 2} className="space-y-6">
+          {title(2)}
+          <StepDevice type={type} onType={setType} fields={state.fields ?? []} />
+          <div className="flex justify-end gap-3">
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11"
+              onClick={() => go((step - 1) as Step)}
+            >
+              Wstecz
+            </Button>
+            <Button type="submit" className="min-h-11">
+              Dalej
+            </Button>
+          </div>
         </div>
-      </div>
 
-      <div hidden={step !== 3} className="space-y-6">
-        {title(3)}
-        <StepService
-          type={type}
-          services={offered}
-          selected={selected}
-          onSelected={setSelected}
-          building={building}
-          employees={employees}
-          onBackToDevice={() => go(2)}
-        />
-        <div className="flex justify-end gap-3">
-          <Button
-            type="button"
-            variant="outline"
-            className="min-h-11"
-            onClick={() => go((step - 1) as Step)}
-          >
-            Wstecz
-          </Button>
-          <Button type="submit" disabled={checking} className="min-h-11">
-            {checking ? "Sprawdzanie…" : "Przejdź do podsumowania"}
-          </Button>
+        <div hidden={step !== 3} className="space-y-6">
+          {title(3)}
+          <StepService
+            type={type}
+            services={offered}
+            selected={selected}
+            onSelected={setSelected}
+            building={building}
+            employees={employees}
+            onBackToDevice={() => go(2)}
+          />
+          <div className="flex justify-end gap-3">
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11"
+              onClick={() => go((step - 1) as Step)}
+            >
+              Wstecz
+            </Button>
+            <Button type="submit" disabled={checking} className="min-h-11">
+              {checking ? "Sprawdzanie…" : "Przejdź do podsumowania"}
+            </Button>
+          </div>
         </div>
       </div>
 
