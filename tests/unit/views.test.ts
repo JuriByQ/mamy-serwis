@@ -4,6 +4,7 @@ import {
   attentionFilter,
   inProgressFilter,
   ordersHref,
+  readKind,
   readMode,
   resolveView,
   tabFor,
@@ -45,4 +46,12 @@ describe("widoki i adresy listy zleceń", () => {
       "due_date.is.null,due_date.gte.2026-12-06," +
         "status.in.(ready_for_pickup,completed,cancelled,uneconomical)",
     ));
+});
+
+describe("tryb „Aktywność”", () => {
+  it("domyślnie diagnozy, śmieci pomijane", () => {
+    expect(readKind(undefined)).toBe("raporty");
+    expect(readKind("x")).toBe("raporty");
+    expect(readKind("prace")).toBe("prace");
+  });
 });

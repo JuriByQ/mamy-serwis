@@ -14,7 +14,8 @@ for (const item of NAV_ITEMS) {
     const response = await page.goto(item.href);
     expect(response?.status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1, name: item.label })).toBeVisible();
-    await expect(page.locator('nav a[aria-current="page"]')).toHaveText(item.label);
+    const menu = page.getByRole("navigation", { name: "Menu główne" });
+    await expect(menu.locator('a[aria-current="page"]')).toHaveText(item.label);
   });
 }
 

@@ -86,3 +86,12 @@ export const attentionFilter = (today: string) =>
   `and(due_date.lt.${today},status.not.in.${settled})`;
 export const inProgressFilter = (today: string) =>
   `due_date.is.null,due_date.gte.${today},status.in.${settled}`;
+
+export const ACTIVITY_KINDS = {
+  raporty: "Diagnozy",
+  prace: "Prace",
+  dokumenty: "Dokumenty",
+} as const;
+export type ActivityKind = keyof typeof ACTIVITY_KINDS;
+export const readKind = (value: unknown): ActivityKind =>
+  value === "prace" || value === "dokumenty" ? value : "raporty";

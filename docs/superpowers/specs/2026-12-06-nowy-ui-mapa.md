@@ -69,7 +69,7 @@ Kolejność całości: P0.14 → U1 → U2 → U3 → E1a → E1b → U4 (w rama
 |---|---|---|
 | lista wyboru priorytetu na zleceniu | tylko odczyt | edycja to E4 (spec 6.3) |
 | „Wydruk dla klienta…” w trakcie naprawy | wybór notatek tylko przy wydaniu, zwrocie i nowej wersji | spec 8 |
-| „Zapisz i drukuj potwierdzenie” | „Zapisz zlecenie”, potem przycisk na ekranie zlecenia | spec 6.4: dokument nie wystawia się sam |
+| „Zapisz i drukuj potwierdzenie” | „Zapisz zlecenie”, potem „Drukuj potwierdzenie przyjęcia” na ekranie zlecenia | dokument powstaje przy zapisie jak dziś; drukowanie to osobne kliknięcie |
 | „Szukaj lub wykonaj akcję…” | tylko szukanie | paleta po U3 (spec 9) |
 | typy „Konsola”, „Inne”; przykładowe usługi i uszkodzenia | 4 obecne typy i listy z systemu | makieta ma dane przykładowe; nowe typy wymagają zmiany bazy |
 | zielona etykieta `#17805a` | `#126b4b` | czytelność |

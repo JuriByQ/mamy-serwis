@@ -6,7 +6,7 @@ describe("NAV_ITEMS", () => {
     expect(NAV_ITEMS.map((item) => item.label)).toEqual([
       "Dashboard",
       "Nowe zlecenie",
-      "Wszystkie zlecenia",
+      "Zlecenia",
       "Nieprzypisane",
       "Baza klientów",
       "Kolejki techników",

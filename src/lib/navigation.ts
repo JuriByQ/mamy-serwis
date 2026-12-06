@@ -1,7 +1,7 @@
 export const NAV_ITEMS = [
   { href: "/", label: "Dashboard" },
   { href: "/zlecenia/nowe", label: "Nowe zlecenie" },
-  { href: "/zlecenia", label: "Wszystkie zlecenia" },
+  { href: "/zlecenia", label: "Zlecenia" },
   { href: "/zlecenia/nieprzypisane", label: "Nieprzypisane" },
   { href: "/klienci", label: "Baza klientów" },
   { href: "/kolejki", label: "Kolejki techników" },
