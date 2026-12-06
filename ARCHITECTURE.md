@@ -1,6 +1,6 @@
 # Architektura
 
-Modularny monolit Next.js (App Router). Opisuje stan faktyczny po lokalnej części P0.14 i przebudowie U1 oraz U2.
+Modularny monolit Next.js (App Router). Opisuje stan faktyczny po lokalnej części P0.14 i przebudowie U1, U2 oraz U3.
 
 ## Co jest
 
@@ -9,7 +9,7 @@ Modularny monolit Next.js (App Router). Opisuje stan faktyczny po lokalnej czę�
 | `src/app/(app)/` | chronione trasy: „Dziś” (`/`), `/zlecenia`, `/klienci`, `/ustawienia`, ekrany zlecenia, przyjęcia i dokumentu |
 | `src/app/logowanie/`, `src/modules/auth/` | ekran, formularz i akcje logowania i wylogowania |
 | `src/modules/customers/`, `src/modules/employees/` | walidacja, odczyty, akcje i formularze; każdy odczyt i akcja woła `requireAdmin()` |
-| `src/modules/devices/`, `src/modules/intake/`, `src/modules/services/` | listy i walidacja urządzeń, formularz przyjęcia z zapisem, katalog usług, części |
+| `src/modules/devices/`, `src/modules/intake/`, `src/modules/services/` | listy i walidacja urządzeń, formularz przyjęcia z zapisem, katalog usług, części; kroki przyjęcia (`steps.ts`, `intake-form.tsx`, `customer-picker.tsx`, `step-device.tsx`, `step-service.tsx`, `toggles.tsx`): jeden formularz, panele ukrywane atrybutem `hidden`, krok w `history.pushState`, serwer zwraca numer kroku i nazwy pól z błędami |
 | `src/modules/orders/` | dane przyjęcia, statusy i dozwolone przejścia, listy z filtrami, wyszukiwanie, zmiana statusu i technika, oś czasu zlecenia (`timeline.ts`), widoki i tryby listy w adresie (`views.ts`: `widok`, `tryb`, `typ`), tablica techników i aktywność; ekran zlecenia: etapy i dozwolone działania (`stage.ts`), „Przebieg” (`feed.ts`, `feed-view.tsx`), nagłówek, karta boczna, powrót do listy (`back-link.tsx`) |
 | `src/modules/diagnostics/` | raporty diagnostyczne: walidacja, zapis, formularz i lista |
 | `src/modules/work-logs/` | dziennik pracy i stoper (wybrana czynność i inne otwarte pomiary): walidacja, zapis, formularze |

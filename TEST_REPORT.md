@@ -1,5 +1,19 @@
 # Raport testów
 
+## U3 przyjęcie w krokach (lokalnie), 2026-12-06, gałąź `feature/u3-przyjecie`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| TypeScript, lint, format, build | PASS | kod 0 |
+| Unit | PASS | 217/217 |
+| Testy bazy (pgTAP) | PASS | 234/234 |
+| Integracyjne | PASS | 45/45 |
+| E2E | PASS | 103/103; ostrzeżenia `@supabase/ssr` o ciasteczku pochodzą z testu, który celowo je psuje |
+| `npm audit` | PASS | 0 podatności |
+| Porównanie z makietą, 1280×800 i 375×812: kroki Klient, Urządzenie, Usterka i usługi | PASS po poprawkach | zrzuty obejrzane; poprawione: numery kroków, przyciski „Wstecz/Dalej” po prawej, tytuł strony |
+| Krok „Podsumowanie” na zrzucie | NOT RUN | tylko testy automatyczne |
+| Prawdziwy telefon, CI na GitHubie, chmura | NOT RUN | bez pusha |
+
 ## U2 ekran zlecenia (lokalnie), 2026-12-06, gałąź `feature/u2-zlecenie`
 
 | Sprawdzenie | Wynik | Dowód |

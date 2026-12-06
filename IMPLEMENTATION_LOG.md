@@ -324,3 +324,12 @@
 - **Problemy:** przyciski w ramkach budowane bez `cn` traciły ramkę (poprawione w `button.tsx`); porównanie z makietą wykryło kilka różnic wyglądu, poprawione.
 - **Pozostałe zadania:** U3, niezależny przegląd; push i pull request za zgodą właściciela.
 - **Stan git:** commity lokalne na `feature/u2-zlecenie`.
+
+## 2026-12-06: przebudowa interfejsu U3, przyjęcie w krokach (lokalnie)
+
+- **Zakres:** cztery kroki przyjęcia z paskiem kroków, „Wstecz” przeglądarki, błędy z numerem kroku, wyszukiwanie klienta w trakcie pisania, przełączniki zamiast list wyboru i pól wyboru, rzadsze pola pod „Więcej”.
+- **Zmienione pliki:** `src/modules/intake/**`, `src/components/details.tsx`, `src/app/(app)/zlecenia/nowe/page.tsx`, testy E2E i unit, dokumentacja. Bez migracji; nazwy pól formularza i ładunek `create_service_order` bez zmian.
+- **Testy:** patrz `TEST_REPORT.md`.
+- **Problemy:** po zapisie potwierdzenie przyjęcia już istnieje (wystawia się przy zapisie), więc ekran pokazuje „Drukuj potwierdzenie przyjęcia”, nie „Wystaw”.
+- **Pozostałe zadania:** niezależny przegląd całości; push i pull request za zgodą właściciela; U4 po E1a/E1b.
+- **Stan git:** commity lokalne na `feature/u3-przyjecie`.

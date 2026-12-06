@@ -24,7 +24,7 @@ export default async function NewOrderPage({
 
   return (
     <section className="max-w-3xl">
-      <h1 className="text-2xl font-semibold">Nowe zlecenie</h1>
+      <h1 className="text-[23px]">Nowe zlecenie</h1>
       <IntakeForm
         services={services.filter((service) => service.is_active)}
         employees={employees.filter((employee) => employee.is_active)}

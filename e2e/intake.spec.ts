@@ -107,7 +107,7 @@ const clientWithName = async (page: Page) => {
 
 test("kroki zachowują dane przy cofaniu i skakaniu", async ({ page }) => {
   const lastName = await clientWithName(page);
-  await expect(current(page)).toHaveText("Klient");
+  await expect(current(page)).toHaveText(/^\d\. Klient$/);
   await nextStep(page, "Urządzenie");
   await expect(title(page, "Urządzenie")).toBeFocused();
   await chooseType(page, "laptop");
@@ -132,7 +132,7 @@ test("Enter przechodzi dalej, a w polu wielowierszowym robi nowy wiersz", async 
   await fault.press("Enter");
   await fault.pressSequentially("b");
   await expect(fault).toHaveValue("a\nb");
-  await expect(current(page)).toHaveText("Usterka i usługi");
+  await expect(current(page)).toHaveText(/^\d\. Usterka i usługi$/);
 });
 
 test("„Wstecz” przeglądarki cofa o krok i nie opuszcza przyjęcia", async ({ page }) => {
@@ -204,7 +204,7 @@ test("Enter w wyszukiwarce klienta szuka i nie zmienia kroku", async ({ page }) 
   await findClient(page, "nikt-takiego-nie-istnieje");
   await page.getByLabel("Telefon, nazwisko lub e-mail").press("Enter");
   await expect(page.getByText("Nikogo nie znaleziono.")).toBeVisible();
-  await expect(current(page)).toHaveText("Klient");
+  await expect(current(page)).toHaveText(/^\d\. Klient$/);
 });
 
 test("nowy klient ze znanym numerem: ostrzeżenie na kroku „Klient”", async ({ page }) => {
@@ -328,4 +328,42 @@ test("każdy typ urządzenia zapisuje się z uszkodzeniem, akcesorium i polem sp
   for (const text of ["Dell", "rysy", "zasilacz", "wytarta obudowa"]) {
     await expect(device).toContainText(text);
   }
+});
+
+test("telefon: każdy krok mieści się w szerokości, a „Dalej” nie jest zasłonięte", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const width = () => page.evaluate(() => document.documentElement.scrollWidth);
+  await newClient(page);
+  await page.getByLabel("Nazwisko").fill("Telefon");
+  expect(await width()).toBeLessThanOrEqual(375);
+  await page.getByRole("button", { name: "Dalej", exact: true }).click();
+  await expect(title(page, "Urządzenie")).toBeVisible();
+  await chooseType(page, "desktop");
+  expect(await width()).toBeLessThanOrEqual(375);
+  // Kliknięcie sprawdza, czy przycisk nie leży pod dolnym menu.
+  await page.getByRole("button", { name: "Dalej", exact: true }).click();
+  await expect(title(page, "Usterka i usługi")).toBeVisible();
+  expect(await width()).toBeLessThanOrEqual(375);
+  await page.getByRole("button", { name: "Przejdź do podsumowania" }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
+  expect(await width()).toBeLessThanOrEqual(375);
+});
+
+test("po zapisie: komunikat, odnośnik do wydruku i jedno zlecenie przy dwukliku", async ({
+  page,
+}) => {
+  const id = unique();
+  await fillOrder(page, { type: "gpu", lastName: `Zapis${id}`, phone: `9${id}` });
+  await page.getByLabel("Naprawa", { exact: true }).check();
+  await page.getByLabel("Opis: Naprawa").fill("x");
+  await page.getByRole("button", { name: "Przejdź do podsumowania" }).click();
+  await page.getByRole("button", { name: "Zapisz zlecenie" }).dblclick();
+  await expect(page.getByRole("status")).toHaveText("Zlecenie zapisane.");
+  // Potwierdzenie przyjęcia wystawia się przy zapisie, więc od razu można je wydrukować.
+  await page.getByRole("link", { name: "Drukuj potwierdzenie przyjęcia" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Potwierdzenie przyjęcia");
+  await page.goto(`/zlecenia?widok=wszystkie&q=Zapis${id}`);
+  await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(1);
 });

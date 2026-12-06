@@ -153,6 +153,7 @@ export function IntakeForm({ services, employees, idempotencyKey, customer }: Pr
                         : "border-border text-muted-foreground",
                   )}
                 >
+                  <span aria-hidden>{n}. </span>
                   {name}
                 </button>
               </li>
@@ -196,7 +197,7 @@ export function IntakeForm({ services, employees, idempotencyKey, customer }: Pr
             </div>
           </div>
         )}
-        <div className="flex gap-3">
+        <div className="flex justify-end gap-3">
           <Button type="submit" className="min-h-11">
             Dalej
           </Button>
@@ -206,7 +207,7 @@ export function IntakeForm({ services, employees, idempotencyKey, customer }: Pr
       <div hidden={step !== 2} className="space-y-6">
         {title(2)}
         <StepDevice type={type} onType={setType} fields={state.fields ?? []} />
-        <div className="flex gap-3">
+        <div className="flex justify-end gap-3">
           <Button
             type="button"
             variant="outline"
@@ -232,7 +233,7 @@ export function IntakeForm({ services, employees, idempotencyKey, customer }: Pr
           employees={employees}
           onBackToDevice={() => go(2)}
         />
-        <div className="flex gap-3">
+        <div className="flex justify-end gap-3">
           <Button
             type="button"
             variant="outline"
