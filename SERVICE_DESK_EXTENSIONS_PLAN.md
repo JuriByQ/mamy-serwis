@@ -26,6 +26,7 @@ Wymagania i decyzje: `SERVICEDESK_SPEC_ADDENDUM.md`. Stan wyjściowy: `SERVICE_D
 | E6 (**gotowe lokalnie 2026-12-06**, migracja `…220000`; D30 i D31, odcinki w `work_timer_segments`) | `work_timers` rozbudowane do sesji, segmenty i zdarzenia, jeden trwający segment na pracownika, osobne sesje techników, ręczny czas i korekty z uzasadnieniem | testy timera, w tym równoczesne starty | E1b |
 | E7 (**gotowe lokalnie 2026-12-06**, bez migracji) | podsumowanie realizacji; oś czasu z P0.13 rozszerzona o SLA, sesje, notatki, komunikaty i usunięcia | przegląd na 1100 i 390 px | E2, E4–E6 |
 | E8 (**gotowe lokalnie 2026-12-06**, migracja `…230000`, ekran `/zlecenia/statystyki`) | statystyki czasu pracy i SLA, osobno | testy zapytań i E2E | E5, E6 |
+| E9a (**poprawka 2026-12-07, lokalnie**, migracja `…20261207000000_document_privacy`) | kopia dokumentu z jawną listą pól (bez `devices.notes`, `order_releases.notes`, `quality_checks.notes` i autora kontroli), strażnik zapisu na `documents`, rzutowanie starszych kopii na pola publiczne przy odczycie | pgTAP `document-privacy`, testy jednostkowe i E2E | E2, E9 |
 | E9 (**lokalna część wykonana 2026-12-06**, chmura czeka na kopię i zgodę) | pełne testy jednostkowe, integracyjne, E2E, bezpieczeństwa; razem z P0.14 | wszystkie krytyczne PASS | E1a–E8 |
 
 ## Projekt techniczny (zatwierdzony 2026-12-05)

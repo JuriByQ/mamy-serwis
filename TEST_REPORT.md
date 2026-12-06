@@ -573,3 +573,19 @@ Wszystkie: NOT RUN.
 | Ekrany Dziś, Zlecenia, zlecenie, Ustawienia, nowe zlecenie przy 1280 i 375 px: brak przepełnienia poziomego, konsola bez błędów i ostrzeżeń | PASS | zrzuty i skrypt Playwright na bazie lokalnej |
 | Błąd `key` (dwa sąsiednie elementy z tym samym kluczem) na ekranie zlecenia z etapu U2 | naprawiony | konsola przeglądarki, przed i po |
 | Porównanie piksel w piksel z makietą oraz wydruk A4 na oko | NIE WYKONANO | do obejrzenia przez właściciela |
+
+## Poprawka dokumentów klienta E9a, D41 (lokalnie, 2026-12-07)
+
+Baza lokalna odtworzona od zera (`supabase db reset --local`), konta testowe, build, potem testy.
+
+| Poziom | Wynik |
+|---|---|
+| pgTAP | 617 PASS (28 plików, w tym nowy `document-privacy.test.sql`: 30) |
+| Testy jednostkowe | 292 PASS (27 plików) |
+| Testy integracyjne | 61 PASS |
+| E2E | 126 PASS |
+| Lint, TypeScript, build | bez błędów |
+
+Nowe dowody (zawartość kopii w bazie, nie tylko widoczność): `devices.notes`, `quality_checks.notes`, `order_releases.notes` i autor kontroli nie trafiają do kopii; wpisy dziennika, objawy, testy i uwagi diagnozy, punkty notatek i szkice nie trafiają bez zaznaczenia; szkic, wycofany i obcy komunikat są odrzucane przez RPC (`SD002`); wybrany komunikat jest w kopii dokładnie w zatwierdzonej postaci; zmiana danych źródłowych po wydaniu nie zmienia kopii, a kopii nie da się przepisać; strażnik odrzuca nowy dokument z kluczami wewnętrznymi; pracownik nie wstawia dokumentów bezpośrednio; test jednostkowy sprawdza, że starsza kopia z uwagami jest rzutowana na pola publiczne; E2E sprawdza, że uwagi z kontroli i wydania oraz autor kontroli nie pojawiają się na kartce wydania.
+
+Nie sprawdzono: migracji w chmurze (nie stosowana), wydruku historycznych dokumentów z prawdziwych danych.

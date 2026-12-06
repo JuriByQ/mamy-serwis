@@ -73,9 +73,9 @@ select throws_ok($$select release_order((select a from o), pg_temp.release_paylo
 select lives_ok($$select release_order((select a from o), pg_temp.release_payload())$$, 'wydanie');
 select is((select status::text from service_orders where id = (select a from o)), 'completed', 'po wydaniu zlecenie zakończone');
 select results_eq(
-  $$select version, snapshot -> 'release' ->> 'recipient_name', snapshot -> 'quality_check' ->> 'employee'
+  $$select version, snapshot -> 'release' ->> 'recipient_name', snapshot -> 'quality_check' ->> 'created_at' is not null
     from documents where order_id = (select a from o) and type = 'release'$$,
-  $$values (1, 'Jan Odbiorca', 'pgTAP A')$$, 'T24: dokument wydania z odbiorcą i kontrolą');
+  $$values (1, 'Jan Odbiorca', true)$$, 'T24: dokument wydania z odbiorcą i kontrolą');
 select throws_ok($$select release_order((select a from o), pg_temp.release_payload())$$, 'SD002', null, 'drugie wydanie odrzucone');
 
 -- T31

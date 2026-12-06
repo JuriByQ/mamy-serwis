@@ -176,7 +176,9 @@ export function PrintPicker({
     <fieldset className="space-y-2">
       <legend className="text-sm font-medium">Co trafi na wydruk</legend>
       <p className="text-muted-foreground text-sm">
-        Tylko to, co zaznaczysz. Nazwiska techników przy krokach nie są drukowane.
+        Tylko to, co zaznaczysz. Nazwiska techników przy krokach nie są drukowane. Uwagi wewnętrzne
+        (urządzenia, kontroli i wydania), szkice i wycofane komunikaty nigdy nie trafiają na
+        dokument dla klienta. Zapisany dokument sprawdzisz na kartce przed wydrukiem.
       </p>
       {steps.length === 0 ? (
         <p className="text-muted-foreground text-sm">W dzienniku pracy nie ma wpisów.</p>
