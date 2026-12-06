@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/auth/require-admin";
+import { requireStaff } from "@/lib/auth/require-staff";
 import { logError } from "@/lib/log-error";
 import { createClient } from "@/lib/supabase/server";
 import { TEXTS } from "./results";
@@ -17,7 +17,7 @@ export async function addReport(
   _previous: FormResult,
   formData: FormData,
 ): Promise<FormResult> {
-  await requireAdmin();
+  await requireStaff();
   if (!z.guid().safeParse(orderId).success) return { error: FAILED };
   const parsed = diagnosticSchema.safeParse({
     employee_id: formData.get("employee_id"),
@@ -43,6 +43,6 @@ export async function addReport(
     return { error: messages[error.code] ?? FAILED };
   }
   revalidatePath(`/zlecenia/${orderId}`);
-  revalidatePath("/diagnostyka");
+  revalidatePath("/zlecenia");
   return { saved: true };
 }

@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { beforeAll, describe, expect, it } from "vitest";
 import { intakeSchema } from "@/modules/intake/schema";
+import { CLOSED, todayInWarsaw } from "@/modules/orders/status";
+import { attentionFilter, inProgressFilter } from "@/modules/orders/views";
 import { client, signedIn, users } from "./helpers";
 
 let admin: SupabaseClient;
@@ -124,4 +126,36 @@ describe("tworzenie zleceń przez Data API", () => {
       expect(assigned.error?.code).toBe("42501");
     },
   );
+});
+
+describe("U1: „Wymaga reakcji” i „W toku” dzielą otwarte bez powtórzeń", () => {
+  it("każde otwarte zlecenie jest dokładnie na jednej z dwóch list", async () => {
+    const today = todayInWarsaw();
+    await create(payload("laptop"));
+    await create(payload("laptop", { technician }));
+    await create(payload("laptop", { technician, priority: "urgent" }));
+    await create(payload("laptop", { technician, due_date: "2020-01-01" }));
+    await create(payload("laptop", { technician, due_date: "2999-01-01" }));
+
+    const open = () =>
+      admin
+        .from("order_list")
+        .select("id")
+        .eq("customer_id", customerId)
+        .not("status", "in", `(${CLOSED.join(",")})`);
+    const ids = (result: { data: { id: string }[] | null; error: unknown }) => {
+      expect(result.error).toBeNull();
+      return result.data!.map((row) => row.id).sort();
+    };
+    const attention = ids(await open().or(attentionFilter(today)));
+    const rest = ids(
+      await open()
+        .not("assigned_technician", "is", null)
+        .neq("priority", "urgent")
+        .or(inProgressFilter(today)),
+    );
+    expect(attention.length).toBeGreaterThanOrEqual(3);
+    expect(rest.length).toBeGreaterThanOrEqual(2);
+    expect([...attention, ...rest].sort()).toEqual(ids(await open()));
+  });
 });

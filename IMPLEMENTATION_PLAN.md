@@ -8,7 +8,7 @@
 **Specyfikacja:** `SERVICEDESK_ROADMAP.md` w wersji 1.1. **Stan wyjściowy:** `AUDIT_REPORT.md`.
 **Rozszerzenie po P0.13:** `SERVICEDESK_SPEC_ADDENDUM.md`, `SERVICE_DESK_EXTENSIONS_AUDIT.md`, `SERVICE_DESK_EXTENSIONS_PLAN.md`.
 
-**Aktualny etap:** P0.1 DONE. P0.3–P0.9 DONE lokalnie; w chmurze baza Development gotowa, logowanie w podglądzie Vercel działa, reszta ekranów w chmurze niesprawdzona. Następny: P0.2 (CI, Vercel, chmura) i P0.10 (czeka na D6–D9). D18 rozstrzygnięte: publiczne repozytorium `JuriByQ/mamy-serwis`.
+**Aktualny etap (2026-12-06):** P0.1–P0.13, nowy układ ekranów U1–U3 oraz rozszerzenie E1a–E9 (konta z zatwierdzaniem, notatki, komunikaty dla klienta, szablony, usuwanie logiczne, D17, SLA, sesje stopera, podsumowanie, statystyki, testy końcowe) są w `main` (PR #4 scalony) i wdrożone na Vercel. Baza w chmurze ma wszystkie 25 migracji; T28 i T29 w chmurze mają wynik PASS. Do odbioru P0.14 i prawdziwych klientów brakuje decyzji i kontroli właściciela: D8 (treść warunków przyjęcia), okres przechowywania z D17, wartości limitów SLA, przejście po produkcji, porównanie z makietą i wydruk A4. D18 rozstrzygnięte: publiczne repozytorium `JuriByQ/mamy-serwis`.
 
 ## Zasady obowiązujące w każdym etapie
 
@@ -150,7 +150,7 @@ Zatwierdzone 2026-12-05: D1–D7, D11–D16, D19–D40. Reszta czeka. D10 zastą
 | D14 | Checklista i akcesoria | **Zatwierdzone:** listy na typ urządzenia plus pole „inne” (`src/modules/devices/options.ts`) | P0.6 |
 | D15 | Pola komputera stacjonarnego | **Zatwierdzone:** opcjonalne producent, model, numer seryjny | P0.6 |
 | D16 | Plany i konta | **Zatwierdzone:** osobne konto Supabase (zakładasz je samodzielnie), Vercel Hobby, bo użytek jest prywatny. Przy planie Free: własne kopie bazy i ryzyko wstrzymania projektu po okresie małej aktywności | P0.2 |
-| D17 | RODO | retencję i anonimizację ustalić przed danymi prawdziwych klientów | przed produkcją |
+| D17 | RODO | **Mechanizm zrobiony 2026-12-06** (`anonymize_customer`, przycisk na karcie klienta, admin, powód, bez otwartych zleceń, nieodwracalne). Okres przechowywania do ustalenia przez właściciela przed danymi prawdziwych klientów | przed produkcją |
 | D18 | Repozytorium | prywatne `servicedesk` na koncie `JuriByQ` | P0.2 |
 | D19 | Składanie komputera | **Zatwierdzone:** usługa z listą części z cenami i sumą; zapis części razem ze zleceniem | P0.6, P0.7 |
 | D20 | Wymagane dane klienta | **Zatwierdzone:** wystarczy jedno z: imię, nazwisko, telefon, e-mail | P0.10 |

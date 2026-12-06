@@ -3,86 +3,68 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import {
-  Activity,
-  CirclePlus,
-  ClipboardList,
-  FileText,
-  LayoutDashboard,
-  ListChecks,
-  Menu,
-  SlidersHorizontal,
-  Timer,
-  UserX,
-  Users,
-  type LucideIcon,
-} from "lucide-react";
-import { Logo } from "@/components/logo";
-import { Button } from "@/components/ui/button";
-import { activeHref, NAV_ITEMS } from "@/lib/navigation";
+import { BrandLogo } from "@/components/brand-logo";
+import { buttonVariants } from "@/components/ui/button";
+import { activeHref, isOrderScreen, NEW_ORDER, visibleNavItems } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
-const ICONS: Record<string, LucideIcon> = {
-  "/": LayoutDashboard,
-  "/zlecenia/nowe": CirclePlus,
-  "/zlecenia": ClipboardList,
-  "/zlecenia/nieprzypisane": UserX,
-  "/klienci": Users,
-  "/kolejki": ListChecks,
-  "/diagnostyka": Activity,
-  "/dziennik": Timer,
-  "/dokumenty": FileText,
-  "/ustawienia": SlidersHorizontal,
-};
+const item =
+  "text-muted-foreground flex min-h-11 w-full items-center justify-center rounded-lg text-[13px] md:min-h-10 md:justify-start md:px-2.5 md:text-sm pointer-coarse:min-h-11";
+const current = "text-primary md:bg-background md:text-foreground font-semibold";
+// Na telefonie te pozycje czekają pod „Więcej”.
+const SECONDARY: string = "/ustawienia";
 
-export function SidebarNav({ children }: { children: React.ReactNode }) {
+/** Od `md` panel z boku, niżej stały pasek na dole (poza ekranem zlecenia). `children` to akcja pod listą. */
+export function SidebarNav({ children, isAdmin }: { children: React.ReactNode; isAdmin: boolean }) {
   const pathname = usePathname();
   const active = activeHref(pathname);
-  // Na telefonie menu jest zwinięte i zamyka się po przejściu na inną stronę.
   const [openAt, setOpenAt] = useState<string | null>(null);
   const open = openAt === pathname;
 
   return (
-    <>
-      <div className="flex items-center justify-between gap-3 md:mb-3">
-        <Logo className="px-3" />
-        <Button
-          type="button"
-          variant="outline"
-          className="md:hidden"
-          aria-expanded={open}
-          onClick={() => setOpenAt(open ? null : pathname)}
-        >
-          <Menu aria-hidden="true" data-icon="inline-start" />
-          Menu
-        </Button>
-      </div>
-      <div className={cn("mt-3 md:mt-0 md:block", !open && "hidden")}>
-        <nav aria-label="Menu główne">
-          <ul className="grid grid-cols-2 gap-1 md:flex md:flex-col">
-            {NAV_ITEMS.map((item) => {
-              const Icon = ICONS[item.href];
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    aria-current={item.href === active ? "page" : undefined}
-                    className={cn(
-                      "hover:bg-muted flex min-h-11 items-center gap-3 rounded-[9px] px-3 text-sm",
-                      item.href === active &&
-                        "bg-primary/10 text-primary hover:bg-primary/10 font-semibold",
-                    )}
-                  >
-                    {Icon && <Icon className="size-5 shrink-0" aria-hidden="true" />}
-                    {item.label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-        {children}
-      </div>
-    </>
+    <aside
+      className={cn(
+        "bg-card fixed inset-x-0 bottom-0 z-40 flex flex-col gap-1 border-t px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:sticky md:top-0 md:h-screen md:w-52 md:shrink-0 md:self-start md:overflow-y-auto md:border-t-0 md:border-r md:px-3.5 md:pt-5 print:hidden",
+        isOrderScreen(pathname) && "max-md:hidden",
+      )}
+    >
+      <BrandLogo className="hidden px-1.5 pb-4 md:flex" />
+      <Link href={NEW_ORDER.href} className={buttonVariants({ className: "min-h-11 md:mb-3" })}>
+        {NEW_ORDER.label}
+      </Link>
+      <nav aria-label="Menu główne">
+        <ul className="grid grid-cols-4 md:flex md:flex-col md:gap-0.5">
+          {visibleNavItems(isAdmin).map(({ href, label }) => (
+            <li
+              key={href}
+              className={cn(
+                href === SECONDARY && "max-md:order-last max-md:col-span-4",
+                href === SECONDARY && !open && "max-md:hidden",
+              )}
+            >
+              <Link
+                href={href}
+                aria-current={href === active ? "page" : undefined}
+                onClick={() => setOpenAt(null)}
+                className={cn(item, href === active && current)}
+              >
+                {label}
+              </Link>
+            </li>
+          ))}
+          <li className="md:hidden">
+            <button
+              type="button"
+              aria-expanded={open}
+              onClick={() => setOpenAt(open ? null : pathname)}
+              className={cn(item, (open || active === SECONDARY) && current)}
+            >
+              Więcej
+            </button>
+          </li>
+        </ul>
+      </nav>
+      <div className={cn("md:mt-auto md:block", !open && "hidden")}>{children}</div>
+    </aside>
   );
 }

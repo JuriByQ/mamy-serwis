@@ -1,12 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { changeStatus, feedItems, openForm } from "./helpers";
 import { fillOrder, saveOrder, unique } from "./order-form";
-
-async function changeStatus(page: Page, label: string, note = "") {
-  await page.getByLabel("Nowy status").selectOption({ label });
-  await page.getByRole("region", { name: "Status" }).getByLabel("Notatka").fill(note);
-  await page.getByRole("button", { name: "Zmień status" }).click();
-  await expect(page.getByTestId("order-status")).toHaveText(label);
-}
 
 test("D26, D27: oś czasu, zwrot, zamknięty technik i zmiany klienta", async ({ page }) => {
   const id = unique();
@@ -17,8 +11,8 @@ test("D26, D27: oś czasu, zwrot, zamknięty technik i zmiany klienta", async ({
   await saveOrder(page);
   const url = page.url().split("?")[0]!;
 
-  await changeStatus(page, "Oczekuje na diagnostykę");
-  await page.goto(`${url}?zakladka=dziennik`);
+  await changeStatus(page, "Przekaż do diagnostyki", "Oczekuje na diagnostykę");
+  await page.goto(`${url}?formularz=praca`);
   const form = page.getByRole("region", { name: "Nowy wpis" });
   await form.getByLabel("Pracownik").selectOption({ label: "Mateusz" });
   await form.getByLabel("Czynność").selectOption({ label: "Testowanie" });
@@ -27,16 +21,21 @@ test("D26, D27: oś czasu, zwrot, zamknięty technik i zmiany klienta", async ({
   await expect(form.getByLabel("Notatka")).toHaveValue("");
 
   await page.goto(url);
-  await changeStatus(page, "Anulowane", "rezygnacja");
+  await changeStatus(page, "Anuluj zlecenie", "Anulowane", "rezygnacja");
   await expect(page.getByRole("button", { name: "Zapisz technika" })).toHaveCount(0);
   await expect(page.getByRole("main")).toContainText("nie można zmienić technika");
+  await openForm(page, "Zwróć sprzęt", "Zwrot sprzętu");
   const release = page.getByRole("region", { name: "Zwrot sprzętu" });
   await release.getByLabel("Kto wydał").selectOption({ label: "Wiktor" });
+  await release.getByLabel("Powód zwrotu (zobaczy go klient)").fill("Rezygnacja");
   await release.getByRole("button", { name: "Wydaj sprzęt" }).click();
   await expect(release).toHaveCount(0);
 
-  await page.getByRole("link", { name: "Historia", exact: true }).click();
-  const events = page.getByRole("region", { name: "Historia zlecenia" }).getByRole("listitem");
+  await expect(async () => {
+    await page.getByRole("link", { name: "Od najstarszego" }).click();
+    await expect(page).toHaveURL(/kolejnosc=najstarsze/, { timeout: 1000 });
+  }).toPass();
+  const events = feedItems(page);
   await expect(events).toHaveText([
     /Przyjęcie \(przyjął: Wiktor\)/,
     /Dokument: Potwierdzenie przyjęcia, wersja 1/,

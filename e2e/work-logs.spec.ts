@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { changeStatus, feedItems, openEntry, openForm } from "./helpers";
 import { fillOrder, saveOrder, unique } from "./order-form";
 
 async function newOrder(page: Page) {
@@ -8,35 +9,32 @@ async function newOrder(page: Page) {
   await page.getByLabel("Naprawa", { exact: true }).check();
   await page.getByLabel("Opis: Naprawa").fill("x");
   await saveOrder(page);
-  const number = await page.getByRole("heading", { level: 1 }).innerText();
+  const number = await page.getByTestId("order-number").innerText();
   return { number, url: page.url().split("?")[0]! };
 }
 
-async function changeStatus(page: Page, label: string, note = "") {
-  await page.getByLabel("Nowy status").selectOption({ label });
-  await page.getByRole("region", { name: "Status" }).getByLabel("Notatka").fill(note);
-  await page.getByRole("button", { name: "Zmień status" }).click();
-  await expect(page.getByTestId("order-status")).toHaveText(label);
-}
-
 const form = (page: Page) => page.getByRole("region", { name: "Nowy wpis" });
-const entries = (page: Page) => page.getByRole("region", { name: "Wpisy" }).getByRole("article");
+const entries = (page: Page) => feedItems(page, /Dziennik(, korekta)?:/);
 
 async function addEntry(page: Page, activity: string, note: string, minutes = "") {
   await form(page).getByLabel("Pracownik").selectOption({ label: "Mateusz" });
   await form(page).getByLabel("Czynność").selectOption({ label: activity });
   await form(page).getByLabel("Notatka").fill(note);
   await form(page).getByLabel("Czas w minutach (opcjonalnie)").fill(minutes);
+  // D31: czas wpisany ręcznie wymaga uzasadnienia.
+  if (minutes)
+    await form(page)
+      .getByLabel(/^Uzasadnienie czasu/)
+      .fill("pomiar poza stanowiskiem");
   await form(page).getByRole("button", { name: "Zapisz wpis" }).click();
   await expect(form(page).getByLabel("Notatka")).toHaveValue("");
 }
 
 test("T21, T22, D24: dziennik, korekta i wybór treści wydruku", async ({ page }) => {
   const order = await newOrder(page);
-  for (const label of ["Oczekuje na diagnostykę", "W diagnostyce"]) {
-    await changeStatus(page, label);
-  }
-  await page.goto(`${order.url}?zakladka=diagnostyka`);
+  await changeStatus(page, "Przekaż do diagnostyki", "Oczekuje na diagnostykę");
+  await changeStatus(page, "Rozpocznij diagnostykę", "W diagnostyce");
+  await page.goto(`${order.url}?formularz=diagnoza`);
   const report = page.getByRole("region", { name: "Nowy raport" });
   await report.getByLabel("Technik").selectOption({ label: "Mateusz" });
   await report.getByLabel("Wynik").selectOption({ label: "Możliwa naprawa" });
@@ -46,12 +44,11 @@ test("T21, T22, D24: dziennik, korekta i wybór treści wydruku", async ({ page 
   await expect(report).toContainText("Raport zapisany.");
 
   await page.goto(order.url);
-  await changeStatus(page, "W realizacji");
-  await page.goto("/dziennik");
-  await page
-    .getByRole("region", { name: "W realizacji" })
-    .getByRole("link", { name: order.number })
-    .click();
+  await changeStatus(page, "Rozpocznij naprawę", "W realizacji");
+  await page.goto(`/zlecenia?status=in_progress&q=${encodeURIComponent(order.number)}`);
+  await page.getByRole("main").getByRole("link", { name: order.number }).click();
+  await expect(page).toHaveURL(/filtr=prace/);
+  await openEntry(page, "Praca");
 
   await form(page).getByRole("button", { name: "Zapisz wpis" }).click();
   await expect(form(page).getByRole("alert")).toContainText("Wpisz notatkę.");
@@ -59,9 +56,13 @@ test("T21, T22, D24: dziennik, korekta i wybór treści wydruku", async ({ page 
   await addEntry(page, "Testowanie", "wewnętrzna uwaga", "120");
   await addEntry(page, "Inne", "tylko dla serwisu");
 
-  const kind = form(page).getByLabel("Rodzaj wpisu");
-  const option = kind.locator("option", { hasText: "Korekta: Wymiana podzespołu" });
-  await kind.selectOption((await option.getAttribute("value"))!);
+  await entries(page)
+    .filter({ hasText: "stara pasta" })
+    .getByRole("link", { name: "Popraw" })
+    .click();
+  await expect(form(page).getByLabel("Rodzaj wpisu").locator("option:checked")).toContainText(
+    "Korekta: Wymiana podzespołu",
+  );
   await expect(form(page).getByLabel("Notatka")).toHaveValue("stara pasta");
   await form(page).getByLabel("Notatka").fill("nowa pasta");
   await form(page).getByRole("button", { name: "Zapisz wpis" }).click();
@@ -70,7 +71,8 @@ test("T21, T22, D24: dziennik, korekta i wybór treści wydruku", async ({ page 
   await expect(entries(page).last()).toContainText("Poprawiony nowszym wpisem");
 
   await page.goto(order.url);
-  await changeStatus(page, "Kontrola jakości");
+  await changeStatus(page, "Przekaż do kontroli", "Kontrola jakości");
+  await openForm(page, "Wykonaj kontrolę", "Kontrola jakości");
   const quality = page.getByRole("region", { name: "Kontrola jakości" });
   for (const label of [
     "Usterka sprawdzona",
@@ -84,6 +86,7 @@ test("T21, T22, D24: dziennik, korekta i wybór treści wydruku", async ({ page 
   await quality.getByRole("button", { name: "Zapisz kontrolę" }).click();
   await expect(page.getByTestId("order-status")).toHaveText("Gotowe do odbioru");
 
+  await openForm(page, "Wydaj sprzęt", "Wydanie sprzętu");
   const release = page.getByRole("region", { name: "Wydanie sprzętu" });
   const part = release.getByRole("group", { name: /^Wymiana podzespołu/ });
   const testing = release.getByRole("group", { name: /^Testowanie/ });
@@ -101,7 +104,7 @@ test("T21, T22, D24: dziennik, korekta i wybór treści wydruku", async ({ page 
   await release.getByRole("button", { name: "Wydaj sprzęt" }).click();
   await expect(page.getByTestId("order-status")).toHaveText("Wydane klientowi");
 
-  await page.getByRole("link", { name: "Drukuj potwierdzenie wydania" }).click();
+  await page.getByRole("link", { name: "Drukuj dokument wydania" }).click();
   const sheet = page.getByRole("article");
   await expect(sheet).toContainText("nowa pasta");
   await expect(sheet).toContainText("Czas: 2 godz.");
@@ -116,11 +119,16 @@ test("T21, T22, D24: dziennik, korekta i wybór treści wydruku", async ({ page 
   await expect(again.getByLabel("Krok")).toBeChecked();
   await again.getByLabel("Notatka").check();
   await page.getByRole("button", { name: "Wystaw nową wersję wydania" }).click();
-  await page.getByRole("link", { name: /wydania.*wersja 2/i }).click();
+  await page
+    .getByRole("group", { name: "Dokumenty" })
+    .getByRole("link", { name: /wydania.*wersja 2/i })
+    .click();
   await expect(page.getByRole("article")).toContainText("wewnętrzna uwaga");
   await page.goto(first);
   await expect(page.getByRole("article")).not.toContainText("wewnętrzna uwaga");
 
-  await page.goto(`${order.url}?zakladka=dziennik`);
+  await page.goto(`${order.url}?filtr=prace`);
   await expect(page.getByRole("main")).toContainText("Zlecenie jest zamknięte");
+  await expect(page.getByRole("button", { name: "+ Dodaj wpis" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Popraw" })).toHaveCount(0);
 });

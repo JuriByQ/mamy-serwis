@@ -306,6 +306,185 @@
 - **Pozostałe zadania:** push poprawki i zielone CI, kopia chmury (T29), ekrany w podglądzie po zalogowaniu, produkcja (D8 i D17 przed prawdziwymi klientami).
 - **Stan git:** commit i push poprawki na `feature/p0-14-acceptance` za zgodą właściciela.
 
+## 2026-12-06: E1a audyt wartości i historia klienta (lokalnie)
+
+- **Decyzje właściciela:** zatwierdzony projekt techniczny; edycja zlecenia i urządzenia oraz komunikaty dla obu ról; start rozszerzenia.
+- **Zakres:** nazwane zdarzenia i wartości danych nieosobowych w audycie, anonimizowalna historia klienta, monotoniczny czas historii statusów. Interfejs bez zmian.
+- **Zmienione pliki:** migracja `20261206003251_audit_values.sql`, `supabase/tests/{audit-values,history-time}.test.sql`, `tests/integration/data-api.test.ts` (nowa tabela na liście), plan E1a, dokumentacja.
+- **Testy:** patrz `TEST_REPORT.md`.
+- **Problemy:** P0.14 nadal PARTIAL; praca na osobnej gałęzi od `1b6d338`, bez niezapisanych notatek P0.14 z głównego folderu (przy scalaniu możliwy konflikt w dokumentach). Lokalna baza ma już nową migrację.
+- **Pozostałe zadania:** E1b. Migracja w chmurze dopiero po sprawdzonej kopii (D39) i zgodzie.
+- **Stan git:** commit `c188768` na `feature/e1a-audit`, wypchnięty; CI zielone (uruchomienie 47588767869). Bez PR, bez migracji w chmurze.
+
+## 2026-12-06: przebudowa interfejsu U1 i nowe logo (lokalnie)
+
+- **Decyzje właściciela:** układ A z makietą; wciągnąć logo i wdrażać nowy interfejs.
+- **Zakres:** kolory i etykiety statusów, widoki i tryby w „Zleceniach”, „Dziś”, menu z czterema pozycjami i paskiem na telefonie, przekierowania starych adresów; nazwa, ikony i płytka logowania „mamyserwis” (z gałęzi `feature/logo`).
+- **Zmienione pliki:** `src/modules/orders/**`, `src/app/**`, `src/components/**`, `src/lib/navigation.ts`, `next.config.ts`, testy, dokumentacja. Bez migracji.
+- **Testy:** patrz `TEST_REPORT.md`.
+- **Problemy:** zielony z makiety miał za mały kontrast i został przyciemniony; porównanie z makietą wykryło cztery błędy wyglądu, poprawione.
+- **Pozostałe zadania:** U2, U3, niezależny przegląd; push i pull request za zgodą właściciela.
+- **Stan git:** commity lokalne na `feature/u1-nawigacja`.
+
+## 2026-12-06: przebudowa interfejsu U2, ekran zlecenia (lokalnie)
+
+- **Zakres:** pasek etapów i działania zależne od statusu, okno zmiany statusu, „Przebieg” zamiast zakładek, karta boczna, zwarty stoper, powrót do tej samej listy, dolny pasek na telefonie.
+- **Zmienione pliki:** `src/modules/orders/**`, `src/modules/work-logs/**`, `src/app/(app)/**`, `src/components/**`, `src/lib/navigation.ts`, testy, dokumentacja. Bez migracji.
+- **Testy:** patrz `TEST_REPORT.md`.
+- **Problemy:** przyciski w ramkach budowane bez `cn` traciły ramkę (poprawione w `button.tsx`); porównanie z makietą wykryło kilka różnic wyglądu, poprawione.
+- **Pozostałe zadania:** U3, niezależny przegląd; push i pull request za zgodą właściciela.
+- **Stan git:** commity lokalne na `feature/u2-zlecenie`.
+
+## 2026-12-06: przebudowa interfejsu U3, przyjęcie w krokach (lokalnie)
+
+- **Zakres:** cztery kroki przyjęcia z paskiem kroków, „Wstecz” przeglądarki, błędy z numerem kroku, wyszukiwanie klienta w trakcie pisania, przełączniki zamiast list wyboru i pól wyboru, rzadsze pola pod „Więcej”.
+- **Zmienione pliki:** `src/modules/intake/**`, `src/components/details.tsx`, `src/app/(app)/zlecenia/nowe/page.tsx`, testy E2E i unit, dokumentacja. Bez migracji; nazwy pól formularza i ładunek `create_service_order` bez zmian.
+- **Testy:** patrz `TEST_REPORT.md`.
+- **Problemy:** po zapisie potwierdzenie przyjęcia już istnieje (wystawia się przy zapisie), więc ekran pokazuje „Drukuj potwierdzenie przyjęcia”, nie „Wystaw”.
+- **Pozostałe zadania:** niezależny przegląd całości; push i pull request za zgodą właściciela; U4 po E1a/E1b.
+- **Stan git:** commity lokalne na `feature/u3-przyjecie`.
+
+## 2026-12-06: E1b role admin i pracownik (lokalnie)
+
+- **Decyzje właściciela:** start E1b po nowym układzie ekranów; pracownik widzi statystyki (E8) i zarządza szablonami (E3); komunikaty dla klienta w osobnej sekcji (E2).
+- **Zakres:** rola `employee` obok `admin`, powiązanie konta z profilem pracownika, wykonawca tylko jako własny profil (D34), menu i Ustawienia według roli, historia zmian klienta tylko dla admina.
+- **Zmienione pliki:** migracja `20261206125000_roles.sql`, `supabase/tests/roles.test.sql`, `src/lib/auth/{roles,require-staff}.ts`, `src/proxy.ts`, moduły z `requireStaff()`, `src/modules/employees/**`, menu, strona zlecenia, testy jednostkowe, integracyjne i E2E, `scripts/local-test-users.mjs`, dokumentacja.
+- **Testy:** patrz `TEST_REPORT.md`.
+- **Problemy:** komunikat logowania zmieniony na „To konto nie ma przypisanej roli.”; sprawdzenie wykonawcy stoi przed odczytem zlecenia, żeby odmowa nie zależała od stanu zlecenia.
+- **Pozostałe zadania:** E2 (z U4), E3, E4, E5, E6, E7, E8, E9. Migracja w chmurze dopiero po sprawdzonej kopii (D39) i zgodzie.
+- **Stan git:** zmiany lokalne na `feature/e1b-roles`, bez commita.
+
+## 2026-12-06: rejestracja kont i zatwierdzanie przez administratora (lokalnie)
+
+- **Decyzja właściciela:** publiczny formularz rejestracji, a w Ustawieniach wybór konta z listy zamiast wpisywania e-maila; administrator zatwierdza konto i wiąże je z profilem.
+- **Zakres:** migracja `20261206150000_account_approval.sql` (`list_accounts`, `assign_employee_account`), strona `/rejestracja`, akcja `register`, lista kont w `EmployeeRow`, `enable_signup = true` lokalnie, ścieżka `/rejestracja` otwarta w `src/proxy.ts`; testy `accounts.test.sql`, `register.test.ts`, zmieniony T03 i nowy E2E w `roles.spec.ts`.
+- **Testy:** jednostkowe 233, integracyjne 53, baza 379, E2E 107, lint i format bez uwag.
+- **Pozostałe zadania:** w chmurze migracja dopiero po sprawdzonej kopii i zgodzie; włączyć tam rejestrację i potwierdzanie adresu. E2a: interfejs notatek i wydruku (zadania 3–5 planu U4).
+- **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita.
+
+## 2026-12-06: E2a notatki serwisu i wybór do wydruku (lokalnie)
+
+- **Zakres:** pole „Notatka: <czynność>” pod stoperem (Enter dodaje punkt, ✕ wycofuje po potwierdzeniu, klucz żądania zależny od treści, wysyłki kolejno, zwinięte na telefonie), punkty jako szkic w polu „Notatka” przy „Zakończ krok”, zdarzenia „Notatka” i „Wycofano punkt notatki” w „Przebiegu” z filtrem „Notatki”, wybór notatek czynności w oknie wydruku z podglądem, sekcja „Notatki serwisu” w dokumencie wydania i zwrotu.
+- **Zmienione pliki:** `src/modules/notes/**`, `work-logs/stopwatch.tsx`, `orders/{queries,timeline,feed,order-side,entry-panel}`, `documents/{print,schema,describe,sheet,print-picker}`, testy jednostkowe i `e2e/notes.spec.ts`, dokumentacja.
+- **Decyzje:** punkty czyta osobne zapytanie, żeby zlecenie otwierało się także w chmurze bez nowej tabeli; sekcja notatek na wydruku może przechodzić na kolejne strony.
+- **Pozostałe zadania:** ocena układu 1280 i 375 px oraz wydruku A4 na oko; migracja w chmurze dopiero po sprawdzonej kopii i zgodzie; E2b (komunikaty dla klienta), E3–E9.
+- **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita.
+
+## 2026-12-06: E2b komunikaty dla klienta i powód zwrotu D37 (lokalnie)
+
+- **Decyzje właściciela:** pełny zakres wg specyfikacji; teksty domyślne wg statusu stałe w kodzie (edycja dopiero z szablonami, E3).
+- **Zakres:** tabela `order_customer_messages` i funkcje (migracje `…160000` i `…160100`), sekcja „Dla klienta” w panelu bocznym z podglądem, filtr „Klient” w Przebiegu, wybór opublikowanych komunikatów w oknie wydruku, sekcja „Informacje dla klienta” w dokumencie, pole „Powód zwrotu (zobaczy go klient)” w zwrocie; kopia dokumentu bierze powód z `order_releases.customer_reason`, nie z notatki statusu.
+- **Testy:** jednostkowe 250, integracyjne 54, baza 424, E2E 115, lint, format i kontrola paczki bez uwag.
+- **Pozostałe zadania:** migracja w chmurze po sprawdzonej kopii i zgodzie; oglądowa ocena układu; E3–E9.
+- **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita.
+
+## 2026-12-06: E3 szablony tekstów (lokalnie)
+
+- **Zakres:** tabele `template_categories` i `templates` z zawartością początkową (migracja `…170000`), funkcje `save_template` i `set_template_active`, wybierak „Wstaw szablon” (wyszukiwanie, kategoria) w polu notatki serwisu, komunikacie dla klienta i jego poprawce, raporcie diagnozy, wpisie pracy i notatce przy zmianie statusu, sekcja „Szablony” w Ustawieniach (dodawanie, edycja, wyłączanie, wyszukiwanie, filtr kategorii).
+- **Decyzje:** wstawiana jest kopia na końcu pola (z kontrolą limitu), bez zapisu i publikacji; „walidacja” internal a public: pola widoczne dla klienta oferują tylko szablony „dla klienta”, a kategorie „Komunikaty dla klienta” i „Notatki wewnętrzne” mają widoczność wymuszoną; Ustawienia są teraz dla każdego pracownika, ale pracownicy, konta i usługi widzi tylko admin; odczyt szablonów jest tolerancyjny, więc zlecenie otwiera się także w bazie bez migracji.
+- **Testy:** jednostkowe 255, integracyjne 56, baza 447, E2E 117, lint, format i kontrola paczki bez uwag.
+- **Pozostałe zadania:** migracja w chmurze po sprawdzonej kopii i zgodzie; oglądowa ocena układu; E4–E9.
+- **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita.
+
+## 2026-12-06: E4 usuwanie logiczne i edycja zlecenia (lokalnie)
+
+- **Zakres:** migracja `…180000`: kolumny usunięcia, `order_deletions`, funkcje `delete_order`, `restore_order`, `update_order_details`, `update_device`, polityka odczytu bez usuniętych dla pracownika, wyzwalacze blokujące zmiany usuniętego zlecenia i fizyczne usunięcie, `order_list` bez usuniętych, `deleted_order_list`. Interfejs: „Usuń zlecenie” w menu „•••” (admin) z powodem, ekran usuniętego zlecenia z „Przywróć zlecenie”, widok „Usunięte” pod „Więcej” w Zleceniach, „Edytuj” przy terminie i priorytecie oraz w sekcji „Urządzenie i akcesoria”.
+- **Decyzje:** otwarte pytanie z planu (stare wartości tekstów wolnych w historii) rozstrzygnięte bez przechowywania: audyt zapisuje nazwy zmienionych pól, jak dotąd; bez tego nie ma też czego anonimizować. Usunięte zlecenie widzi tylko admin, zamrożenie pilnuje baza. Termin i priorytet edytuje się tylko w otwartym zleceniu, urządzenie zawsze (poza usuniętym), typ urządzenia pozostaje. Admin ma teraz w menu „•••” także zamkniętych zleceń pozycję „Usuń zlecenie”.
+- **Testy:** jednostkowe 255, integracyjne 57, baza 475, E2E 118, lint, format i kontrola paczki bez uwag.
+- **Pozostałe zadania:** migracja w chmurze po sprawdzonej kopii i zgodzie; zapytania aktywności (diagnozy, prace, dokumenty) mogą u admina pokazywać wpisy usuniętych zleceń; oglądowa ocena układu; E5–E9.
+- **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita.
+
+## 2026-12-06: domknięcie starszych spraw przed E5 (lokalnie)
+
+Każdą sprawę sprawdziłem względem obecnego projektu, zamiast wdrażać ją, bo pochodzą z wcześniejszych etapów.
+
+- **Zasadne i wykonane:** (1) wydanie sprzętu bez wymuszenia własnego profilu w bazie (migracja `…190000`): niespójne z D34 i z interfejsem, który już podaje pracownikowi tylko własny profil; (2) listy aktywności (diagnozy, prace, dokumenty), dokument i licznik zleceń klienta po E4: pracownik dostałby `null` przy wpisie usuniętego zlecenia, a admin widziałby wpisy usuniętych; zapytania używają `!inner` i filtra `deleted_at`; (3) dwa sąsiednie elementy ekranu zlecenia z tym samym `key` (U2): błąd Reacta, wykryty przy przeglądzie konsoli; (4) test wydruku notatek (E2a) nie czekał na koniec zapisu kolejki.
+- **Nieaktualne albo już rozstrzygnięte:** zmiana technika w zamkniętym zleceniu (blokuje ją baza od P0.10); D9 (archiwum PDF: decyzja „nie”, wydruk HTML); „krok z ustaleniami z diagnozy” (potwierdzone, że wystarcza formularz raportu); kategorie szablonów zarządzane przez admina (D32): kategorie są stałe w kodzie, bo od nich zależy wymuszanie widoczności, więc panel kategorii byłby ryzykiem bez pożytku.
+- **Czeka na właściciela:** D8 (treść warunków przyjęcia: bez niej nie da się jej zapisać w dokumencie), D17 (retencja i anonimizacja: funkcja anonimizacji historii klienta istnieje tylko dla właściciela bazy, a niezmienne kopie dokumentów zawierają dane klienta), kopia chmury T29 (hasło bazy), limity SLA, widoczność SLA dla pracownika (przy E5).
+- **Oglądowa ocena układu:** zrobiona na zrzutach przy 1280 i 375 px (bez przepełnień, konsola czysta); porównanie z makietą piksel w piksel i wydruk A4 zostają.
+- **Testy:** jednostkowe 255, integracyjne 57, baza 480, E2E 119, lint, format i kontrola paczki bez uwag.
+- **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita.
+
+## 2026-12-06: ustawienia Supabase, D17 anonimizacja klienta, decyzja o SLA (lokalnie)
+
+- **Supabase (produkcja, projekt `mamy-serwis`):** włączona rejestracja nowych użytkowników, potwierdzanie e-maila włączone, Site URL `https://mamy-serwis.vercel.app` (był `http://localhost:3000`), adres przekierowania `https://mamy-serwis.vercel.app/**`. Sprawdzone po przeładowaniu. Adres wybrany, bo drugi projekt Vercel (`mamyserwis`) odpowiada błędem 500, a ten przekierowuje na logowanie.
+- **D17, zakres:** migracja `…200000`: `anonymize_customer(uuid, text)` (tylko admin, powód wymagany, brak otwartych zleceń, nieodwracalne). Czyści kartę klienta, historię danych klienta, migawki dokumentów (`documents.snapshot`) i `order_releases.recipient_name`. Zanonimizowana karta jest zamrożona. `documents` i `order_releases` zostają tylko do dopisywania, z jednym wyjątkiem: dokładnie ta anonimizacja (wyzwalacz sprawdza, że zmienia się tylko to pole).
+- **Interfejs:** przycisk „Zanonimizuj dane klienta” na karcie klienta (admin), okno z powodem i ostrzeżeniem; zanonimizowana karta pokazuje komunikat zamiast formularza.
+- **Czego nie robi:** nie czyści wolnych tekstów (opisy usterek, notatki, komunikaty, uwagi), bo nie da się ich bezpiecznie rozpoznać automatycznie; okres przechowywania nie jest ustalony (decyzja właściciela); nowe zlecenie dla zanonimizowanego klienta nadal da się założyć z jego karty w wyszukiwarce klientów (bez danych osobowych).
+- **Decyzja:** pracownik widzi limity SLA (odczyt), zmienia je tylko admin. Wartości limitów nadal nieustalone.
+- **Testy:** jednostkowe 255, integracyjne 57, baza 500 (nowy plik: 20), E2E 120 (nowy: anonimizacja), lint, format, build bez uwag.
+- **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita. Migracja `…200000` dojdzie do listy migracji do wdrożenia w chmurze po kopii.
+
+## 2026-12-06: E5 SLA (lokalnie)
+
+- **Zakres:** migracja `…210000`: `order_sla_pauses` (jedna otwarta pauza na zlecenie, zmiana tylko zamknięcia), `sla_limits` (3 priorytety, bez wartości), `set_sla_limit` (admin), widok `order_times` (czas kalendarzowy, pracy i SLA osobno, limit i przekroczenie), zdarzenia audytu `sla_paused`, `sla_resumed`, `sla_limit_changed`, uzupełnienie pauz z historii statusów.
+- **Odstępstwo od planu:** wyzwalacz stoi na `order_status_history`, a nie na `service_orders.status`. Każda zmiana statusu (także kontrola jakości, wydanie i przyjęcie) już zapisuje tam wpis, więc pauza ma dokładnie czas wpisu, a uzupełnienie wstecz używa tej samej reguły.
+- **Reguły D28:** start `received_at`; pauza w `waiting_customer` i `waiting_parts`; koniec SLA przy pierwszym `ready_for_pickup`, `cancelled` lub `uneconomical`; 24/7. Czasu pauzy nie liczymy jako pracy, a pracy nie liczymy jako SLA. Przekroczenie tylko przy ustalonym limicie.
+- **Interfejs:** znacznik SLA w nagłówku zlecenia (czas, wstrzymane z powodem, przekroczone), sekcja „Czasy” w panelu bocznym, wstrzymanie i wznowienie w Przebiegu (wznowienia przy anulowaniu pomijamy), „Limity SLA” w Ustawieniach (pracownik czyta, admin zmienia). Odczyty są odporne na brak migracji.
+- **Czas pracy w E5:** suma dziennika pracy (`work_logs`, poprawiony wpis raz); przebuduje go E6.
+- **Testy:** jednostkowe 271, integracyjne 59, baza 527 (nowy plik: 27), E2E 122 (3 nowe: pauza, limity, rola pracownika), lint, format, build, kontrola paczki bez uwag.
+- **Pozostałe zadania:** wartości limitów od właściciela; migracja `…210000` w chmurze po kopii i zgodzie; E6.
+- **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita.
+
+## 2026-12-06: E6 sesje stopera (lokalnie)
+
+- **Zakres:** migracja `…220000`: `work_timer_segments` (odcinki od „Start”/„Wznów” do „Pauza”), uzupełnienie z istniejących timerów (dodatkowe trwające pauzowane, jeden odcinek `historical` na timer z czasem), unikalne indeksy: jeden trwający odcinek na pracownika (D30) i na sesję. Sesja to czynność jednego technika w zleceniu.
+- **D30:** start przy trwającym pomiarze w innym zleceniu jest odrzucany (`SD007`, z numerem zlecenia); równoległa próba też kończy się `SD007`. Dwóch techników może pracować nad jednym zleceniem. Start trwającego jest idempotentny.
+- **D31:** czas wpisany ręcznie wymaga uzasadnienia (`time_reason`), zmiana minut w korekcie też i zapisuje `time_corrected`; zakończenie kroku ze zmienionym czasem wymaga uzasadnienia. Wpis ma `time_source` (`timer` albo `manual`). Poprawka samego opisu dziedziczy źródło.
+- **Audyt:** `timer_started`, `timer_resumed`, `timer_paused`, `timer_finished`, `timer_discarded` przez `private.audit_timer_event`.
+- **Interfejs:** w stoperze osobny wiersz na sesję technika („Czynność, Imię”), cudze sesje bez przycisków, pole uzasadnienia przy zmianie czasu i w formularzu dziennika; sekcja „Czas pracy techników” (czas, liczba sesji, nakład to suma) i „Odcinki pracy” w panelu „Czasy”. Odczyt odcinków jest odporny na brak migracji.
+- **Widok `order_times`:** czas pracy to wpisy dziennika plus trwające pomiary.
+- **Testy:** jednostkowe 279, integracyjne 60, baza 561 (nowy plik: 32), E2E 125 (3 nowe: D30, dwóch techników, uzasadnienie), lint, format, build, paczka bez uwag. Testy E2E sesji używają techników innych niż Mateusz, bo D30 nie pozwala dwóm równoległym testom na trwający pomiar tego samego technika.
+- **Pozostałe zadania:** migracja `…220000` w chmurze po kopii i zgodzie; E7.
+- **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita.
+
+## 2026-12-06: E7 podsumowanie i Przebieg (lokalnie)
+
+- **Zakres:** bez migracji. Sekcja „Podsumowanie realizacji” na ekranie zlecenia (diagnoza, czas pracy z liczbą techników i sesji, wpisy dziennika, punkty notatek, komunikaty dla klienta, dokumenty), liczona z danych już pobranych na stronie (`orders/summary.ts`).
+- **Przebieg:** do `timeline.ts` doszły odcinki pomiaru (`session`: technik, czynność, czas trwania, „trwa”, „odrzucony”; czas sprzed zapisu odcinków pominięty, bo nie ma prawdziwych godzin) i usunięcie zlecenia (`deletion`, widzi je tylko admin). Odcinki są w filtrze „Prace”, usunięcie w „Zmianach”. SLA, notatki i komunikaty były już podłączone w E2 i E5.
+- **Układ:** podsumowanie stoi w głównej kolumnie pod „Zgłoszoną usterką” i akcjami, a nie nad nimi: na telefonie (375×812) przesuwało główny przycisk akcji poza pierwszy ekran i test układu to wykrył.
+- **Poprawka w trakcie:** świeża sesja bez zapisanych sekund pokazywała „brak zapisanego czasu”; teraz pokazuje czas także przy samych sesjach.
+- **Testy:** jednostkowe 284 (5 nowych), integracyjne 60, baza 561, E2E 125 (rozszerzony spec sesji: podsumowanie i odcinki w Przebiegu), lint, format, build, paczka bez uwag. Wizualnego przeglądu 1100 i 390 px w przeglądarce nie robiłem; układ sprawdza test na 375 px.
+- **Pozostałe zadania:** E8 (statystyki), E9 (testy końcowe i P0.14), migracje w chmurze po kopii i zgodzie.
+- **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita.
+
+## 2026-12-06: E8 statystyki (lokalnie)
+
+- **Zakres:** migracja `…230000`: funkcje `stats_orders(od, do)` (zlecenia przyjęte w okresie według priorytetu) i `stats_technicians(od, do)` (praca techników). Tylko odczyt, `security invoker`, wykonanie tylko `authenticated`, bez usuniętych zleceń. Bez nowych tabel.
+- **Trzy czasy osobno:** średni czas SLA (bez pauz, tylko zlecenia z zakończonym SLA), średni nakład pracy na zlecenie i średni czas od przyjęcia do zamknięcia. Przekroczenia tylko tam, gdzie ustalono limit („brak limitu” w przeciwnym razie).
+- **Technicy:** czas z wpisów dziennika z okresu (poprawiony wpis liczony raz), liczba zleceń i sesji pomiaru rozpoczętych w okresie, bez odrzuconych.
+- **Interfejs:** ekran „Statystyki” pod `/zlecenia/statystyki` z wyborem okresu (7, 30, 90 dni, rok; nieznana wartość wraca do 30 dni), odnośnik w stopce „Dziś”. Menu zostaje z pięcioma pozycjami. Widzi go każdy pracownik (decyzja właściciela z 2026-12-06). Odczyt odporny na brak migracji: ekran pokazuje, że statystyki nie są jeszcze dostępne.
+- **Testy:** jednostkowe 289 (5 nowych), integracyjne 61 (anonim bez dostępu, konto bez roli bez liczb), baza 581 (nowy plik: 20), E2E 126 (nowy spec statystyk, pracownik widzi ekran w specu ról), lint, format, build, paczka bez uwag.
+- **Pozostałe zadania:** E9 (testy końcowe i P0.14), przegląd wizualny ekranu, migracje w chmurze po kopii i zgodzie.
+- **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita.
+
+## 2026-12-06: E9 testy końcowe (lokalnie)
+
+- **Zakres:** pełny przebieg na bazie odtworzonej od zera (`supabase db reset`: wszystkie 25 migracji stosuje się czysto), konta testowe, pgTAP, jednostkowe, integracyjne, E2E na buildzie produkcyjnym, `npm audit`, lint schematu, przegląd strukturalny bezpieczeństwa, kopia i odtworzenie lokalne (T29).
+- **Nowy strażnik:** `supabase/tests/structure-security.test.sql` (6 asercji): każda tabela w `public` ma RLS, anon bez uprawnień do tabel i funkcji, każda funkcja `security definer` ma ustalony `search_path`, każdy widok jest `security_invoker`, anon bez dostępu do `private`. Każda przyszła migracja łamiąca te zasady zatrzyma testy.
+- **Poprawka kruchego testu:** `sla.test.sql` liczył zdarzenia audytu z ostatniej minuty w całej bazie, więc zatwierdzone zmiany limitów z E2E zaburzały wynik; teraz liczy tylko zdarzenia własnej transakcji.
+- **Wynik lokalny:** pgTAP 587, jednostkowe 289, integracyjne 61, E2E 126, `npm audit --omit=dev`: 0 podatności, lint schematu: tylko ostrzeżenia o niejawnych rzutowaniach literałów (istniejące funkcje `print_selection` i `record_quality_check`, bez skutku).
+- **T29 lokalnie:** kopia i odtworzenie w jednorazowym stosie: 39 pozycji zgodnych, niespójności 0, tabele bez RLS 0, uprawnienia anon 0.
+- **Chmura (Development `ggtgmkumhxteorjnngia`):** ma 11 migracji (do `audit_history`); brakuje 14: `audit_values`, `roles`, `order_note_points`, `note_print`, `account_approval`, `customer_messages`, `customer_messages_corrections`, `templates`, `order_deletion`, `release_performer`, `customer_anonymization`, `sla`, `timer_sessions`, `statistics`. Nic tam nie zmieniono.
+- **Do odbioru P0.14 brakuje (po stronie właściciela):** kopia chmury z odtworzeniem (T29, hasło bazy), zgoda na wdrożenie 14 migracji (`scripts/cloud-db-push.sh`), potem scalenie PR #4 (merge uruchamia wdrożenie kodu wymagającego tych migracji), D8 (treść), okres przechowywania z D17, wartości limitów SLA, porównanie z makietą i wydruk A4.
+- **Błąd własny w trakcie:** pierwsza kopia testowa poszła do bazy innego projektu (port 54322 to lokalna baza YoFit, mamy-serwis ma 55322). Tylko odczyt, nic w niej nie zmieniono, a kopia (w katalogu roboczym) została od razu usunięta. Powtórzone na właściwej bazie.
+- **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita.
+
+## 2026-12-06: kopia chmury i T29 (chmura Development)
+
+- **Kopia:** `scripts/cloud-backup.sh` (tylko odczyt chmury, hasło bazy wpisał właściciel po jego zresetowaniu) zapisała kopię w `~/ServiceDesk-kopie/ggtgmkumhxteorjnngia-2026-12-06-201704` (poza repozytorium).
+- **Odtworzenie:** za pierwszym razem nie przeszło z dwóch powodów po stronie platformy, nie kopii: zrzut z chmury zawiera wskazówki `SET (pg_attver=…)`, których zwykły Postgres nie zna (153 linie), a auth w chmurze jest o wersję nowszy od lokalnego stosu (dodatkowa kolumna w pustej tabeli `auth.custom_oauth_providers`). `scripts/db-restore-check.sh` pomija teraz dokładnie te linie `pg_attver` i puste bloki COPY; niczego innego.
+- **Wynik T29 (chmura): PASS**, 30 pozycji zgodnych, niespójności 0.
+- **Zmiana hasła bazy:** hasło bazy projektu zostało zresetowane przez właściciela; aplikacja go nie używa (klucze API), więc bez wpływu na Vercel.
+- **Dalej:** wdrożenie 14 migracji (`scripts/cloud-db-push.sh`, plan bez zmian, potem `TAK`), po zgodzie właściciela.
+
+## 2026-12-06: wdrożenie migracji w chmurze (T28)
+
+- **Po kopii i zgodzie właściciela** (`scripts/cloud-db-push.sh`, plan bez zmian przejrzany, potem `TAK`) zastosowano w projekcie `ggtgmkumhxteorjnngia` 14 migracji: `audit_values` … `statistics`. Historia ma teraz 25 migracji.
+- **Kontrola po wdrożeniu (tylko odczyt):** 26 tabel, żadna bez RLS; 0 uprawnień anon do tabel; 0 funkcji wykonywalnych przez anon; widok listy zleceń z `security_invoker`; dane bez zmian (2 zlecenia, 4 pracowników, 4 usługi, 1 konto).
+- **Uwaga o kolejności:** baza w chmurze jest teraz nowsza niż kod na `main` (Vercel). Starszy kod nie zna `time_reason` (D31), więc ręczny czas i zmiana zmierzonego czasu w produkcyjnej aplikacji będą odrzucane do czasu scalenia PR #4. Pozostałe ekrany `main` działają na nowej bazie.
+- **Dalej:** scalenie PR #4 (wdroży kod pasujący do bazy), potem sprawdzenie aplikacji pod adresem produkcyjnym; D8, okres przechowywania z D17, limity SLA, makieta i wydruk A4 po stronie właściciela.
+
 ## 2026-12-06: P0.14 zielone CI
 
 - **Zakres:** wynik CI i wdrożenia po pushu `1b6d338`.
@@ -342,3 +521,10 @@
 - **Problemy:** nazwa „ServiceDesk” zostaje w tytułach kart i na logowaniu (zadanie 1 planu logo: tytuły, ikony karty, płytka Miedź) oraz tło `#f6f6f4`, nowe menu i dolny pasek telefonu należą do U1.
 - **Pozostałe zadania:** zadanie 1 planu logo, U1.
 - **Stan git:** zmiany bez commita na `feature/p0-14-acceptance`.
+
+## 2026-12-06: scalenie `main` z gałęzią P0.14 (spójny wygląd)
+
+- **Zakres:** `main` ma już U1–U3, logo (`BrandLogo`) i tokeny koloru, więc w plikach kodu zostały wersje z `main`; commit `99ce7b3` (akcent, przyciski 44 px, ikony lucide w menu, `Logo`) jest w tym zakresie zastąpiony. W dokumentach zachowano obie strony.
+- **Zmienione pliki:** `IMPLEMENTATION_LOG.md`, `SECURITY.md` (sekcja „Jeszcze niezrobione” z `main`).
+- **Testy:** `npm test` 289 PASS, typecheck i `eslint src` PASS; build i e2e NOT RUN (sprawdza CI).
+- **Pozostałe zadania:** ikony w menu i przyciski 44 px można dołożyć osobno na bazie `main`.

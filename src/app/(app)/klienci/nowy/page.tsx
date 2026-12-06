@@ -9,7 +9,7 @@ export default function NewCustomerPage() {
   return (
     <section>
       <Link href="/klienci" className="text-sm underline">
-        ← Baza klientów
+        ← Klienci
       </Link>
       <h1 className="mt-2 text-2xl font-semibold">Nowy klient</h1>
       <CustomerForm

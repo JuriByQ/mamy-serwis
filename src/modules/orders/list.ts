@@ -1,9 +1,10 @@
-import { requireAdmin } from "@/lib/auth/require-admin";
+import { requireStaff } from "@/lib/auth/require-staff";
 import { createClient } from "@/lib/supabase/server";
 import type { DeviceType } from "@/modules/devices/options";
 import type { Filters } from "./filters";
 import { searchArgs } from "./search";
 import { CLOSED, NEVER_OVERDUE, todayInWarsaw, type OrderStatus, type Priority } from "./status";
+import { attentionFilter, inProgressFilter } from "./views";
 
 export type OrderRow = {
   id: string;
@@ -24,7 +25,7 @@ export const LIST_LIMIT = 100;
 const inList = (values: readonly string[]) => `(${values.join(",")})`;
 
 async function connect() {
-  await requireAdmin();
+  await requireStaff();
   return createClient();
 }
 
@@ -59,6 +60,22 @@ function build(
       break;
     case "przeterminowane":
       request = request.lt("due_date", today).not("status", "in", inList(NEVER_OVERDUE));
+      break;
+    case "diagnostyka":
+      request = request.in("status", ["waiting_diagnostics", "diagnostics"]);
+      break;
+    case "odbior":
+      request = request.eq("status", "ready_for_pickup");
+      break;
+    case "reakcja":
+      request = request.not("status", "in", inList(CLOSED)).or(attentionFilter(today));
+      break;
+    case "wtoku":
+      request = request
+        .not("status", "in", inList(CLOSED))
+        .not("assigned_technician", "is", null)
+        .neq("priority", "urgent")
+        .or(inProgressFilter(today));
       break;
     case "zwrot":
       request = request.in("status", ["cancelled", "uneconomical"]).eq("released", false);

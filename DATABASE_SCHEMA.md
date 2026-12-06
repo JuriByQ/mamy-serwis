@@ -1,13 +1,23 @@
 # Schemat bazy
 
-Stan po P0.13 (lokalnie). Źródło prawdy: `supabase/migrations/`.
+Stan po E9 (25 migracji, lokalnie i w chmurze). Źródło prawdy: `supabase/migrations/`.
 
 ## Tabele
 
 | Tabela | Zawartość | Najważniejsze ograniczenia |
 |---|---|---|
 | `customers` | klienci | wymagane co najmniej jedno z: imię, nazwisko, telefon, e-mail (D20); `phone_normalized` istnieje razem z `phone`, 3–15 cyfr, **nieunikalny** |
-| `employees` | pracownicy; startowo Wiktor, Łukasz, Kuba, Mateusz | nazwa unikalna bez względu na wielkość liter, `is_active` zamiast usuwania |
+| `order_note_points` | punkty notatek serwisu przy czynnościach zlecenia (E2a); tylko dopisywanie i jednorazowe wycofanie, klucz idempotencji, audyt `note_point_added`/`note_point_withdrawn` | treść 1–300 znaków, wybrane punkty trafiają do migawki wydruku |
+| `order_customer_messages` | komunikaty dla klienta (E2b): szkic, publikacja, wycofanie; poprawka to nowy wiersz (`corrects_id`), jedna aktywna poprawka naraz; audyt `customer_message_added/published/withdrawn` | treść 1–600 znaków, tylko opublikowane i niewycofane wybiera się na wydruk |
+| `template_categories`, `templates` | szablony tekstów (E3): pięć kategorii (czynności serwisowe, diagnostyka, komunikaty dla klienta, notatki wewnętrzne, zalecenia); szablon ma nazwę 1–80, treść 1–1000, widoczność `visibility` (`internal`/`public`), `is_active`, autora i daty; zapis tylko `save_template` i `set_template_active`, bez usuwania; audyt `template_created/changed/active_changed` | nazwa unikalna w kategorii bez względu na wielkość liter; komunikaty dla klienta zawsze `public`, notatki wewnętrzne zawsze `internal` (wyzwalacz) |
+| `service_orders` (E4) | do zlecenia dochodzą `deleted_at`, `deleted_by`, `deletion_reason` (1–500 znaków, razem albo wcale), `restored_at`; usunięcie i przywrócenie wyłącznie `delete_order` i `restore_order` (tylko admin); `order_list` pomija usunięte, `deleted_order_list` je pokazuje adminowi; fizyczne `DELETE` i `TRUNCATE` zablokowane; usunięte zlecenie jest zamrożone (wyzwalacze `a_reject_deleted`, błąd `SD006`); audyt `order_deleted`/`order_restored` | trwający pomiar czasu blokuje usunięcie (`SD005`) |
+| `order_sla_pauses` | pauzy SLA (E5, D28): powód `waiting_customer`/`waiting_parts`, `paused_at`, `resumed_at`, kto zaczął i kto wznowił; uzupełniane wyzwalaczem `track_sla_pause` na `order_status_history`; backfill z historii w migracji | jedna otwarta pauza na zlecenie (unikalny indeks), zmiana tylko zamknięcia, bez usuwania |
+| `work_timer_segments` | odcinki pracy sesji (E6, D30): `timer_id`, `employee_id`, `started_at`, `ended_at`, `source` (`timer` albo `historical` dla czasu sprzed zapisu odcinków); uzupełnienie z istniejących timerów w migracji | jeden trwający odcinek na pracownika i na sesję (unikalne indeksy częściowe), zmiana tylko zamknięcia, odczyt: pracownicy |
+| `stats_orders(od, do)`, `stats_technicians(od, do)` (funkcje) | statystyki E8: zlecenia przyjęte w okresie według priorytetu (SLA, nakład, czas kalendarzowy osobno, przekroczenia tylko przy ustalonym limicie) i praca techników (czas z dziennika, zlecenia, sesje bez odrzuconych); tylko odczyt | `security invoker`, czyli zasady odczytu zleceń i dziennika; bez usuniętych zleceń; wykonanie tylko `authenticated` |
+| `sla_limits` | limity SLA w godzinach dla `normal`, `high`, `urgent` (E5); początkowo bez wartości | 1–8760 albo brak; zmiana tylko `set_sla_limit` (admin); odczyt: każdy pracownik |
+| `order_times` (widok) | trzy czasy zlecenia osobno: kalendarzowy, pracy (dziennik) i SLA bez pauz, plus limit i przekroczenie (puste bez limitu) | `security_invoker`, czyli zasady odczytu zleceń |
+| `order_deletions` | historia usunięć z powodem, także po przywróceniu (E4); odczyt tylko admin, bez zmian poza jednorazowym przywróceniem | powód 1–500 znaków |
+| `employees` | pracownicy; startowo Wiktor, Łukasz, Kuba, Mateusz; `user_id` wiąże konto (unikalne, opcjonalne) | nazwa unikalna bez względu na wielkość liter, `is_active` zamiast usuwania |
 | `service_orders` | zlecenia | unikalne `order_number` (format `serwis234628/RRRR/MM/00001`) i `idempotency_key`; numer, dane utworzenia i przyjęcia niezmienne; `priority` domyślnie `normal`, `due_date` opcjonalny (D13) |
 | `devices` | urządzenie zlecenia | jedno na zlecenie; `data_policy` wymagane, bez wartości domyślnej; `damage` i `accessories` tylko z listy typu (D14), do tego pola „inne”; brak pola na hasło lub PIN |
 | `service_catalog` | katalog usług: `repair`, `upgrade`, `pc_build`, `data_recovery` | unikalny `code`; nieaktywnej usługi nie można dodać do zlecenia |
@@ -16,7 +26,8 @@ Stan po P0.13 (lokalnie). Źródło prawdy: `supabase/migrations/`.
 | `monthly_counters` | licznik numeracji | klucz (rok, miesiąc) |
 | `order_status_history` | historia statusów | anulowanie wymaga uzasadnienia; tylko dopisywanie |
 | `order_assignments` | przypisania techników | najwyżej jedno aktywne; wpis można tylko raz zamknąć |
-| `audit_logs` | audyt | tylko dopisywanie |
+| `audit_logs` | audyt: autor, akcja, nazwane zdarzenia (`events`), nazwy zmienionych kolumn i wartości danych nieosobowych (D35) | tylko dopisywanie |
+| `customer_history` | stare i nowe wartości danych klienta (D35) | jedyna zmiana to anonimizacja; bez usuwania |
 | `diagnostics` | diagnostyka | technik i wynik wymagane, opisy mogą być puste (D21); tylko dopisywanie; korekta to nowy wpis z `corrects_id` |
 | `work_logs` | wykonane prace | pracownik, rodzaj i notatka wymagane, `minutes` dodatnie albo puste (D23); tylko dopisywanie; korekta to nowy wpis z `corrects_id` |
 | `work_timers` | pomiary stoperem (D25) | jeden otwarty na zlecenie i czynność; zmierzone sekundy; zamknięty z wpisem dziennika albo odrzucony, potem niezmienny; bez usuwania |
@@ -43,18 +54,25 @@ Stan po P0.13 (lokalnie). Źródło prawdy: `supabase/migrations/`.
 | Rola | Odczyt | Dodawanie i edycja | Usuwanie |
 |---|---|---|---|
 | `anon` | brak | brak | brak |
-| `authenticated` bez roli admina | zero wierszy | brak | brak |
+| `authenticated` bez roli admina lub pracownika | zero wierszy | brak | brak |
+| `authenticated` z `app_metadata.role = "employee"` | wszystkie tabele poza `audit_logs` i `customer_history` | `customers` | brak |
 | `authenticated` z `app_metadata.role = "admin"` | wszystkie tabele | `customers`, `employees`, `service_catalog` | brak |
 
 Zapisy do pozostałych tabel idą przez funkcje PostgreSQL; kolejne dojdą w swoich etapach. Nowe tabele i funkcje tworzone przez `postgres` nie dostają domyślnie uprawnień dla `anon` ani `authenticated`; każdy `grant` trzeba dodać jawnie.
 
 ## Funkcje dostępne przez Data API
 
-Funkcje zapisujące są `security definer` z pustym `search_path`, sprawdzają `auth.uid()` i rolę admina, a `execute` ma tylko `authenticated`.
+Funkcje zapisujące są `security definer` z pustym `search_path`, sprawdzają `auth.uid()` i rolę admina lub pracownika (`is_staff()`), a `execute` ma tylko `authenticated`.
 
 | Funkcja | Działanie |
 |---|---|
 | `create_service_order(p_idempotency_key uuid, p_payload jsonb)` → `order_id`, `order_number` | w jednej transakcji: klient (istniejący lub nowy), numer, zlecenie, urządzenie, usługi, historia, przypisanie, części i dokument przyjęcia; audyt robią wyzwalacze |
+| `list_accounts()` → `user_id, email, role, confirmed, employee_id` | tylko administrator; konta do wyboru w Ustawieniach (także samodzielnie zarejestrowane, bez roli) |
+| `assign_employee_account(p_employee_id uuid, p_user_id uuid)` | tylko administrator; wiąże konto z aktywnym profilem bez konta, wymaga potwierdzonego adresu, nadaje rolę `employee` kontu bez roli (inne role bez zmian), audyt `account_linked` bez adresu e-mail |
+| `add_note_point(p_order_id uuid, p_activity work_activity, p_body text, p_key uuid)` → `uuid` | punkt notatki do czynności; idempotentny po kluczu; zlecenie zamknięte odrzucone (SD002) |
+| `withdraw_note_point(p_point_id uuid)` | jednorazowe wycofanie punktu notatki (historia nie jest kasowana) |
+| `add_customer_message(p_order_id, p_body, p_corrects_id, p_key)` → `uuid` | szkic lub poprawka; idempotentny po kluczu; zamknięte zlecenie odrzucone (SD002) |
+| `publish_customer_message(p_id)` / `withdraw_customer_message(p_id)` | publikacja (wycofuje poprzednią opublikowaną wersję) i wycofanie z historią |
 | `record_quality_check(p_order_id uuid, p_payload jsonb)` → `order_status` | tylko w `quality_check`; zaliczona daje `ready_for_pickup`, niezaliczona `in_progress` |
 | `release_order(p_order_id uuid, p_payload jsonb)` → id dokumentu | z `ready_for_pickup` zapisuje wydanie i `completed`; z `cancelled` i `uneconomical` zapisuje zwrot bez zmiany statusu (D11); od razu wystawia dokument wydania |
 | `record_diagnostic(p_order_id uuid, p_payload jsonb)` → id raportu | tylko w otwartym zleceniu (D22); korekta wyłącznie ostatniego raportu; nie zmienia statusu |
@@ -95,7 +113,8 @@ Numer: `private.next_order_number()` zwiększa `monthly_counters` jednym `insert
 
 | Funkcja | Rola |
 |---|---|
-| `is_admin()` | sprawdza rolę w tokenie; jedyna wykonywalna dla `authenticated` |
+| `is_admin()`, `is_staff()` | sprawdzają rolę w tokenie (`admin`; `admin` lub `employee`); jedyne wykonywalne dla `authenticated` |
+| `current_employee_id()`, `require_performer(uuid)` | D34: aktywny profil zalogowanego konta; odmowa (`42501`), gdy pracownik wskazuje cudzy profil |
 | `reject_change()` | blokuje `update`, `delete`, `truncate` tabel historycznych |
 | `guard_assignment()`, `guard_order()`, `touch_updated_at()` | niezmienność przypisań i numeru, `updated_at` |
 | `require_active_employee()` | D3: nieaktywnego pracownika nie można wskazać w nowym zleceniu, przypisaniu, diagnostyce ani pracy; stare wpisy zostają |
@@ -104,7 +123,13 @@ Numer: `private.next_order_number()` zwiększa `monthly_counters` jednym `insert
 | `print_selection(uuid, jsonb)` | sprawdza wybór treści i dokłada do kopii tylko zaznaczone pola; bez `execute` dla ról API |
 | `next_order_number(timestamptz)` | numer z licznika miesięcznego; bez `execute` dla ról API |
 | `require_active_service()` | blokuje nieaktywną usługę w `order_services` |
-| `write_audit()` | `security definer`, pusty `search_path`; zapisuje autora, akcję, tabelę, identyfikator i **nazwy** zmienionych kolumn, nigdy wartości |
+| `write_audit()` | `security definer`, pusty `search_path`; zapisuje autora, akcję, tabelę, identyfikator, zdarzenia i nazwy zmienionych kolumn; stare i nowe wartości tylko dla kolumn z `audited_values()` |
+| `audited_values(text)`, `audit_events(text, text, text[])` | lista kolumn nieosobowych i nazwy zdarzeń; nowa kolumna domyślnie bez wartości |
+| `write_customer_history()`, `guard_customer_history()`, `redacted(jsonb)` | historia danych klienta i jej ochrona |
+| `anonymize_customer_history(uuid)` | usuwa wartości z historii jednego klienta; tylko właściciel bazy (`select private.anonymize_customer_history('<id>');`) |
+| `anonymize_customer(uuid, text)` (public) | D17: tylko admin, powód wymagany, bez otwartych zleceń; czyści kartę, historię, migawki dokumentów i `order_releases.recipient_name`; zdarzenie `customer_anonymized` |
+| `scrub_snapshot(jsonb)`, `anon_name()`, `guard_document_anonymization()`, `guard_release_anonymization()`, `reject_anonymized_customer()` | jedyna dozwolona zmiana `documents` i `order_releases` to anonimizacja; zanonimizowana karta jest zamrożona (SD002) |
+| `order_history_time()` | wpis historii statusów zawsze ma czas późniejszy niż poprzedni tego zlecenia |
 
 ## Kontrola spójności (P0.13)
 
@@ -124,4 +149,4 @@ Pusty wynik oznacza, że status zgadza się z historią, technik z aktywnym przy
 
 ## Sprawdzanie
 
-`npm run test:db` (pgTAP, 234 asercje) i `npm run test:integration`. Zmiany schematu tylko nową migracją: `supabase migration new <nazwa> < /dev/null`, potem `supabase migration up`.
+`npm run test:db` (pgTAP, 268 asercji) i `npm run test:integration`. Zmiany schematu tylko nową migracją: `supabase migration new <nazwa> < /dev/null`, potem `supabase migration up`.

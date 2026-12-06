@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth/require-admin";
+import { requireStaff } from "@/lib/auth/require-staff";
 import { logError } from "@/lib/log-error";
 import { createClient } from "@/lib/supabase/server";
 import { needsReason, offered, STATUS_LABELS, type OrderStatus } from "./status";
@@ -15,7 +16,6 @@ const FAILED = "Nie udało się zapisać. Spróbuj ponownie.";
 function refresh(id: string) {
   revalidatePath(`/zlecenia/${id}`);
   revalidatePath("/zlecenia");
-  revalidatePath("/kolejki");
   revalidatePath("/");
 }
 
@@ -25,7 +25,7 @@ export async function changeStatus(
   _previous: FormResult,
   formData: FormData,
 ): Promise<FormResult> {
-  await requireAdmin();
+  await requireStaff();
   const to = status.safeParse(formData.get("to"));
   if (!to.success) return { error: "Wybierz nowy status." };
   const input = z
@@ -52,7 +52,7 @@ export async function changeStatus(
     const messages: Record<string, string> = {
       SD002: "Takie przejście nie jest dozwolone.",
       SD003: "Status zmienił się w międzyczasie. Odśwież stronę.",
-      SD005: "Najpierw zakończ albo odrzuć pomiar czasu (sekcja „Stoper”).",
+      SD005: "Najpierw zakończ albo odrzuć pomiar czasu w stoperze.",
       SD004:
         to.data === "quality_check"
           ? "Najpierw dodaj raport z wynikiem „Nie stwierdzono usterki”."
@@ -69,7 +69,7 @@ export async function setTechnician(
   _previous: FormResult,
   formData: FormData,
 ): Promise<FormResult> {
-  await requireAdmin();
+  await requireStaff();
   const input = z
     .object({ orderId: z.guid(), technician: z.union([z.literal(""), z.guid()]) })
     .safeParse({ orderId, technician: formData.get("technician") });
@@ -87,6 +87,97 @@ export async function setTechnician(
       SD002: "Zlecenie zmieniło się w międzyczasie. Odśwież stronę.",
     };
     return { error: messages[error.code] ?? FAILED };
+  }
+  refresh(input.data.orderId);
+  return { saved: true };
+}
+
+const reasonSchema = z
+  .string()
+  .trim()
+  .min(1, "Podaj powód usunięcia.")
+  .max(500, "Powód: do 500 znaków.");
+
+/** Usuwa zlecenie logicznie: tylko admin, z powodem; trwający pomiar czasu blokuje. */
+export async function deleteOrder(
+  orderId: string,
+  _previous: FormResult,
+  formData: FormData,
+): Promise<FormResult> {
+  await requireAdmin();
+  const input = z
+    .object({ orderId: z.guid(), reason: reasonSchema })
+    .safeParse({ orderId, reason: String(formData.get("reason") ?? "") });
+  if (!input.success) return { error: input.error.issues[0]!.message };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("delete_order", {
+    p_order_id: input.data.orderId,
+    p_reason: input.data.reason,
+  });
+  if (error) {
+    logError("delete_order", error);
+    const messages: Record<string, string> = {
+      SD005: "Najpierw zakończ albo odrzuć pomiar czasu w stoperze.",
+      SD002: "Zlecenie jest już usunięte albo go nie ma. Odśwież stronę.",
+    };
+    return { error: messages[error.code] ?? FAILED };
+  }
+  refresh(input.data.orderId);
+  revalidatePath("/zlecenia/usuniete");
+  return { saved: true };
+}
+
+/** Przywraca usunięte zlecenie z tym samym numerem i historią: tylko admin. */
+export async function restoreOrder(orderId: string): Promise<FormResult> {
+  await requireAdmin();
+  const id = z.guid().safeParse(orderId);
+  if (!id.success) return { error: FAILED };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("restore_order", { p_order_id: id.data });
+  if (error) {
+    logError("restore_order", error);
+    return { error: error.code === "SD002" ? "To zlecenie nie jest usunięte." : FAILED };
+  }
+  refresh(id.data);
+  revalidatePath("/zlecenia/usuniete");
+  return { saved: true };
+}
+
+const detailsSchema = z.object({
+  orderId: z.guid(),
+  priority: z.enum(["normal", "high", "urgent"], { error: "Wybierz priorytet." }),
+  due_date: z.union([z.literal(""), z.iso.date("Podaj poprawną datę.")]),
+});
+
+/** Termin i priorytet otwartego zlecenia: pracownik i admin. */
+export async function updateOrderDetails(
+  orderId: string,
+  _previous: FormResult,
+  formData: FormData,
+): Promise<FormResult> {
+  await requireStaff();
+  const input = detailsSchema.safeParse({
+    orderId,
+    priority: formData.get("priority"),
+    due_date: String(formData.get("due_date") ?? ""),
+  });
+  if (!input.success) return { error: input.error.issues[0]!.message };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("update_order_details", {
+    p_order_id: input.data.orderId,
+    p_priority: input.data.priority,
+    p_due_date: (input.data.due_date || null) as string,
+  });
+  if (error) {
+    logError("update_order_details", error);
+    return {
+      error:
+        error.code === "SD002" || error.code === "SD006"
+          ? "Tego zlecenia nie można już zmienić. Odśwież stronę."
+          : FAILED,
+    };
   }
   refresh(input.data.orderId);
   return { saved: true };

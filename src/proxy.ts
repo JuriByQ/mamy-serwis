@@ -1,9 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { isAdmin } from "@/lib/auth/is-admin";
+import { isStaff } from "@/lib/auth/roles";
 import { supabaseEnv } from "@/lib/supabase/env";
 
 const LOGIN_PATH = "/logowanie";
+// Strony dostępne bez konta z rolą: logowanie i samodzielna rejestracja.
+const OPEN_PATHS = [LOGIN_PATH, "/rejestracja"];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -28,7 +30,7 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (request.nextUrl.pathname === LOGIN_PATH || isAdmin(user)) return response;
+  if (OPEN_PATHS.includes(request.nextUrl.pathname) || isStaff(user)) return response;
 
   const redirect = NextResponse.redirect(new URL(LOGIN_PATH, request.url));
   for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
@@ -36,5 +38,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  // Ikony muszą być widoczne przed zalogowaniem; `$` nie otwiera adresów o podobnym początku.
+  matcher: ["/((?!_next/static|_next/image|favicon\\.ico$|icon\\.svg$|apple-icon\\.png$).*)"],
 };

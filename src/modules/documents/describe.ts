@@ -42,7 +42,14 @@ export type Snapshot = {
   /** D24, tylko wydanie: wybrane kroki z dziennika. Starsze dokumenty nie mają tych pól. */
   work?: { activity: Activity; description?: string; minutes?: number }[];
   diagnosis?: { findings?: string; recommendations?: string };
+  /** U4: zaznaczone notatki czynności (treść punktów). Starsze dokumenty nie mają tego pola. */
+  notes?: { activity: Activity; points: string[] }[];
+  /** E2b: opublikowane komunikaty dla klienta wybrane na wydruk. */
+  messages?: string[];
 };
+
+export const NOTES_TITLE = "Notatki serwisu";
+export const MESSAGES_TITLE = "Informacje dla klienta";
 
 const when = new Intl.DateTimeFormat("pl-PL", {
   dateStyle: "medium",
@@ -93,7 +100,7 @@ function intake(snapshot: Snapshot): Section[] {
   return sections;
 }
 
-function chosen({ work = [], diagnosis = {} }: Snapshot): Section[] {
+function chosen({ work = [], diagnosis = {}, notes = [], messages = [] }: Snapshot): Section[] {
   const steps: [string, string][] = work.map((step) => [
     ACTIVITIES[step.activity],
     [step.description, step.minutes && `Czas: ${formatMinutes(step.minutes)}`]
@@ -104,9 +111,18 @@ function chosen({ work = [], diagnosis = {} }: Snapshot): Section[] {
     ["Ustalenia", diagnosis.findings],
     ["Rekomendacje", diagnosis.recommendations],
   ]);
+  const written: [string, string][] = notes.map((note) => [
+    ACTIVITIES[note.activity],
+    note.points.map((point) => `• ${point}`).join("\n"),
+  ]);
   return [
     { title: "Diagnoza", rows: findings },
     { title: "Wykonane prace", rows: steps },
+    { title: NOTES_TITLE, rows: written },
+    {
+      title: MESSAGES_TITLE,
+      rows: messages.map((message): [string, string] => ["Komunikat", message]),
+    },
   ].filter((section) => section.rows.length > 0);
 }
 

@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 import { ADMIN_STATE } from "./e2e/helpers";
 
-const PORT = 3100;
+const PORT = Number(process.env.E2E_PORT ?? 3100);
 
 export default defineConfig({
   testDir: "./e2e",
@@ -9,11 +9,11 @@ export default defineConfig({
   use: { baseURL: `http://localhost:${PORT}`, locale: "pl-PL", timezoneId: "Europe/Warsaw" },
   projects: [
     { name: "setup", testMatch: /auth\.setup\.ts/ },
-    { name: "auth", testMatch: /auth\.spec\.ts/, use: { ...devices["Desktop Chrome"] } },
+    { name: "auth", testMatch: /(auth|roles)\.spec\.ts/, use: { ...devices["Desktop Chrome"] } },
     {
       name: "app",
       testMatch:
-        /(layout|customers|employees|intake|orders|workflow|documents|diagnostics|work-logs|timer|history)\.spec\.ts/,
+        /(layout|customers|employees|intake|orders|orders-views|order-screen|workflow|documents|diagnostics|work-logs|timer|sessions|stats|history|notes|messages|templates|deletion|anonymization|sla)\.spec\.ts/,
       dependencies: ["setup"],
       use: { ...devices["Desktop Chrome"], storageState: ADMIN_STATE },
     },

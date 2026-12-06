@@ -4,9 +4,14 @@ export const VIEWS = {
   dzis: "Przyjęte dzisiaj",
   miesiac: "Przyjęte w miesiącu",
   otwarte: "Otwarte",
-  nieprzypisane: "Nieprzypisane",
-  przeterminowane: "Przeterminowane",
+  nieprzypisane: "Bez technika",
+  przeterminowane: "Po terminie",
+  diagnostyka: "Diagnostyka",
+  odbior: "Do odbioru",
   zwrot: "Do zwrotu",
+  wszystkie: "Wszystkie",
+  reakcja: "Wymaga reakcji",
+  wtoku: "W toku",
 } as const;
 export type View = keyof typeof VIEWS;
 

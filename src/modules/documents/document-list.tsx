@@ -14,7 +14,7 @@ export function DocumentList({ documents }: { documents: Item[] }) {
     return <p className="text-muted-foreground">Nie ma jeszcze dokumentów.</p>;
   }
   return (
-    <ul className="divide-y rounded-md border">
+    <ul className="bg-card divide-y rounded-xl border">
       {documents.map((document) => (
         <li key={document.id}>
           <Link

@@ -19,4 +19,11 @@ export const workLogSchema = z.object({
     .pipe(z.number().min(1, MINUTES).max(100000, MINUTES).optional())
     .optional(),
   corrects_id: z.guid().optional(),
+  /** D31: czas wpisany ręcznie albo zmieniony wymaga uzasadnienia; baza pilnuje, kiedy. */
+  time_reason: z
+    .string()
+    .trim()
+    .max(500, "Uzasadnienie: do 500 znaków.")
+    .transform((value) => value || undefined)
+    .optional(),
 });

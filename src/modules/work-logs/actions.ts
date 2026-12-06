@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/auth/require-admin";
+import { requireStaff } from "@/lib/auth/require-staff";
 import { logError } from "@/lib/log-error";
 import { createClient } from "@/lib/supabase/server";
 import { workLogSchema } from "./schema";
@@ -16,7 +16,7 @@ export async function addWorkLog(
   _previous: FormResult,
   formData: FormData,
 ): Promise<FormResult> {
-  await requireAdmin();
+  await requireStaff();
   if (!z.guid().safeParse(orderId).success) return { error: FAILED };
   const parsed = workLogSchema.safeParse({
     employee_id: formData.get("employee_id"),
@@ -24,6 +24,7 @@ export async function addWorkLog(
     description: String(formData.get("description") ?? ""),
     minutes: String(formData.get("minutes") ?? ""),
     corrects_id: String(formData.get("corrects_id") ?? "") || undefined,
+    time_reason: String(formData.get("time_reason") ?? ""),
   });
   if (!parsed.success) {
     return { error: parsed.error.issues.map((issue) => issue.message).join(" ") };
@@ -40,9 +41,12 @@ export async function addWorkLog(
       SD002: "Zlecenie zmieniło się w międzyczasie. Odśwież stronę.",
       P0001: "Wybrany pracownik jest już nieaktywny. Odśwież stronę.",
     };
+    if (error.code === "SD002" && error.message.includes("uzasadnienia")) {
+      return { error: error.message };
+    }
     return { error: messages[error.code] ?? FAILED };
   }
   revalidatePath(`/zlecenia/${orderId}`);
-  revalidatePath("/dziennik");
+  revalidatePath("/zlecenia");
   return { saved: true };
 }

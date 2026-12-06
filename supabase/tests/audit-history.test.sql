@@ -57,7 +57,7 @@ select is(pg_temp.trail(), 'work_logs:insert', 'audyt: wpis dziennika');
 select pg_temp.mark();
 create temp table t as select start_timer((select a from o), 'testing', '00000000-0000-0000-0000-0000000000e1') as id;
 grant select on t to authenticated;
-select is(pg_temp.trail(), 'work_timers:insert', 'audyt: start stopera');
+select is(pg_temp.trail(), 'work_timers:insert work_timers:update', 'audyt: start stopera (wiersz i zdarzenie)');
 select pg_temp.mark();
 select pause_timer((select id from t));
 select is(pg_temp.trail(), 'work_timers:update', 'audyt: pauza');

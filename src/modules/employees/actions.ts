@@ -71,3 +71,50 @@ export async function updateEmployee(
   revalidatePath("/ustawienia");
   return { name: data.name };
 }
+
+export type AccountState = { error?: string; done?: string };
+
+/** Zatwierdza konto i wiąże je z profilem; konto bez roli dostaje rolę pracownika. */
+export async function assignEmployeeAccount(
+  id: string,
+  _previous: AccountState,
+  formData: FormData,
+): Promise<AccountState> {
+  await requireAdmin();
+  const parsed = z
+    .object({ id: z.guid(), user: z.guid("Wybierz konto z listy.") })
+    .safeParse({ id, user: String(formData.get("user") ?? "") });
+  if (!parsed.success) return { error: parsed.error.issues[0]!.message };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("assign_employee_account", {
+    p_employee_id: parsed.data.id,
+    p_user_id: parsed.data.user,
+  });
+  if (error) {
+    logError("employees.assign", error);
+    if (error.code === "23505")
+      return { error: "To konto jest już powiązane z innym pracownikiem." };
+    if (error.code === "SD002") return { error: error.message };
+    return { error: SAVE_FAILED };
+  }
+  revalidatePath("/ustawienia");
+  return { done: "Konto powiązane. Zmiana roli działa od następnego logowania." };
+}
+
+export async function unlinkEmployeeAccount(id: string): Promise<AccountState> {
+  await requireAdmin();
+  const parsed = z.guid().safeParse(id);
+  if (!parsed.success) return { error: SAVE_FAILED };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("link_employee_account", {
+    p_employee_id: parsed.data,
+    p_email: null,
+  });
+  if (error) {
+    logError("employees.unlink", error);
+    return { error: SAVE_FAILED };
+  }
+  revalidatePath("/ustawienia");
+  return { done: "Konto odłączone." };
+}

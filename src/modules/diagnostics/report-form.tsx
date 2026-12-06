@@ -4,6 +4,7 @@ import { cn } from "cn";
 import { startTransition, useActionState, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { field } from "@/lib/field";
+import { TemplatePicker } from "@/modules/templates/template-picker";
 import { addReport, type FormResult } from "./actions";
 import { RESULTS, TEXTS, type Report } from "./results";
 
@@ -14,16 +15,19 @@ export function ReportForm({
   employees,
   technician,
   latest,
+  correct = false,
 }: {
   orderId: string;
   employees: { id: string; name: string }[];
   /** Przypisany technik jako podpowiedź. */
   technician: string;
   latest: Report | undefined;
+  /** Formularz otwarty przyciskiem „Popraw”. */
+  correct?: boolean;
 }) {
   const [state, run, pending] = useActionState(addReport.bind(null, orderId), {} as FormResult);
   // Pamiętamy, który raport poprawiamy: po zapisie pole samo się odznacza.
-  const [corrected, setCorrected] = useState("");
+  const [corrected, setCorrected] = useState(correct && latest ? latest.id : "");
   const source = latest && corrected === latest.id ? latest : undefined;
 
   // `onSubmit` zamiast `action`, żeby błąd nie czyścił pól.
@@ -79,16 +83,19 @@ export function ReportForm({
             </label>
           </div>
           {TEXTS.map(([name, text]) => (
-            <label key={name} className={label}>
-              {text}
-              <textarea
-                className={cn(field, "py-2")}
-                name={name}
-                rows={2}
-                maxLength={4000}
-                defaultValue={source?.[name] ?? ""}
-              />
-            </label>
+            <div key={name}>
+              <label className={label}>
+                {text}
+                <textarea
+                  className={cn(field, "py-2")}
+                  name={name}
+                  rows={2}
+                  maxLength={4000}
+                  defaultValue={source?.[name] ?? ""}
+                />
+              </label>
+              <TemplatePicker name={name} categories={["diagnostics", "recommendations"]} />
+            </div>
           ))}
         </div>
         <p className="text-muted-foreground text-sm">
