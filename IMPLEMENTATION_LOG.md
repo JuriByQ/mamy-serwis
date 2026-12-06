@@ -305,3 +305,40 @@
 - **Problemy:** na wolniejszej maszynie CI test nacisnął Ctrl/Cmd+K, zanim uruchomiły się skrypty strony; test ponawia teraz skrót. Aplikacja bez zmian.
 - **Pozostałe zadania:** push poprawki i zielone CI, kopia chmury (T29), ekrany w podglądzie po zalogowaniu, produkcja (D8 i D17 przed prawdziwymi klientami).
 - **Stan git:** commit i push poprawki na `feature/p0-14-acceptance` za zgodą właściciela.
+
+## 2026-12-06: P0.14 zielone CI
+
+- **Zakres:** wynik CI i wdrożenia po pushu `1b6d338`.
+- **Zmienione pliki:** `TEST_REPORT.md`, `SERVICEDESK_ROADMAP.md`, ten dziennik.
+- **Testy:** CI na GitHubie PASS, oba wdrożenia Vercel `success`.
+- **Pozostałe zadania:** kopia chmury (T29), ekrany w podglądzie po zalogowaniu, produkcja (D8 i D17 przed prawdziwymi klientami).
+- **Stan git:** te notatki bez commita.
+
+## 2026-12-06: P0.14 kopia chmury pominięta
+
+- **Zakres:** właściciel zdecydował nie robić teraz kopii bazy w chmurze. `scripts/cloud-url.sh` przyjmuje adres bez hasła z `CLOUD_DB_URI`; hasło nadal wpisuje właściciel.
+- **Zmienione pliki:** `scripts/cloud-url.sh`, `TEST_REPORT.md`, `SERVICEDESK_ROADMAP.md`, `SECURITY.md`, ten dziennik.
+- **Testy:** składnia i odmowa dla obcego projektu oraz portu 6543 PASS; kopia chmury NOT RUN.
+- **Problemy:** brak sprawdzonej kopii chmury; D39 wymaga jej przed pierwszą migracją rozszerzenia w chmurze.
+- **Pozostałe zadania:** ekrany w podglądzie po zalogowaniu, produkcja (D8 i D17 przed prawdziwymi klientami).
+- **Stan git:** bez commita.
+
+## 2026-12-06: P0.14 ekrany w podglądzie (odczyt)
+
+- **Decyzje właściciela:** zgoda na sprawdzenie podglądu; właściciel sam się zalogował.
+- **Zakres:** przegląd wdrożenia commita `1b6d338` na bazie Development, bez zapisywania danych.
+- **Zmienione pliki:** `TEST_REPORT.md`, `SERVICEDESK_ROADMAP.md`, ten dziennik.
+- **Testy:** patrz `TEST_REPORT.md`.
+- **Problemy:** błędów aplikacji nie stwierdzono; znane wady układu opisuje `docs/superpowers/specs/2026-12-06-przebudowa-ux-design.md`.
+- **Pozostałe zadania:** zapisy w podglądzie, kopia chmury (T29), produkcja (D8 i D17 przed prawdziwymi klientami).
+- **Stan git:** bez commita.
+
+## 2026-12-06: spójny wygląd: akcent, ikony, przyciski, znak C
+
+- **Decyzje właściciela:** zatwierdzony projekt „Mamy Serwis – spójny design” (tablice System wizualny, Dziś komputer, Dziś telefon); zgoda na wdrożenie.
+- **Zakres:** `--primary`, `--ring` i tokeny paska bocznego z grafitu na `#2f5bea` (jasny i ciemny motyw); domyślny przycisk 44 px (`sm` 36, `lg` 48, `icon` 44), promień 9 px, ikony 20 px; ikony lucide w menu (10 pozycji), w „Menu”, „Wyloguj się”, „Pauza” i „Play”; aktywna pozycja menu: jasny akcent z niebieskim tekstem; komponent `Logo` (znak C + napis „mamyserwis”) w nagłówku menu zamiast „ServiceDesk”.
+- **Zmienione pliki:** `src/app/globals.css`, `src/components/{logo,sidebar-nav,app-shell}.tsx`, `src/components/ui/button.tsx`, `src/modules/work-logs/stopwatch.tsx`, ten dziennik.
+- **Testy:** `npm test` 123 PASS, typecheck PASS, `eslint src` PASS, build PASS, e2e `layout auth timer` 31 PASS. Podgląd wizualny w przeglądarce i `simplify` NOT RUN.
+- **Problemy:** nazwa „ServiceDesk” zostaje w tytułach kart i na logowaniu (zadanie 1 planu logo: tytuły, ikony karty, płytka Miedź) oraz tło `#f6f6f4`, nowe menu i dolny pasek telefonu należą do U1.
+- **Pozostałe zadania:** zadanie 1 planu logo, U1.
+- **Stan git:** zmiany bez commita na `feature/p0-14-acceptance`.

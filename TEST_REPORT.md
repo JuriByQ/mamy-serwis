@@ -17,11 +17,12 @@
 | T29 kopia i odtworzenie, baza lokalna | PASS | 30/30 pozycji odcisku zgodnych |
 | CI na GitHubie, pierwszy przebieg (commit `e6e6e4b`) | FAIL | wszystkie kroki przed E2E przeszły; E2E 64/65, nie przeszedł test skrótu Ctrl/Cmd+K |
 | Poprawka testu skrótu: odtworzony błąd przy spowolnionych skryptach, potem PASS; cały zestaw lokalnie | PASS | E2E 65/65, lint, typy |
-| CI na GitHubie po poprawce | NOT RUN | czeka na push |
+| CI na GitHubie po poprawce (commit `1b6d338`) | PASS | [przebieg 47583774494](https://github.com/JuriByQ/mamy-serwis/actions/runs/47583774494) |
 | Vercel, wdrożenie gałęzi `feature/p0-14-acceptance` | PASS | status `success` |
 | T28 wdrożenie zachowuje dane (podgląd na bazie Development) | PASS | przed i po: 1 klient, 2 zlecenia, 3 dokumenty, 1 raport, 0 prac, 1 przypisanie, 0 pomiarów, 11 migracji; kontrola spójności 0 |
-| T29 kopia i odtworzenie, baza w chmurze | NOT RUN | hasło bazy wpisuje właściciel |
-| Ekrany w podglądzie po zalogowaniu | NOT RUN |  |
+| T29 kopia i odtworzenie, baza w chmurze | NOT RUN | pominięte decyzją właściciela 2026-12-06 |
+| Ekrany w podglądzie po zalogowaniu, tylko odczyt (2026-12-06, wbudowana przeglądarka, sesja właściciela, baza Development) | PASS | 10 ekranów z menu 200; 2 zlecenia × 6 zakładek, karta klienta z historią, 3 dokumenty otwarte; nieznane zlecenie i adres 404; Ctrl/Cmd+K i wyszukanie numeru; pola przyjęcia dla laptopa, komputera i smartfona; przy 375 px 14 adresów bez poziomego przewijania |
+| Zapisy w podglądzie po zalogowaniu (przyjęcie, status, raport, wpis, stoper, wydanie) i wydruk na papier/PDF | NOT RUN | przegląd nie zapisywał danych |
 | Produkcja | NOT RUN |  |
 
 Błąd znaleziony przy pierwszych próbach odtworzenia: baza odtworzona z samego zrzutu miała 126 uprawnień `anon` do tabel i 13 funkcji dla `anon`, bo nowy projekt Supabase nadaje je domyślnie, a zrzut ich nie cofa. Poprawka: `scripts/db-restore-prepare.sql` przed wczytaniem schematu.
@@ -54,7 +55,7 @@ Błąd znaleziony przy pierwszych próbach odtworzenia: baza odtworzona z samego
 | Dane właściciela bez zmian (1 klient, 2 zlecenia, 3 dokumenty, 1 raport, 1 przypisanie) | PASS |
 | Security Advisor: 0 błędów, 13 oczekiwanych ostrzeżeń | PASS |
 | Podgląd gałęzi odpowiada (ekran logowania) | PASS |
-| Historia i karta klienta w podglądzie po zalogowaniu | NOT RUN |
+| Historia i karta klienta w podglądzie po zalogowaniu | PASS (2026-12-06, tylko odczyt) |
 
 ## P0.13 audyt i historia (lokalnie), 2026-12-05, gałąź `feature/p0-13-audit-history`
 

@@ -66,7 +66,7 @@ Każdy przyszły odczyt danych i akcja serwerowa muszą same wołać `requireAdm
 ## Jeszcze niezrobione
 
 - Chmura: adres aplikacji w ustawieniach Auth (URL Configuration), gdy powstanie działające wdrożenie.
-- Pierwsza kopia bazy w chmurze i jej odtworzenie próbne: czeka na właściciela.
+- Pierwsza kopia bazy w chmurze i jej odtworzenie próbne: pominięte decyzją właściciela (2026-12-06). Bazy w chmurze nie ma z czego odtworzyć; warto zrobić przed danymi prawdziwych klientów.
 - Usuwanie i anonimizacja klientów: czeka na D17, przed danymi prawdziwych osób.
 - MFA: do rozważenia przed produkcją.
 - Lokalny Supabase nasłuchuje na wszystkich interfejsach i używa domyślnych kluczy deweloperskich; nie trzymać w nim prawdziwych danych.
