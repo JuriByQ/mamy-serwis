@@ -484,3 +484,63 @@ Każdą sprawę sprawdziłem względem obecnego projektu, zamiast wdrażać ją,
 - **Kontrola po wdrożeniu (tylko odczyt):** 26 tabel, żadna bez RLS; 0 uprawnień anon do tabel; 0 funkcji wykonywalnych przez anon; widok listy zleceń z `security_invoker`; dane bez zmian (2 zlecenia, 4 pracowników, 4 usługi, 1 konto).
 - **Uwaga o kolejności:** baza w chmurze jest teraz nowsza niż kod na `main` (Vercel). Starszy kod nie zna `time_reason` (D31), więc ręczny czas i zmiana zmierzonego czasu w produkcyjnej aplikacji będą odrzucane do czasu scalenia PR #4. Pozostałe ekrany `main` działają na nowej bazie.
 - **Dalej:** scalenie PR #4 (wdroży kod pasujący do bazy), potem sprawdzenie aplikacji pod adresem produkcyjnym; D8, okres przechowywania z D17, limity SLA, makieta i wydruk A4 po stronie właściciela.
+
+## 2026-12-06: P0.14 zielone CI
+
+- **Zakres:** wynik CI i wdrożenia po pushu `1b6d338`.
+- **Zmienione pliki:** `TEST_REPORT.md`, `SERVICEDESK_ROADMAP.md`, ten dziennik.
+- **Testy:** CI na GitHubie PASS, oba wdrożenia Vercel `success`.
+- **Pozostałe zadania:** kopia chmury (T29), ekrany w podglądzie po zalogowaniu, produkcja (D8 i D17 przed prawdziwymi klientami).
+- **Stan git:** te notatki bez commita.
+
+## 2026-12-06: P0.14 kopia chmury pominięta
+
+- **Zakres:** właściciel zdecydował nie robić teraz kopii bazy w chmurze. `scripts/cloud-url.sh` przyjmuje adres bez hasła z `CLOUD_DB_URI`; hasło nadal wpisuje właściciel.
+- **Zmienione pliki:** `scripts/cloud-url.sh`, `TEST_REPORT.md`, `SERVICEDESK_ROADMAP.md`, `SECURITY.md`, ten dziennik.
+- **Testy:** składnia i odmowa dla obcego projektu oraz portu 6543 PASS; kopia chmury NOT RUN.
+- **Problemy:** brak sprawdzonej kopii chmury; D39 wymaga jej przed pierwszą migracją rozszerzenia w chmurze.
+- **Pozostałe zadania:** ekrany w podglądzie po zalogowaniu, produkcja (D8 i D17 przed prawdziwymi klientami).
+- **Stan git:** bez commita.
+
+## 2026-12-06: P0.14 ekrany w podglądzie (odczyt)
+
+- **Decyzje właściciela:** zgoda na sprawdzenie podglądu; właściciel sam się zalogował.
+- **Zakres:** przegląd wdrożenia commita `1b6d338` na bazie Development, bez zapisywania danych.
+- **Zmienione pliki:** `TEST_REPORT.md`, `SERVICEDESK_ROADMAP.md`, ten dziennik.
+- **Testy:** patrz `TEST_REPORT.md`.
+- **Problemy:** błędów aplikacji nie stwierdzono; znane wady układu opisuje `docs/superpowers/specs/2026-12-06-przebudowa-ux-design.md`.
+- **Pozostałe zadania:** zapisy w podglądzie, kopia chmury (T29), produkcja (D8 i D17 przed prawdziwymi klientami).
+- **Stan git:** bez commita.
+
+## 2026-12-06: spójny wygląd: akcent, ikony, przyciski, znak C
+
+- **Decyzje właściciela:** zatwierdzony projekt „Mamy Serwis – spójny design” (tablice System wizualny, Dziś komputer, Dziś telefon); zgoda na wdrożenie.
+- **Zakres:** `--primary`, `--ring` i tokeny paska bocznego z grafitu na `#2f5bea` (jasny i ciemny motyw); domyślny przycisk 44 px (`sm` 36, `lg` 48, `icon` 44), promień 9 px, ikony 20 px; ikony lucide w menu (10 pozycji), w „Menu”, „Wyloguj się”, „Pauza” i „Play”; aktywna pozycja menu: jasny akcent z niebieskim tekstem; komponent `Logo` (znak C + napis „mamyserwis”) w nagłówku menu zamiast „ServiceDesk”.
+- **Zmienione pliki:** `src/app/globals.css`, `src/components/{logo,sidebar-nav,app-shell}.tsx`, `src/components/ui/button.tsx`, `src/modules/work-logs/stopwatch.tsx`, ten dziennik.
+- **Testy:** `npm test` 123 PASS, typecheck PASS, `eslint src` PASS, build PASS, e2e `layout auth timer` 31 PASS. Podgląd wizualny w przeglądarce i `simplify` NOT RUN.
+- **Problemy:** nazwa „ServiceDesk” zostaje w tytułach kart i na logowaniu (zadanie 1 planu logo: tytuły, ikony karty, płytka Miedź) oraz tło `#f6f6f4`, nowe menu i dolny pasek telefonu należą do U1.
+- **Pozostałe zadania:** zadanie 1 planu logo, U1.
+- **Stan git:** zmiany bez commita na `feature/p0-14-acceptance`.
+
+## 2026-12-06: scalenie `main` z gałęzią P0.14 (spójny wygląd)
+
+- **Zakres:** `main` ma już U1–U3, logo (`BrandLogo`) i tokeny koloru, więc w plikach kodu zostały wersje z `main`; commit `99ce7b3` (akcent, przyciski 44 px, ikony lucide w menu, `Logo`) jest w tym zakresie zastąpiony. W dokumentach zachowano obie strony.
+- **Zmienione pliki:** `IMPLEMENTATION_LOG.md`, `SECURITY.md` (sekcja „Jeszcze niezrobione” z `main`).
+- **Testy:** `npm test` 289 PASS, typecheck i `eslint src` PASS; build i e2e NOT RUN (sprawdza CI).
+- **Pozostałe zadania:** ikony w menu i przyciski 44 px można dołożyć osobno na bazie `main`.
+
+## 2026-12-06: ikony w menu i przyciski 44 px
+
+- **Decyzje właściciela:** zatwierdzony projekt „Mamy Serwis – spójny design”; zgoda na dołożenie ikon i przycisków na bazie `main`.
+- **Zakres:** ikony lucide (20 px) przy pozycjach menu „Dziś”, „Zlecenia”, „Klienci”, „Ustawienia” i „Więcej” (na telefonie nad podpisem, od `md` obok); przycisk domyślny 44 px (`sm` 36, na dotyku 44; `lg` 48; `icon` 44), ikony w przyciskach 20 px, najechanie na przycisk główny przyciemnia akcent. „+ Nowe zlecenie” bez osobnej ikony, bo plus jest w etykiecie.
+- **Zmienione pliki:** `src/components/sidebar-nav.tsx`, `src/components/ui/button.tsx`, ten dziennik.
+- **Testy:** `npm test` 289 PASS, typecheck, `eslint src` i build PASS, e2e 125 PASS i 1 FAIL (`roles.spec.ts` D33/D34: brak lokalnego konta testowego „employee”, błąd środowiska testowego, nie tej zmiany). Podgląd wizualny NOT RUN.
+- **Pozostałe zadania:** ikony przy przyciskach działań (Drukuj, Pauza, Play) i ekranie zlecenia; `npm run db:test-users` przed ponownym e2e ról.
+- **Stan git:** commit na `feature/p0-14-acceptance`.
+
+## 2026-12-06: ikony przycisków działań
+
+- **Zakres:** ikony lucide (20 px, `aria-hidden`) przy „Pauza”, „Start/Wznów” w stoperze, „Drukuj” (podgląd dokumentu) i „Drukuj potwierdzenie przyjęcia”. Etykiety bez zmian.
+- **Zmienione pliki:** `src/modules/work-logs/stopwatch.tsx`, `src/modules/documents/print-button.tsx`, `src/app/(app)/zlecenia/[id]/page.tsx`, ten dziennik.
+- **Testy:** `npm test` 289 PASS, typecheck i `eslint src` PASS, e2e 125 PASS i 1 FAIL (`roles.spec.ts` D33/D34, brak lokalnego konta testowego „employee”, jak wcześniej). Podgląd wizualny NOT RUN.
+- **Stan git:** commit na `feature/p0-14-acceptance`.

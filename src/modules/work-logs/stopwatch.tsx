@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "cn";
+import { Pause, Play } from "lucide-react";
 import { useEffect, useState, useTransition, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { field } from "@/lib/field";
@@ -196,6 +197,7 @@ function Step({
             disabled={pending}
             onClick={() => run(() => pauseTimer(orderId, timer.id))}
           >
+            <Pause aria-hidden="true" data-icon="inline-start" />
             Pauza
           </Button>
         ) : (
@@ -210,6 +212,7 @@ function Step({
               run(() => startTimer(orderId, activity, technician));
             }}
           >
+            <Play aria-hidden="true" data-icon="inline-start" />
             {timer ? "Wznów" : "Start"}
           </Button>
         )}
