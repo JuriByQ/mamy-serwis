@@ -21,7 +21,5 @@ export async function saveOrder(page: Page) {
   await expect(page.getByRole("heading", { name: "Podsumowanie przed zapisem" })).toBeVisible();
   await page.getByRole("button", { name: "Zapisz zlecenie" }).click();
   await expect(page.getByRole("status")).toHaveText("Zlecenie zapisane.");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    /^serwis234628\/\d{4}\/\d{2}\/\d{5,}$/,
-  );
+  await expect(page.getByTestId("order-number")).toHaveText(/^serwis234628\/\d{4}\/\d{2}\/\d{5,}$/);
 }

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { confirmStatus } from "./helpers";
 import { fillOrder, saveOrder, unique } from "./order-form";
 
 test("D25: play, pauza, zakończenie kroku i blokada zamknięcia", async ({ page }) => {
@@ -30,12 +31,10 @@ test("D25: play, pauza, zakończenie kroku i blokada zamknięcia", async ({ page
   await page.waitForTimeout(1500);
   await expect(clock).toHaveText(stopped);
 
-  await page.getByLabel("Nowy status").selectOption({ label: "Anulowane" });
-  await page.getByRole("region", { name: "Status" }).getByLabel("Notatka").fill("x");
-  await page.getByRole("button", { name: "Zmień status" }).click();
-  await expect(page.getByRole("region", { name: "Status" }).getByRole("alert")).toContainText(
-    "Najpierw zakończ",
-  );
+  const dialog = await confirmStatus(page, "Anuluj zlecenie", "x");
+  await expect(dialog.getByRole("alert")).toContainText("Najpierw zakończ");
+  await dialog.getByRole("button", { name: "Wróć" }).click();
+  await expect(dialog).toBeHidden();
 
   // Po odświeżeniu technik zostaje podpowiedziany, a wznowienie nie wymaga wyboru.
   await expect(stopwatch.getByLabel("Technik").locator("option:checked")).toHaveText("Mateusz");

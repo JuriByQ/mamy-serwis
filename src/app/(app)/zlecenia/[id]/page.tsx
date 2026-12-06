@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Details, type Section } from "@/components/details";
 import { buttonVariants } from "@/components/ui/button";
-import { displayName, extraPhone, fullName } from "@/modules/customers/display-name";
+import { fullName } from "@/modules/customers/display-name";
 import { describeDevice } from "@/modules/devices/describe";
 import { ACCESSORIES } from "@/modules/devices/options";
 import { ReportForm } from "@/modules/diagnostics/report-form";
@@ -17,16 +17,12 @@ import { QualityForm, ReleaseForm } from "@/modules/documents/release-forms";
 import { listEmployees } from "@/modules/employees/queries";
 import { describeParts } from "@/modules/intake/describe-part";
 import { History } from "@/modules/orders/history";
-import { StatusForm, TechnicianForm } from "@/modules/orders/order-forms";
+import { OrderActions } from "@/modules/orders/order-actions";
+import { TechnicianForm } from "@/modules/orders/order-forms";
+import { OrderHeader } from "@/modules/orders/order-header";
 import { getOrder, type Order } from "@/modules/orders/queries";
-import {
-  CLOSED,
-  formatDay,
-  isOverdue,
-  priorityLabel,
-  STATUS_LABELS,
-  todayInWarsaw,
-} from "@/modules/orders/status";
+import { CLOSED, formatDay, HINTS, priorityLabel } from "@/modules/orders/status";
+import { StepBar } from "@/modules/orders/step-bar";
 import { WorkLogForm } from "@/modules/work-logs/log-form";
 import { WorkLogList } from "@/modules/work-logs/log-list";
 import { Stopwatch } from "@/modules/work-logs/stopwatch";
@@ -45,7 +41,6 @@ function summary(order: Order): Section[] {
       title: "Przyjęcie",
       rows: [
         ["Data przyjęcia", received.format(new Date(order.received_at))],
-        ["Opis usterki", order.fault_description],
         ["Osoba przyjmująca", order.receiver.name],
         ["Technik", order.technician?.name ?? "Nieprzypisany"],
         ["Priorytet", priorityLabel(order.priority)],
@@ -210,7 +205,9 @@ export default async function OrderPage({
   );
   // D3: w nowych wpisach tylko aktywni.
   const active = everyone.filter((employee) => employee.is_active);
-  const name = displayName(order.customers);
+  const released = Boolean(order.order_releases);
+  const noFault = order.diagnostics[0]?.result === "no_fault_found";
+  const hint = order.status === "diagnostics" && noFault ? undefined : HINTS[order.status];
   const tab = (active: boolean) =>
     cn("flex min-h-11 items-center border-b-2 px-3 text-sm", {
       "border-primary font-semibold": active,
@@ -218,44 +215,42 @@ export default async function OrderPage({
     });
 
   return (
-    <section className="max-w-3xl space-y-4">
+    <section className="max-w-[1008px] space-y-4">
       {zapisano && (
         <p role="status" className="rounded-md border p-3 text-sm">
           Zlecenie zapisane.
         </p>
       )}
-      <h1 className="text-lg font-semibold break-all sm:text-2xl">{order.order_number}</h1>
-      <p className="flex flex-wrap items-center gap-2 text-sm">
-        <span data-testid="order-status" className="rounded-md border px-2 py-1">
-          {STATUS_LABELS[order.status]}
-        </span>
-        <span className="rounded-md border px-2 py-1">{priorityLabel(order.priority)}</span>
-        {isOverdue(order.due_date, order.status, todayInWarsaw()) && (
-          <span className="border-destructive text-destructive rounded-md border px-2 py-1">
-            Przeterminowane
-          </span>
-        )}
-        <Link href={`/klienci/${order.customers.id}`} className="underline">
-          {name}
-        </Link>
-        <span>{extraPhone(name, order.customers.phone)}</span>
-        <span data-testid="order-technician" className="text-muted-foreground">
-          Technik: {order.technician?.name ?? "brak"}
-        </span>
-      </p>
+      <OrderHeader order={order} />
+      <StepBar status={order.status} />
+      <section aria-labelledby="fault" className="sd-card space-y-3">
+        <h2 id="fault" className="text-muted-foreground text-[13px] font-semibold">
+          Zgłoszona usterka
+        </h2>
+        <p className="break-words whitespace-pre-line">{order.fault_description}</p>
+        <OrderActions
+          key={order.id}
+          orderId={order.id}
+          status={order.status}
+          report={noFault ? "no_fault" : order.diagnostics[0] ? "other" : "none"}
+          released={released}
+          releaseDocumentId={latest(order, "release")?.id}
+        />
+        {hint && <p className="text-muted-foreground text-sm">{hint}</p>}
+      </section>
       <div className="flex flex-wrap items-center gap-3">
         {(["intake", "release"] as const).map((type) => {
           const document = latest(order, type);
+          // Po wydaniu dokument wydania ma już główny przycisk.
+          if (!document || (type === "release" && released)) return null;
           return (
-            document && (
-              <Link
-                key={type}
-                href={`/dokumenty/${document.id}`}
-                className={buttonVariants({ className: "min-h-11" })}
-              >
-                Drukuj {DOCUMENT_TITLES[type].toLowerCase()}
-              </Link>
-            )
+            <Link
+              key={type}
+              href={`/dokumenty/${document.id}`}
+              className={buttonVariants({ variant: "outline", className: "min-h-11" })}
+            >
+              Drukuj {DOCUMENT_TITLES[type].toLowerCase()}
+            </Link>
           );
         })}
         {!latest(order, "intake") && !current && (
@@ -285,7 +280,9 @@ export default async function OrderPage({
       {current === "dokumenty" && <Documents order={order} />}
       {current === "" && (
         <>
-          <Closing order={order} employees={active} />
+          <div id="formularz" className="scroll-mt-4">
+            <Closing order={order} employees={active} />
+          </div>
           {!CLOSED.includes(order.status) && (
             <Stopwatch
               orderId={order.id}
@@ -298,25 +295,17 @@ export default async function OrderPage({
               }
             />
           )}
-          <div className="grid items-start gap-4 sm:grid-cols-2">
-            <StatusForm
-              key={order.status}
+          {CLOSED.includes(order.status) ? (
+            <p className="text-muted-foreground rounded-md border p-4 text-sm">
+              Zlecenie jest zamknięte, nie można zmienić technika.
+            </p>
+          ) : (
+            <TechnicianForm
               orderId={order.id}
-              status={order.status}
-              noFault={order.diagnostics[0]?.result === "no_fault_found"}
+              current={order.assigned_technician ?? ""}
+              employees={employees}
             />
-            {CLOSED.includes(order.status) ? (
-              <p className="text-muted-foreground rounded-md border p-4 text-sm">
-                Zlecenie jest zamknięte, nie można zmienić technika.
-              </p>
-            ) : (
-              <TechnicianForm
-                orderId={order.id}
-                current={order.assigned_technician ?? ""}
-                employees={employees}
-              />
-            )}
-          </div>
+          )}
           <Details sections={summary(order)} />
         </>
       )}

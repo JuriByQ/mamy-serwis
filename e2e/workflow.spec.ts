@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { changeStatus, confirmStatus } from "./helpers";
 import { fillOrder, saveOrder, unique } from "./order-form";
 
 async function newOrder(page: Page) {
@@ -9,14 +10,8 @@ async function newOrder(page: Page) {
   await page.getByLabel("Naprawa", { exact: true }).check();
   await page.getByLabel("Opis: Naprawa").fill("x");
   await saveOrder(page);
-  const number = await page.getByRole("heading", { level: 1 }).innerText();
+  const number = await page.getByTestId("order-number").innerText();
   return { id, number, url: page.url().split("?")[0]! };
-}
-
-async function changeStatus(page: Page, status: string, note = "") {
-  await page.getByLabel("Nowy status").selectOption({ label: status });
-  await page.getByLabel("Notatka").fill(note);
-  await page.getByRole("button", { name: "Zmień status" }).click();
 }
 
 const current = (page: Page) => page.getByTestId("order-status");
@@ -52,17 +47,16 @@ test("T13, T17: nieprzypisane, przypisanie technika, kolejka i historia", async 
 
 test("T18, T32: zmiany statusu z notatką, historia, anulowanie i zwrot", async ({ page }) => {
   const order = await newOrder(page);
-  await changeStatus(page, "Oczekuje na diagnostykę");
-  await expect(current(page)).toHaveText("Oczekuje na diagnostykę");
-  await changeStatus(page, "W diagnostyce");
-  await changeStatus(page, "Oczekuje na decyzję klienta");
-  await expect(page.getByRole("main").getByRole("alert")).toContainText("Dodaj notatkę");
+  await changeStatus(page, "Przekaż do diagnostyki", "Oczekuje na diagnostykę");
+  await changeStatus(page, "Rozpocznij diagnostykę", "W diagnostyce");
+  const dialog = await confirmStatus(page, "Czekam na decyzję klienta");
+  await expect(dialog.getByRole("alert")).toContainText("Dodaj notatkę");
   await expect(current(page)).toHaveText("W diagnostyce");
-  await changeStatus(page, "Oczekuje na decyzję klienta", "akceptacja kosztu");
+  await dialog.getByLabel(/^Notatka/).fill("akceptacja kosztu");
+  await dialog.getByRole("button", { name: "Potwierdź" }).click();
   await expect(current(page)).toHaveText("Oczekuje na decyzję klienta");
-  await changeStatus(page, "Anulowane", "rezygnacja klienta");
-  await expect(current(page)).toHaveText("Anulowane");
-  await expect(page.getByRole("button", { name: "Zmień status" })).toHaveCount(0);
+  await changeStatus(page, "Anuluj zlecenie", "Anulowane", "rezygnacja klienta");
+  await expect(page.getByRole("button", { name: "Więcej działań" })).toHaveCount(0);
 
   await page.getByRole("link", { name: "Historia" }).click();
   const history = page.getByRole("region", { name: "Historia zlecenia" });
@@ -78,10 +72,9 @@ test("druga karta ze starym statusem dostaje odmowę", async ({ page, context })
   const order = await newOrder(page);
   const second = await context.newPage();
   await second.goto(order.url);
-  await changeStatus(page, "Oczekuje na diagnostykę");
-  await expect(current(page)).toHaveText("Oczekuje na diagnostykę");
-  await changeStatus(second, "Anulowane", "za późno");
-  await expect(second.getByRole("main").getByRole("alert")).toContainText("w międzyczasie");
+  await changeStatus(page, "Przekaż do diagnostyki", "Oczekuje na diagnostykę");
+  const dialog = await confirmStatus(second, "Anuluj zlecenie", "za późno");
+  await expect(dialog.getByRole("alert")).toContainText("w międzyczasie");
 });
 
 test("wyszukiwarka: skrót klawiszowy i numer seryjny", async ({ page }) => {

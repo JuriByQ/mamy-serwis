@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { extraPhone } from "@/modules/customers/display-name";
-import { deviceTitle } from "@/modules/devices/options";
+import { deviceLabel } from "@/modules/devices/options";
 import { LIST_LIMIT, type OrderRow } from "./list";
 import { formatDay, isOverdue, priorityLabel, todayInWarsaw } from "./status";
 import { StatusBadge } from "./status-badge";
@@ -32,7 +32,7 @@ export function OrderList({
               </b>
               <div className="min-w-0">
                 <p className="break-words">
-                  {deviceTitle(order)} · {order.customer_name}
+                  {deviceLabel(order.device_type, order.device_name)} · {order.customer_name}
                   {extraPhone(order.customer_name, order.phone) && ` (${order.phone})`}
                 </p>
                 <p className="text-muted-foreground text-[12.5px] break-words">

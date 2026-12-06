@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { changeStatus } from "./helpers";
 import { fillOrder, saveOrder, unique } from "./order-form";
 
 async function newOrder(page: Page) {
@@ -8,15 +9,8 @@ async function newOrder(page: Page) {
   await page.getByLabel("Naprawa", { exact: true }).check();
   await page.getByLabel("Opis: Naprawa").fill("x");
   await saveOrder(page);
-  const number = await page.getByRole("heading", { level: 1 }).innerText();
+  const number = await page.getByTestId("order-number").innerText();
   return { number, url: page.url().split("?")[0]! };
-}
-
-async function changeStatus(page: Page, label: string, note = "") {
-  await page.getByLabel("Nowy status").selectOption({ label });
-  await page.getByRole("region", { name: "Status" }).getByLabel("Notatka").fill(note);
-  await page.getByRole("button", { name: "Zmień status" }).click();
-  await expect(page.getByTestId("order-status")).toHaveText(label);
 }
 
 const form = (page: Page) => page.getByRole("region", { name: "Nowy raport" });
@@ -32,9 +26,17 @@ async function addReport(page: Page, result: string, findings = "") {
 
 test("T19, T20: raporty, korekta i skrót do kontroli jakości", async ({ page }) => {
   const order = await newOrder(page);
-  await changeStatus(page, "Oczekuje na diagnostykę");
-  await changeStatus(page, "W diagnostyce");
-  await expect(page.getByLabel("Nowy status")).not.toContainText("Kontrola jakości");
+  await changeStatus(page, "Przekaż do diagnostyki", "Oczekuje na diagnostykę");
+  await changeStatus(page, "Rozpocznij diagnostykę", "W diagnostyce");
+  // Bez raportu „brak usterki” nie da się pominąć naprawy.
+  await expect(async () => {
+    await page.getByRole("button", { name: "Więcej działań" }).click({ timeout: 1000 });
+    await expect(page.getByRole("menuitem", { name: "Rozpocznij naprawę" })).toBeVisible({
+      timeout: 1000,
+    });
+  }).toPass();
+  await expect(page.getByRole("menuitem", { name: "Przekaż do kontroli" })).toHaveCount(0);
+  await page.keyboard.press("Escape");
 
   await page
     .getByRole("navigation", { name: "Zakładki zlecenia" })
@@ -61,7 +63,7 @@ test("T19, T20: raporty, korekta i skrót do kontroli jakości", async ({ page }
   ).toBeVisible();
 
   await page.goto(order.url);
-  await changeStatus(page, "Kontrola jakości");
+  await changeStatus(page, "Przekaż do kontroli", "Kontrola jakości");
 });
 
 test("widok „Diagnostyka” pokazuje zlecenia jeszcze bez raportu", async ({ page }) => {
@@ -69,12 +71,12 @@ test("widok „Diagnostyka” pokazuje zlecenia jeszcze bez raportu", async ({ p
   const view = `/zlecenia?widok=diagnostyka&q=${encodeURIComponent(order.number)}`;
   const row = page.getByRole("main").getByRole("listitem").filter({ hasText: order.number });
 
-  await changeStatus(page, "Oczekuje na diagnostykę");
+  await changeStatus(page, "Przekaż do diagnostyki", "Oczekuje na diagnostykę");
   await page.goto(view);
   await expect(row).toContainText("Oczekuje na diagnostykę");
 
   await page.goto(order.url);
-  await changeStatus(page, "W diagnostyce");
+  await changeStatus(page, "Rozpocznij diagnostykę", "W diagnostyce");
   await page.goto(view);
   await expect(row).toContainText("W diagnostyce");
   await row.getByRole("link", { name: order.number }).click();
@@ -83,7 +85,7 @@ test("widok „Diagnostyka” pokazuje zlecenia jeszcze bez raportu", async ({ p
 
 test("D22: zamknięte zlecenie nie przyjmuje raportów", async ({ page }) => {
   const order = await newOrder(page);
-  await changeStatus(page, "Anulowane", "rezygnacja");
+  await changeStatus(page, "Anuluj zlecenie", "Anulowane", "rezygnacja");
   await page.goto(`${order.url}?zakladka=diagnostyka`);
   await expect(page.getByRole("main")).toContainText("Zlecenie jest zamknięte");
   await expect(page.getByRole("button", { name: "Zapisz raport" })).toHaveCount(0);

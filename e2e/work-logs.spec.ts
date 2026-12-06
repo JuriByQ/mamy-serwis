@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { changeStatus } from "./helpers";
 import { fillOrder, saveOrder, unique } from "./order-form";
 
 async function newOrder(page: Page) {
@@ -8,15 +9,8 @@ async function newOrder(page: Page) {
   await page.getByLabel("Naprawa", { exact: true }).check();
   await page.getByLabel("Opis: Naprawa").fill("x");
   await saveOrder(page);
-  const number = await page.getByRole("heading", { level: 1 }).innerText();
+  const number = await page.getByTestId("order-number").innerText();
   return { number, url: page.url().split("?")[0]! };
-}
-
-async function changeStatus(page: Page, label: string, note = "") {
-  await page.getByLabel("Nowy status").selectOption({ label });
-  await page.getByRole("region", { name: "Status" }).getByLabel("Notatka").fill(note);
-  await page.getByRole("button", { name: "Zmień status" }).click();
-  await expect(page.getByTestId("order-status")).toHaveText(label);
 }
 
 const form = (page: Page) => page.getByRole("region", { name: "Nowy wpis" });
@@ -33,9 +27,8 @@ async function addEntry(page: Page, activity: string, note: string, minutes = ""
 
 test("T21, T22, D24: dziennik, korekta i wybór treści wydruku", async ({ page }) => {
   const order = await newOrder(page);
-  for (const label of ["Oczekuje na diagnostykę", "W diagnostyce"]) {
-    await changeStatus(page, label);
-  }
+  await changeStatus(page, "Przekaż do diagnostyki", "Oczekuje na diagnostykę");
+  await changeStatus(page, "Rozpocznij diagnostykę", "W diagnostyce");
   await page.goto(`${order.url}?zakladka=diagnostyka`);
   const report = page.getByRole("region", { name: "Nowy raport" });
   await report.getByLabel("Technik").selectOption({ label: "Mateusz" });
@@ -46,7 +39,7 @@ test("T21, T22, D24: dziennik, korekta i wybór treści wydruku", async ({ page 
   await expect(report).toContainText("Raport zapisany.");
 
   await page.goto(order.url);
-  await changeStatus(page, "W realizacji");
+  await changeStatus(page, "Rozpocznij naprawę", "W realizacji");
   await page.goto(`/zlecenia?status=in_progress&q=${encodeURIComponent(order.number)}`);
   await page.getByRole("main").getByRole("link", { name: order.number }).click();
 
@@ -67,7 +60,7 @@ test("T21, T22, D24: dziennik, korekta i wybór treści wydruku", async ({ page 
   await expect(entries(page).last()).toContainText("Poprawiony nowszym wpisem");
 
   await page.goto(order.url);
-  await changeStatus(page, "Kontrola jakości");
+  await changeStatus(page, "Przekaż do kontroli", "Kontrola jakości");
   const quality = page.getByRole("region", { name: "Kontrola jakości" });
   for (const label of [
     "Usterka sprawdzona",
@@ -98,7 +91,7 @@ test("T21, T22, D24: dziennik, korekta i wybór treści wydruku", async ({ page 
   await release.getByRole("button", { name: "Wydaj sprzęt" }).click();
   await expect(page.getByTestId("order-status")).toHaveText("Wydane klientowi");
 
-  await page.getByRole("link", { name: "Drukuj potwierdzenie wydania" }).click();
+  await page.getByRole("link", { name: "Drukuj dokument wydania" }).click();
   const sheet = page.getByRole("article");
   await expect(sheet).toContainText("nowa pasta");
   await expect(sheet).toContainText("Czas: 2 godz.");

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { changeStatus } from "./helpers";
 import { fillOrder, saveOrder, unique } from "./order-form";
 
 async function newOrder(page: Page) {
@@ -8,7 +9,7 @@ async function newOrder(page: Page) {
   await page.getByLabel("Naprawa", { exact: true }).check();
   await page.getByLabel("Opis: Naprawa").fill("x");
   await saveOrder(page);
-  const number = await page.getByRole("heading", { level: 1 }).innerText();
+  const number = await page.getByTestId("order-number").innerText();
   return { number, url: page.url().split("?")[0]! };
 }
 
@@ -24,10 +25,7 @@ test("domyślnie otwarte; zamknięte widać w szukaniu i we „Wszystkie”", as
     "page",
   );
   await page.goto(order.url);
-  await page.getByLabel("Nowy status").selectOption({ label: "Anulowane" });
-  await page.getByRole("region", { name: "Status" }).getByLabel("Notatka").fill("x");
-  await page.getByRole("button", { name: "Zmień status" }).click();
-  await expect(page.getByTestId("order-status")).toHaveText("Anulowane");
+  await changeStatus(page, "Anuluj zlecenie", "Anulowane", "x");
 
   await page.goto("/zlecenia");
   await expect(row(page, order.number)).toHaveCount(0);

@@ -1,12 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { changeStatus } from "./helpers";
 import { fillOrder, saveOrder, unique } from "./order-form";
-
-async function changeStatus(page: Page, label: string, note = "") {
-  await page.getByLabel("Nowy status").selectOption({ label });
-  await page.getByRole("region", { name: "Status" }).getByLabel("Notatka").fill(note);
-  await page.getByRole("button", { name: "Zmień status" }).click();
-  await expect(page.getByTestId("order-status")).toHaveText(label);
-}
 
 test("D26, D27: oś czasu, zwrot, zamknięty technik i zmiany klienta", async ({ page }) => {
   const id = unique();
@@ -17,7 +11,7 @@ test("D26, D27: oś czasu, zwrot, zamknięty technik i zmiany klienta", async ({
   await saveOrder(page);
   const url = page.url().split("?")[0]!;
 
-  await changeStatus(page, "Oczekuje na diagnostykę");
+  await changeStatus(page, "Przekaż do diagnostyki", "Oczekuje na diagnostykę");
   await page.goto(`${url}?zakladka=dziennik`);
   const form = page.getByRole("region", { name: "Nowy wpis" });
   await form.getByLabel("Pracownik").selectOption({ label: "Mateusz" });
@@ -27,7 +21,7 @@ test("D26, D27: oś czasu, zwrot, zamknięty technik i zmiany klienta", async ({
   await expect(form.getByLabel("Notatka")).toHaveValue("");
 
   await page.goto(url);
-  await changeStatus(page, "Anulowane", "rezygnacja");
+  await changeStatus(page, "Anuluj zlecenie", "Anulowane", "rezygnacja");
   await expect(page.getByRole("button", { name: "Zapisz technika" })).toHaveCount(0);
   await expect(page.getByRole("main")).toContainText("nie można zmienić technika");
   const release = page.getByRole("region", { name: "Zwrot sprzętu" });

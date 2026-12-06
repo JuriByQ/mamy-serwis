@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { changeStatus } from "./helpers";
 import { fillOrder, saveOrder, unique } from "./order-form";
 
 async function newOrder(page: Page) {
@@ -9,26 +10,15 @@ async function newOrder(page: Page) {
   await page.getByLabel("Naprawa", { exact: true }).check();
   await page.getByLabel("Opis: Naprawa").fill("diagnoza");
   await saveOrder(page);
-  const number = (await page.getByRole("heading", { level: 1 }).textContent())!;
+  const number = (await page.getByTestId("order-number").textContent())!;
   return { id, number, url: new URL(page.url()).pathname };
 }
 
-async function changeStatus(page: Page, label: string, note = "") {
-  await page.getByLabel("Nowy status").selectOption({ label });
-  await page.getByRole("region", { name: "Status" }).getByLabel("Notatka").fill(note);
-  await page.getByRole("button", { name: "Zmień status" }).click();
-  await expect(page.getByTestId("order-status")).toHaveText(label);
-}
-
 async function toQualityCheck(page: Page) {
-  for (const label of [
-    "Oczekuje na diagnostykę",
-    "W diagnostyce",
-    "W realizacji",
-    "Kontrola jakości",
-  ]) {
-    await changeStatus(page, label);
-  }
+  await changeStatus(page, "Przekaż do diagnostyki", "Oczekuje na diagnostykę");
+  await changeStatus(page, "Rozpocznij diagnostykę", "W diagnostyce");
+  await changeStatus(page, "Rozpocznij naprawę", "W realizacji");
+  await changeStatus(page, "Przekaż do kontroli", "Kontrola jakości");
 }
 
 test("D20, T23, T25: samo imię wystarcza, wydruk przyjęcia nie zmienia się", async ({ page }) => {
@@ -47,7 +37,7 @@ test("D20, T23, T25: samo imię wystarcza, wydruk przyjęcia nie zmienia się", 
     .fill("sprawdzić");
   await saveOrder(page);
   const orderUrl = new URL(page.url()).pathname;
-  const number = (await page.getByRole("heading", { level: 1 }).textContent())!;
+  const number = (await page.getByTestId("order-number").textContent())!;
 
   await page.getByRole("link", { name: "Drukuj potwierdzenie przyjęcia" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Potwierdzenie przyjęcia");
@@ -98,7 +88,7 @@ test("T24: kontrola jakości, wydanie i dokument wydania", async ({ page }) => {
   await release.getByRole("button", { name: "Wydaj sprzęt" }).click();
   await expect(page.getByTestId("order-status")).toHaveText("Wydane klientowi");
 
-  await page.getByRole("link", { name: "Drukuj potwierdzenie wydania" }).click();
+  await page.getByRole("link", { name: "Drukuj dokument wydania" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Potwierdzenie wydania");
   await expect(page.getByRole("article")).toContainText(`Wydanie${order.id}`);
   await expect(page.getByRole("article")).toContainText("pozytywny (Mateusz)");
@@ -118,11 +108,11 @@ test("niezaliczona kontrola wraca do realizacji", async ({ page }) => {
 
 test("T31: zwrot po anulowaniu znika z „Do zwrotu” i ma powód na dokumencie", async ({ page }) => {
   const order = await newOrder(page);
-  await changeStatus(page, "Anulowane", "klient zrezygnował");
+  await changeStatus(page, "Anuluj zlecenie", "Anulowane", "klient zrezygnował");
   const release = page.getByRole("region", { name: "Zwrot sprzętu" });
   await release.getByLabel("Kto wydał").selectOption({ label: "Wiktor" });
   await release.getByRole("button", { name: "Wydaj sprzęt" }).click();
-  await page.getByRole("link", { name: "Drukuj potwierdzenie wydania" }).click();
+  await page.getByRole("link", { name: "Drukuj dokument wydania" }).click();
   await expect(page.getByRole("article")).toContainText("klient zrezygnował");
   await page.goto(`/zlecenia?widok=zwrot&q=${order.number}`);
   await expect(page.getByRole("main")).toContainText("Brak zleceń.");

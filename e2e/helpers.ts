@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 type User = { email: string; password: string };
 
@@ -13,4 +13,39 @@ export async function signIn(page: Page, user: User) {
   await page.getByLabel("E-mail").fill(user.email);
   await page.getByLabel("Hasło").fill(user.password);
   await page.getByRole("button", { name: "Zaloguj się" }).click();
+}
+
+/** Otwiera okno zmiany statusu: przyciskiem albo pozycją z „Więcej działań”. */
+export async function openStatus(page: Page, action: string) {
+  const main = page.getByRole("main");
+  const button = main.getByRole("button", { name: action, exact: true });
+  const dialog = page.getByRole("dialog");
+  // Przycisk działa dopiero po uruchomieniu skryptów strony, stąd ponawianie.
+  await expect(async () => {
+    if (!(await dialog.isVisible())) {
+      if (await button.isVisible()) {
+        await button.click();
+      } else {
+        const item = page.getByRole("menuitem", { name: action, exact: true });
+        if (!(await item.isVisible())) {
+          await main.getByRole("button", { name: "Więcej działań" }).click({ timeout: 1000 });
+        }
+        await item.click({ timeout: 1000 });
+      }
+    }
+    await expect(dialog).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 10_000 });
+  return dialog;
+}
+
+export async function confirmStatus(page: Page, action: string, note = "") {
+  const dialog = await openStatus(page, action);
+  await dialog.getByLabel(/^Notatka/).fill(note);
+  await dialog.getByRole("button", { name: "Potwierdź" }).click();
+  return dialog;
+}
+
+export async function changeStatus(page: Page, action: string, expected: string, note = "") {
+  await confirmStatus(page, action, note);
+  await expect(page.getByTestId("order-status")).toHaveText(expected);
 }
