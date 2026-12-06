@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { requireStaff } from "@/lib/auth/require-staff";
 import { createClient } from "@/lib/supabase/server";
-import type { DocumentType, Snapshot } from "./describe";
+import { publicSnapshot, type DocumentType, type Snapshot } from "./describe";
 
 export const DOCUMENT_LIMIT = 100;
 
@@ -41,5 +41,8 @@ export async function getDocument(id: string): Promise<StoredDocument | null> {
     .eq("id", id)
     .maybeSingle();
   if (error) throw new Error("Nie udało się odczytać dokumentu.");
-  return data as unknown as StoredDocument | null;
+  if (!data) return null;
+  const stored = data as unknown as StoredDocument;
+  // Tylko pola publiczne: starsze dokumenty mogą w kopii mieć uwagi wewnętrzne.
+  return { ...stored, snapshot: publicSnapshot(stored.snapshot) };
 }

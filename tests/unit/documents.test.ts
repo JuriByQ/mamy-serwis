@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { displayName } from "@/modules/customers/display-name";
-import { describeDocument, type Snapshot } from "@/modules/documents/describe";
+import { describeDocument, publicSnapshot, type Snapshot } from "@/modules/documents/describe";
 import { qualitySchema, releaseSchema } from "@/modules/documents/schema";
 
 const base: Snapshot = {
@@ -25,7 +25,6 @@ const base: Snapshot = {
     psu: null,
     disk: null,
     visual_condition: null,
-    notes: "tylko dla serwisu",
     damage: [],
     damage_other: null,
     accessories: ["charger", "bag"],
@@ -47,7 +46,6 @@ const release = {
   recipient_name: "Jan Odbiorca",
   returned_accessories: ["charger"],
   returned_other: false,
-  notes: null,
 };
 
 const flat = (doc: ReturnType<typeof describeDocument>) =>
@@ -88,13 +86,14 @@ describe("describeDocument", () => {
         ...base,
         status: "completed",
         release,
-        quality_check: { employee: "Mateusz", created_at: base.received_at, notes: null },
+        quality_check: { created_at: base.received_at },
       }),
     );
     expect(text).toContain("Jan Odbiorca");
     expect(text).toContain("Zwrócone akcesoria: zasilacz");
     expect(text).toContain("Nie zwrócono: torba");
-    expect(text).toContain("Wynik: pozytywny (Mateusz)");
+    expect(text).toContain("Wynik: pozytywny");
+    expect(text).not.toContain("Mateusz");
   });
 
   it("T31: zwrot po anulowaniu ma powód i pomija kontrolę", () => {
@@ -156,5 +155,49 @@ describe("formularze wydania", () => {
   it("wydanie wymaga osoby wydającej i odbierającej", () => {
     const result = releaseSchema.safeParse({ employee_id: "", recipient_name: " " });
     expect(result.error?.issues).toHaveLength(2);
+  });
+});
+
+describe("publicSnapshot: starsze dokumenty z uwagami wewnętrznymi", () => {
+  // Kopia w formacie sprzed poprawki: pełny wiersz urządzenia, uwagi wydania i kontroli.
+  const legacy = {
+    ...base,
+    status: "completed",
+    device: { ...base.device, notes: "KLIENT AWANTUROWAŁ SIĘ" },
+    release: { ...release, notes: "UWAGA WEWNĘTRZNA WYDANIA" },
+    quality_check: {
+      employee: "Mateusz",
+      created_at: base.received_at,
+      notes: "UWAGA WEWNĘTRZNA KONTROLI",
+    },
+    id: "ukryty",
+  } as unknown as Snapshot;
+
+  it("odrzuca uwagi i autora kontroli, zanim dane trafią do przeglądarki", () => {
+    const cleaned = JSON.stringify(publicSnapshot(legacy));
+    for (const secret of [
+      "AWANTUROWAŁ",
+      "WEWNĘTRZNA WYDANIA",
+      "WEWNĘTRZNA KONTROLI",
+      "Mateusz",
+      "ukryty",
+    ]) {
+      expect(cleaned).not.toContain(secret);
+    }
+  });
+
+  it("wydruk starszego dokumentu nie pokazuje uwag, a reszta zostaje", () => {
+    for (const type of ["intake", "release"] as const) {
+      const text = flat(describeDocument(type, publicSnapshot(legacy)));
+      expect(text).not.toMatch(/AWANTUROWAŁ|WEWNĘTRZNA/);
+      expect(text).toContain("600100200");
+    }
+    expect(flat(describeDocument("release", publicSnapshot(legacy)))).toContain("Wynik: pozytywny");
+  });
+
+  it("nie zmienia zapisanego obiektu", () => {
+    const before = JSON.stringify(legacy);
+    publicSnapshot(legacy);
+    expect(JSON.stringify(legacy)).toBe(before);
   });
 });

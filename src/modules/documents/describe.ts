@@ -12,6 +12,9 @@ export const DOCUMENT_TITLES = {
 } as const;
 export type DocumentType = keyof typeof DOCUMENT_TITLES;
 
+/** Urządzenie na dokumencie klienta: bez `notes` (uwagi wewnętrzne). */
+export type PublicDevice = Omit<DeviceRow, "notes">;
+
 /** Kopia danych zapisana w `documents.snapshot`; buduje ją baza. */
 export type Snapshot = {
   order_number: string;
@@ -26,7 +29,7 @@ export type Snapshot = {
     phone: string | null;
     email: string | null;
   };
-  device: DeviceRow;
+  device: PublicDevice;
   services: { name: string; description: string }[];
   parts: Parameters<typeof describeParts>[0];
   release: {
@@ -35,9 +38,8 @@ export type Snapshot = {
     recipient_name: string;
     returned_accessories: string[];
     returned_other: boolean;
-    notes: string | null;
   } | null;
-  quality_check: { employee: string; created_at: string; notes: string | null } | null;
+  quality_check: { created_at: string } | null;
   return_reason: string | null;
   /** D24, tylko wydanie: wybrane kroki z dziennika. Starsze dokumenty nie mają tych pól. */
   work?: { activity: Activity; description?: string; minutes?: number }[];
@@ -89,8 +91,7 @@ function intake(snapshot: Snapshot): Section[] {
     customer(snapshot),
     {
       title: "Urządzenie",
-      // „Uwagi” przy urządzeniu są wewnętrzne i nie trafiają na wydruk.
-      rows: describeDevice(snapshot.device).filter(([label]) => label !== "Uwagi"),
+      rows: describeDevice({ ...snapshot.device, notes: null }),
     },
     { title: "Zgłoszenie", rows: [["Opis usterki", snapshot.fault_description]] },
     works("Usługi", snapshot),
@@ -162,7 +163,7 @@ function release(snapshot: Snapshot): Section[] {
     customer(snapshot),
     {
       title: "Urządzenie",
-      rows: describeDevice(device).filter(([label]) =>
+      rows: describeDevice({ ...device, notes: null }).filter(([label]) =>
         ["Typ", "Producent", "Model", "Numer seryjny", "Numer seryjny lub IMEI"].includes(label),
       ),
     },
@@ -173,8 +174,8 @@ function release(snapshot: Snapshot): Section[] {
     sections.push({
       title: "Kontrola jakości",
       rows: filled([
-        ["Wynik", `pozytywny (${quality.employee})`],
-        ["Uwagi z kontroli", quality.notes],
+        ["Wynik", "pozytywny"],
+        ["Data kontroli", formatMoment(quality.created_at)],
       ]),
     });
   }
@@ -183,7 +184,6 @@ function release(snapshot: Snapshot): Section[] {
     rows: filled([
       ["Zwrócone akcesoria", returned.join(", ") || "brak"],
       ["Nie zwrócono", missing.join(", ")],
-      ["Uwagi", data.notes],
       ["Potwierdzenie", "Potwierdzam odbiór sprzętu."],
     ]),
   });
@@ -198,5 +198,57 @@ export function describeDocument(type: DocumentType, snapshot: Snapshot) {
       type === "intake"
         ? ["Podpis klienta", "Podpis osoby przyjmującej"]
         : ["Podpis osoby odbierającej", "Podpis osoby wydającej"],
+  };
+}
+
+const pick = <T extends object>(source: unknown, keys: readonly (keyof T)[]): T => {
+  const from = (source ?? {}) as Record<string, unknown>;
+  return Object.fromEntries(
+    keys.filter((key) => key in from).map((key) => [key, from[key as string]]),
+  ) as T;
+};
+
+/**
+ * Jedyna droga danych dokumentu do ekranu i wydruku: lista dozwolonych pól. Starsze dokumenty
+ * mogą w zapisanej kopii mieć uwagi wewnętrzne (`device.notes`, `release.notes`,
+ * `quality_check.notes` i autora kontroli); tu są odrzucane, więc nie trafiają do przeglądarki.
+ */
+export function publicSnapshot(raw: Snapshot): Snapshot {
+  const { release: stored, quality_check: check } = raw;
+  const { notes: _deviceNotes, ...device } = raw.device as DeviceRow;
+  void _deviceNotes;
+  return {
+    order_number: raw.order_number,
+    received_at: raw.received_at,
+    issued_at: raw.issued_at,
+    status: raw.status,
+    fault_description: raw.fault_description,
+    received_by: raw.received_by,
+    customer: pick<Snapshot["customer"]>(raw.customer, [
+      "first_name",
+      "last_name",
+      "phone",
+      "email",
+    ]) as Snapshot["customer"],
+    device: device as PublicDevice,
+    services: raw.services,
+    parts: raw.parts,
+    release: stored
+      ? pick<NonNullable<Snapshot["release"]>>(stored, [
+          "released_at",
+          "released_by",
+          "recipient_name",
+          "returned_accessories",
+          "returned_other",
+        ])
+      : null,
+    quality_check: check ? { created_at: check.created_at } : null,
+    return_reason: raw.return_reason,
+    work: raw.work,
+    diagnosis:
+      raw.diagnosis &&
+      pick<NonNullable<Snapshot["diagnosis"]>>(raw.diagnosis, ["findings", "recommendations"]),
+    notes: raw.notes,
+    messages: raw.messages,
   };
 }

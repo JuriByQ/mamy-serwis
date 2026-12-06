@@ -43,8 +43,12 @@ function EmployeeSelect({ text, employees }: { text: string; employees: Person[]
 function Notes() {
   return (
     <label className={label}>
-      Uwagi (opcjonalne)
+      Uwagi wewnętrzne (opcjonalne)
       <textarea className={cn(field, "py-2")} name="notes" rows={2} maxLength={1000} />
+      <span className="text-muted-foreground block text-sm font-normal">
+        Tylko dla pracowników: nie trafiają na dokument dla klienta. Tekst dla klienta dodaj w
+        sekcji „Dla klienta” i wybierz go na wydruk.
+      </span>
     </label>
   );
 }

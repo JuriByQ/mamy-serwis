@@ -156,6 +156,18 @@ Dokument (przyjęcie, wydanie) to zapisana w bazie kopia danych z chwili wystawi
 
 Serwis drukuje i podpisuje na papierze. HTML jest tworzony z zapisanej kopii i drukowany przeglądarką; brak archiwum PDF oznacza brak drugiego, rozjeżdżającego się artefaktu. Gdyby kiedyś potrzebne było archiwum, snapshot wystarczy do wygenerowania PDF.
 
+### Dokument klienta jest osobnym obiektem z jawną listą pól (D41)
+
+Kopia dokumentu nie jest już zrzutem wierszy z bazy. Wcześniej `device` był całym wierszem urządzenia (z `notes`), a uwagi przy kontroli jakości i wydaniu trafiały na wydruk automatycznie. Obowiązuje zasada **wewnętrzne domyślnie, publiczne po świadomym wyborze**:
+
+1. **Jawna lista pól w bazie** (`private.document_snapshot`): nowe pole w tabeli nie trafi do dokumentu samo.
+2. **Uwagi wewnętrzne** (`devices.notes`, `quality_checks.notes`, `order_releases.notes`) i autor kontroli nie są kopiowane. Tekst dla klienta powstaje jako komunikat dla klienta (szkic, publikacja) i trafia na wydruk po zaznaczeniu, bez drugiego systemu komunikatów.
+3. **Strażnik zapisu** (wyzwalacz na `INSERT` w `documents`): nowa kopia z nieznanym kluczem jest odrzucana, więc błąd w funkcji nie wyniesie danych na papier. Wyzwalacz tylko na `INSERT`, żeby anonimizacja starszych dokumentów nadal działała.
+4. **Rzutowanie przy odczycie** (`publicSnapshot`): starsze dokumenty zachowały w zapisanej kopii uwagi z dawnego formatu, a ekran i wydruk ich nie dostają. Niezmiennych dokumentów nie przepisujemy; ich zawartość w bazie widzi tylko personel.
+5. **Wybór przy wydaniu**: tylko opublikowane i niewycofane komunikaty, ustalenia i rekomendacje z diagnozy oraz zaznaczone kroki dziennika i punkty notatek; identyfikatory z cudzych zleceń lub nieaktualne baza odrzuca (`SD002`).
+
+Skutek uboczny: ponowny wydruk dokumentu sprzed poprawki nie pokazuje już uwag wewnętrznych ani autora kontroli.
+
 ### Wybór treści na wydruk (D24)
 
 Dziennik zawiera notatki wewnętrzne, a klient dostaje papier. Dlatego domyślnie nic nie jest zaznaczone: pracownik świadomie wybiera, co pokazać.

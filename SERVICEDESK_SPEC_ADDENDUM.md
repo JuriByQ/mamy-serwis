@@ -62,6 +62,7 @@ Konta mogą się rejestrować samodzielnie (decyzja właściciela 2026-12-06, zm
 - Ekran „Podsumowanie serwisu: informacje dla klienta” przed wydaniem: zaznaczanie i odznaczanie, edycja treści, nowa informacja, szablony, podgląd dokumentu.
 - Wybrana treść trafia do kopii w `documents`. Ponowny wydruk korzysta z kopii. Późniejsze zmiany źródeł jej nie zmieniają.
 - Nie ujawniamy klientowi wewnętrznych przyczyn opóźnień.
+- **Zasada „wewnętrzne domyślnie, publiczne po świadomym wyborze” dla dokumentów (poprawka 2026-12-07).** Kopia dokumentu (`documents.snapshot`) jest osobnym, ograniczonym obiektem z jawną listą pól. Uwagi przy urządzeniu (`devices.notes`), uwagi z kontroli jakości (`quality_checks.notes`) i uwagi przy wydaniu (`order_releases.notes`) są wewnętrzne i nie trafiają do kopii, a kopia nie zawiera autora kontroli. Tekst dla klienta powstaje wyłącznie jako komunikat dla klienta (szkic, publikacja) i trafia na wydruk po zaznaczeniu przy wydaniu. Szczegóły: `docs/DECYZJE.md`, decyzja D41.
 
 ## 5. Komunikaty o statusie
 

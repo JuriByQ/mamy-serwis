@@ -91,6 +91,7 @@ test("T24: kontrola jakości, wydanie i dokument wydania", async ({ page }) => {
     await quality.getByLabel(label).check();
   }
   await quality.getByLabel("Kto sprawdził").selectOption({ label: "Mateusz" });
+  await quality.getByLabel("Uwagi wewnętrzne").fill("SEKRET-KONTROLA");
   await quality.getByRole("button", { name: "Zapisz kontrolę" }).click();
   await expect(page.getByTestId("order-status")).toHaveText("Gotowe do odbioru");
 
@@ -99,13 +100,17 @@ test("T24: kontrola jakości, wydanie i dokument wydania", async ({ page }) => {
   await expect(release.getByLabel("Kto odebrał")).toHaveValue(`Wydanie${order.id}`);
   await release.getByLabel("Kto wydał").selectOption({ label: "Kuba" });
   await release.getByLabel("zasilacz").check();
+  await release.getByLabel("Uwagi wewnętrzne").fill("SEKRET-WYDANIE");
   await release.getByRole("button", { name: "Wydaj sprzęt" }).click();
   await expect(page.getByTestId("order-status")).toHaveText("Wydane klientowi");
 
   await page.getByRole("link", { name: "Drukuj dokument wydania" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Potwierdzenie wydania");
   await expect(page.getByRole("article")).toContainText(`Wydanie${order.id}`);
-  await expect(page.getByRole("article")).toContainText("pozytywny (Mateusz)");
+  await expect(page.getByRole("article")).toContainText("pozytywny");
+  // Uwagi wewnętrzne z kontroli i wydania oraz autor kontroli nie trafiają na dokument klienta.
+  await expect(page.getByRole("article")).not.toContainText("SEKRET");
+  await expect(page.getByRole("article")).not.toContainText("Mateusz");
 
   await page.goto("/dokumenty");
   await expect(page.getByRole("main")).toContainText(order.number);
