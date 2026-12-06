@@ -1,43 +1,85 @@
 # Architektura
 
-Modularny monolit Next.js (App Router). Opisuje stan faktyczny po lokalnej części P0.14 i przebudowie U1, U2 oraz U3.
+Modularny monolit Next.js 16 (App Router) z bazą Supabase. Dokument opisuje stan faktyczny po etapach P0.1–P0.13, przebudowie ekranów U1–U3 i rozszerzeniu E1a–E9 (wszystko w `main`). Opis funkcji: [`docs/FUNKCJE.md`](docs/FUNKCJE.md), uzasadnienia: [`docs/DECYZJE.md`](docs/DECYZJE.md), mapa plików: [`docs/PLIKI.md`](docs/PLIKI.md).
 
-## Co jest
+## Warstwy i przepływ danych
 
-| Ścieżka | Zawartość |
-|---|---|
-| `src/app/(app)/` | chronione trasy: „Dziś” (`/`), `/zlecenia`, `/klienci`, `/ustawienia`, ekrany zlecenia, przyjęcia i dokumentu |
-| `src/app/logowanie/`, `src/modules/auth/` | ekran, formularz i akcje logowania i wylogowania |
-| `src/modules/customers/`, `src/modules/employees/` | walidacja, odczyty, akcje i formularze; każdy odczyt i akcja woła `requireStaff()` (admin lub pracownik); Ustawienia: pracownicy, konta i usługi `requireAdmin()`, szablony `requireStaff()` (E3) |
-| `src/modules/devices/`, `src/modules/intake/`, `src/modules/services/` | listy i walidacja urządzeń, formularz przyjęcia z zapisem, katalog usług, części; kroki przyjęcia (`steps.ts`, `intake-form.tsx`, `customer-picker.tsx`, `step-device.tsx`, `step-service.tsx`, `toggles.tsx`): jeden formularz, panele ukrywane atrybutem `hidden`, krok w `history.pushState`, serwer zwraca numer kroku i nazwy pól z błędami |
-| `src/modules/orders/` | dane przyjęcia, statusy i dozwolone przejścia, listy z filtrami, wyszukiwanie, zmiana statusu i technika, oś czasu zlecenia (`timeline.ts`), widoki i tryby listy w adresie (`views.ts`: `widok`, `tryb`, `typ`), tablica techników i aktywność; ekran zlecenia: etapy i dozwolone działania (`stage.ts`), „Przebieg” (`feed.ts`, `feed-view.tsx`), nagłówek, karta boczna, powrót do listy (`back-link.tsx`) |
-| `src/modules/diagnostics/` | raporty diagnostyczne: walidacja, zapis, formularz i lista |
-| `src/modules/work-logs/` | dziennik pracy i stoper (wybrana czynność i inne otwarte pomiary): walidacja, zapis, formularze |
-| `src/modules/notes/` | punkty notatek przy czynności (E2a): reguły (`points.ts`), akcje, pole pod stoperem; wybór do wydruku jest w `documents/print-picker.tsx` |
-| `src/modules/documents/` | kontrola jakości, wydanie i zwrot, dokumenty: opis snapshotu, lista, kartka A4 do druku |
-| `src/proxy.ts`, `src/lib/auth/`, `src/lib/supabase/` | odświeżanie sesji i kontrola dostępu |
-| `supabase/config.toml` | lokalny Supabase `mamy-serwis`, porty `553xx` |
-| `src/components/` | `AppShell`, `GlobalSearch`, `SidebarNav`, `ModulePlaceholder`, `ui/` (shadcn, baza Base UI) |
-| `src/lib/` | `navigation.ts` (menu, przycisk nowego zlecenia i `activeHref`), `utils.ts`, `log-error.ts` (zapis błędów: tylko operacja i kod) |
-| `tests/unit/`, `e2e/` | Vitest i Playwright |
-| `.github/workflows/ci.yml` | CI na GitHubie na tymczasowej bazie |
-| `scripts/` | konta testowe, migracje i kopie chmury, odtwarzanie próbne, kontrola paczki przeglądarki |
+```
+Przeglądarka
+   │  żądanie
+   ▼
+src/proxy.ts ──► sprawdza sesję (getUser), niezalogowanych odsyła na /logowanie
+   │
+   ▼
+Strona serwerowa (src/app/(app)/…)
+   │  requireStaff() / requireAdmin()
+   │  odczyt: src/modules/<obszar>/queries.ts
+   ▼
+Supabase (PostgREST, kontekst sesji użytkownika)
+   │  RLS według roli z app_metadata
+   ▼
+PostgreSQL: tabele, widoki security_invoker, funkcje security definer
 
-Model danych: `supabase/migrations/`, testy bazy w `supabase/tests/`, opis w `DATABASE_SCHEMA.md`. Aplikacja czyta i zapisuje klientów oraz pracowników.
+Zapis:  formularz ─► akcja serwerowa (actions.ts) ─► walidacja Zod ─► funkcja bazy (RPC) ─► transakcja + audyt
+```
+
+Zasady przepływu:
+
+1. **Odczyt na serwerze.** Strony pobierają dane z kontekstem zalogowanego użytkownika, więc RLS decyduje, co zobaczy. Aplikacja nie używa klucza `service_role`.
+2. **Zapis przez funkcje bazy.** Operacje wielotabelowe (przyjęcie, zmiana statusu, stoper, wydanie, anonimizacja) są jedną transakcją w bazie i zapisują audyt.
+3. **Reguły żyją w bazie.** Interfejs (np. tabela przejść w `orders/status.ts`) tylko podpowiada, a baza odrzuca niedozwolone operacje.
+4. **Tolerancyjne odczyty.** Zapytania do nowszych tabel (SLA, sesje stopera, statystyki) zwracają pusty wynik, gdy migracji jeszcze nie ma, żeby ekran się otwierał.
+
+## Co gdzie jest
+
+| Ścieżka                                         | Zawartość                                                                                                                                                  |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/(app)/`                                | Chronione trasy: Dziś (`/`), `/zlecenia` (lista, `nowe`, `[id]`, `statystyki`, `usuniete`), `/klienci`, `/dokumenty/[id]`, `/ustawienia`.                  |
+| `src/app/logowanie/`, `src/app/rejestracja/`    | Publiczne ekrany logowania i rejestracji konta (bez roli konto niczego nie widzi).                                                                         |
+| `src/proxy.ts`, `src/lib/auth/`, `src/lib/supabase/` | Odświeżanie sesji, rozpoznanie roli z `app_metadata`, strażnicy `requireStaff` i `requireAdmin`, klient Supabase serwera.                              |
+| `src/modules/auth/`                             | Logowanie, wylogowanie, rejestracja.                                                                                                                       |
+| `src/modules/customers/`, `employees/`          | Klienci (normalizacja telefonu, historia zmian, anonimizacja) i pracownicy (konta, aktywność). Odczyty i akcje wołają `requireStaff()`; zarządzanie pracownikami i usługami `requireAdmin()`. |
+| `src/modules/devices/`, `intake/`, `services/`  | Urządzenia, przyjęcie zlecenia w krokach (jeden formularz, panele ukrywane atrybutem `hidden`, krok w `history.pushState`), części (D19), katalog usług.   |
+| `src/modules/orders/`                           | Statusy i przejścia, listy i widoki (adres), wyszukiwanie, ekran zlecenia, oś zdarzeń (`timeline.ts`), podsumowanie (`summary.ts`), usuwanie logiczne.      |
+| `src/modules/diagnostics/`                      | Raporty diagnostyczne (niezmienne, korekta to nowy raport).                                                                                                |
+| `src/modules/work-logs/`                        | Dziennik pracy z korektami, stoper, sesje i odcinki (D30, D31).                                                                                            |
+| `src/modules/notes/`, `messages/`, `templates/` | Notatki punktowe, komunikaty dla klienta (szkic, publikacja, wycofanie), szablony tekstów.                                                                 |
+| `src/modules/documents/`                        | Kontrola jakości, wydanie i zwrot, dokumenty z zapisanej kopii danych, wybór treści wydruku, kartka A4.                                                    |
+| `src/modules/sla/`, `stats/`                    | Znacznik i limity SLA, trzy czasy, statystyki (funkcje bazy tylko do odczytu).                                                                             |
+| `src/components/`, `src/lib/`                   | Powłoka aplikacji, menu, wyszukiwarka, komponenty `ui/` (shadcn na Base UI), nawigacja, pomocnicze funkcje i zapis błędów bez danych osobowych.            |
+| `supabase/migrations/`, `supabase/tests/`       | 25 migracji i 27 testów pgTAP (w tym strażnik strukturalny bezpieczeństwa).                                                                                |
+| `tests/`, `e2e/`                                | Testy jednostkowe (Vitest), integracyjne i E2E (Playwright).                                                                                               |
+| `scripts/`                                      | Konta testowe, kopie i odtworzenia (lokalne i chmurowe), wdrożenie migracji, kontrola paczki przeglądarki.                                                 |
+| `.github/workflows/ci.yml`                      | CI na GitHubie na tymczasowej bazie.                                                                                                                       |
+
+Szczegółowa mapa plików: [`docs/PLIKI.md`](docs/PLIKI.md). Model danych: [`DATABASE_SCHEMA.md`](DATABASE_SCHEMA.md).
+
+## Konwencje
+
+- **Struktura modułu:** `actions.ts` (zapis), `queries.ts` (odczyt), `schema.ts` (Zod), komponenty `*.tsx`, czysta logika w pozostałych `*.ts` (testowana jednostkowo bez bazy).
+- **Każdy chroniony odczyt i akcja** zaczyna się od `requireStaff()` lub `requireAdmin()`.
+- **Formularze** używają `onSubmit` zamiast `action` tam, gdzie błąd nie może czyścić pól.
+- **Komunikaty błędów** są po polsku i prostym językiem; kody błędów bazy (`42501`, `SD002`–`SD007`) tłumaczy warstwa akcji.
+- **Wartości pieniężne** w groszach w logice, zapis i wyświetlanie z polskim formatem.
+- **Czas** w UTC w bazie; numeracja i dni statystyk w strefie `Europe/Warsaw`.
+- **Dokumenty i wydruki** to HTML z zapisanej kopii danych (`documents.snapshot`); PDF-ów nie archiwizujemy (D9).
 
 ## Decyzje techniczne
 
 - Dawne ekrany (`/zlecenia/nieprzypisane`, `/kolejki`, `/diagnostyka`, `/dziennik`, `/dokumenty`) są widokami `/zlecenia`; stare adresy przekierowuje `next.config.ts` (tymczasowo, z parametrami).
 - Kolory i wspólne klasy `sd-*` w `src/app/globals.css`; wzór wyglądu w `docs/superpowers/specs/2026-12-06-nowy-ui-mapa.md`.
-- Dokumenty to wydruk HTML z przeglądarki ze snapshotu zbudowanego w bazie; PDF-ów nie archiwizujemy (założenie do D9).
 - TypeScript `~6.0.3`: narzędzia lint nie obsługują wersji 7.
 - ESLint 9: wtyczki z `eslint-config-next` nie deklarują obsługi wersji 10.
-- `cacheComponents` z szablonu Next.js wyłączone: ekrany będą zależne od sesji i bieżących danych.
-
-## Zaplanowane, jeszcze niezbudowane
-
-Dokończenie odbioru (P0.14: CI na GitHubie, T28, kopia chmury) oraz wdrożenie produkcyjne. Szczegóły w `IMPLEMENTATION_PLAN.md`.
+- `cacheComponents` z szablonu Next.js wyłączone: ekrany zależą od sesji i bieżących danych.
+- Pełne uzasadnienia (baza zamiast aplikacji, tabele tylko do dopisywania, SLA, snapshot): [`docs/DECYZJE.md`](docs/DECYZJE.md).
 
 ## Środowiska
 
-Chmurowy projekt Supabase na osobnym koncie (`ggtgmkumhxteorjnngia`, `eu-west-1`) ma pełnić rolę Development pod nazwą `mamy-serwis`. Ma zastosowane migracje P0.4–P0.13 (ze stoperem); podgląd gałęzi na Vercelu łączy się z nim i logowanie administratora działa. Vercel: właściciel podpiął repozytorium do dwóch projektów (`mamy-serwis`, `mamyserwis`); `vercel.json` ustawia Next.js i budowanie przechodzi. Zmienne środowiskowe ma tylko `mamy-serwis`; zbędny `mamyserwis` ich nie ma. Produkcji z działającą aplikacją nie ma (`main` to P0.1).
+| Środowisko   | Baza                                                                              | Aplikacja                                              | Uwagi                                                                                     |
+| ------------ | --------------------------------------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| Lokalne      | Supabase CLI, projekt `mamy-serwis`, API 55321, baza 55322                        | `npm run dev` (3000) i testy E2E na zbudowanej aplikacji (3100) | Porty inne niż domyślne, żeby nie kolidować z innymi projektami.                |
+| CI           | Tymczasowa baza uruchamiana w GitHub Actions                                      | Zbudowana aplikacja                                    | Bez sekretów projektu, losowe konta testowe.                                              |
+| Development / obecnie używane w chmurze | Supabase `ggtgmkumhxteorjnngia` (`eu-west-1`), wszystkie 25 migracji, rejestracja i potwierdzanie e-maila włączone | Vercel `mamy-serwis.vercel.app` (z gałęzi `main`) | Odbiór właściciela odbywa się tutaj. Zbędny drugi projekt Vercel `mamyserwis` pomijamy. |
+| Produkcja z prawdziwymi klientami | osobny projekt Supabase (jeszcze niezałożony)                  | osobne wdrożenie                                       | Dopiero po D8 i D17; każdy krok za osobną zgodą (D40).                                    |
+
+Migracje do chmury wdraża `scripts/cloud-db-push.sh` po zweryfikowanej kopii i próbie odtworzenia (`cloud-backup.sh`, `db-restore-check.sh`), za zgodą właściciela.

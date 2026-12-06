@@ -1,6 +1,6 @@
 # Bezpieczeństwo
 
-Stan po P0.14, E1a i E1b (lokalnie). Opisuje to, co istnieje.
+Stan po E1a–E9 (w `main` i w chmurze). Opisuje to, co istnieje.
 
 ## Dostęp
 
@@ -58,13 +58,13 @@ Każdy odczyt danych i akcja serwerowa woła `requireStaff()`; strony i akcje ty
 - `service_role` omija RLS i ma pełne prawa do tabel; aplikacja go nie używa.
 - Właściciel bazy może wyłączyć wyzwalacze. Niezmienność chroni przed aplikacją i pomyłką, nie przed kimś z hasłem do bazy.
 
-## Chmura (projekt Development `mamy-serwis`), stan z 2026-12-05
+## Chmura (projekt Development `mamy-serwis`), stan z 2026-12-06
 
-- Migracje P0.4–P0.13 (ze stoperem) zastosowane; RLS na 17 tabelach, `anon` bez uprawnień do tabel i funkcji aplikacji.
-- Wyłączone: logowania anonimowe, ręczne łączenie kont. Rejestracja nowych kont jest włączona od E1b (patrz wiersz „Rejestracja”); ryzyko: spam kont bez roli, ograniczony limitami Auth i wymogiem potwierdzenia e-maila. W chmurze trzeba włączyć rejestrację i potwierdzanie adresu w panelu Supabase. Rola z tokenu działa od następnego logowania. Minimalna długość hasła: 12. Potwierdzanie e-maila włączone.
-- Security Advisor: 0 błędów, 13 ostrzeżeń. Dwanaście to „zalogowany może wywołać funkcję `security definer`” (`create_service_order`, `assign_technician`, `change_order_status`, `issue_document`, `record_quality_check`, `release_order`, `record_diagnostic`, `record_work_log`, `start_timer`, `pause_timer`, `finish_timer`, `discard_timer`). Zamierzone: każda sprawdza w środku `auth.uid()` i rolę admina. Trzynaste to wyłączona ochrona przed hasłami z wycieków.
+- Wszystkie 25 migracji zastosowane (po zweryfikowanej kopii i zgodzie właściciela); 26 tabel z RLS, `anon` bez uprawnień do tabel i funkcji aplikacji (kontrola `scripts/cloud-db-check.sql`; strażnik `structure-security.test.sql` pilnuje tego w testach).
+- Wyłączone: logowania anonimowe, ręczne łączenie kont. Rejestracja nowych kont jest włączona (ryzyko: spam kont bez roli, ograniczony limitami Auth i wymogiem potwierdzenia e-maila, który jest włączony). Rola z tokenu działa od następnego logowania. Minimalna długość hasła: 12. Adres aplikacji (Site URL): `https://mamy-serwis.vercel.app`.
+- Security Advisor (stan z 2026-12-05, przed E1–E9): 0 błędów, 13 ostrzeżeń: „zalogowany może wywołać funkcję `security definer`” dla funkcji zapisu oraz wyłączona ochrona przed hasłami z wycieków. Ostrzeżenia o funkcjach są zamierzone: każda sprawdza w środku `auth.uid()` i rolę. Nowe funkcje E1–E9 mają tę samą budowę; po następnej zmianie warto ponowić przegląd Advisora.
 - Ochrona przed hasłami z wycieków wymaga planu Pro: niewłączona.
-- Jedno konto, potwierdzone, z rolą admina w `app_metadata`. Założył je właściciel; hasła nie znamy.
+- Konta: założone przez właściciela; hasła nie znamy. Hasło bazy projektu zostało zresetowane przez właściciela 2026-12-06; aplikacja używa kluczy API, nie tego hasła.
 
 ## Sekrety
 
@@ -82,8 +82,9 @@ Każdy odczyt danych i akcja serwerowa woła `requireStaff()`; strony i akcje ty
 
 ## Jeszcze niezrobione
 
-- Chmura: adres aplikacji w ustawieniach Auth (URL Configuration), gdy powstanie działające wdrożenie.
-- Pierwsza kopia bazy w chmurze i jej odtworzenie próbne: czeka na właściciela.
-- Usuwanie i anonimizacja klientów: czeka na D17, przed danymi prawdziwych osób.
+- Okres przechowywania danych (D17): mechanizm anonimizacji jest gotowy, okres do ustalenia przez właściciela przed danymi prawdziwych osób.
+- Treść warunków przyjęcia (D8): od właściciela, najlepiej po konsultacji prawnej.
+- Osobny projekt produkcyjny Supabase (D40): po odbiorze na Development.
+- Dane wpisane w polach wolnego tekstu nie są automatycznie czyszczone przy anonimizacji.
 - MFA: do rozważenia przed produkcją.
 - Lokalny Supabase nasłuchuje na wszystkich interfejsach i używa domyślnych kluczy deweloperskich; nie trzymać w nim prawdziwych danych.
