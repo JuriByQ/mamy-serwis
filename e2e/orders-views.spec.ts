@@ -60,6 +60,8 @@ test("według techników: nieprzypisane i po przypisaniu", async ({ page }) => {
   await expect(page).toHaveURL(/tryb=technicy/);
   const column = (name: string) => page.getByRole("region", { name, exact: true });
   await expect(column("Nieprzypisane").getByRole("link", { name: order.number })).toBeVisible();
+  const card = column("Nieprzypisane").getByRole("listitem").filter({ hasText: order.number });
+  await expect(card.getByRole("paragraph").first()).toHaveText(/^Laptop · Widok/);
 
   await page.goto(order.url);
   await page.getByLabel("Zmień technika").selectOption({ label: "Kuba" });

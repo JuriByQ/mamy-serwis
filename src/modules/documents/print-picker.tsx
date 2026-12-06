@@ -86,7 +86,7 @@ export function PrintPicker({
       {steps.length === 0 ? (
         <p className="text-muted-foreground text-sm">W dzienniku pracy nie ma wpisów.</p>
       ) : (
-        <ul className="divide-y rounded-md border">
+        <ul className="bg-card divide-y rounded-xl border">
           {steps.map((log) => (
             <Step
               key={log.id}

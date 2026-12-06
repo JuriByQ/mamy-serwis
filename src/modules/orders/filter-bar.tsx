@@ -22,7 +22,7 @@ function Select({
       {label}
       {/* Klucz sprawia, że po „Wstecz” pole pokazuje to samo, co adres. */}
       <select
-        className={`${field} text-foreground w-auto min-w-40`}
+        className={`${field} text-foreground sm:w-auto sm:min-w-40`}
         key={value ?? ""}
         defaultValue={value ?? ""}
         onChange={(event) => onChange(event.target.value)}
@@ -50,7 +50,7 @@ export function FilterBar({
   const router = useRouter();
   const go = (patch: Partial<Filters>) => router.push(ordersHref(filters, mode, patch));
   return (
-    <div className="mb-3 flex flex-wrap items-end gap-3">
+    <div className="mb-3 grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap">
       <Select
         label="Status"
         value={filters.status}

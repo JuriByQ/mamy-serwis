@@ -95,3 +95,9 @@ export const ACCESSORIES: Record<DeviceType, Option[]> = {
   gpu: list(["box", "pudełko"], ["power_adapter", "adapter zasilania"]),
   smartphone: list(["charger", "ładowarka"], ["cable", "kabel"], ["case", "etui"]),
 };
+
+/** „Laptop Lenovo T480”; bez nazwy zostaje sam typ. */
+export const deviceTitle = (device: { device_type: string; device_name: string | null }) =>
+  [DEVICE_TYPES.find((item) => item.value === device.device_type)?.label, device.device_name]
+    .filter(Boolean)
+    .join(" ");

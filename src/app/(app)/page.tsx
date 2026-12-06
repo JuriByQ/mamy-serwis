@@ -42,7 +42,7 @@ export default async function TodayPage() {
   ]);
 
   return (
-    <section className="max-w-4xl">
+    <section className="max-w-[1008px]">
       <h1 className="text-[23px]">Dziś</h1>
       <p className="text-muted-foreground first-letter:uppercase">{today.format(new Date())}</p>
       <div className="my-5 grid grid-cols-2 gap-3 min-[820px]:grid-cols-4">

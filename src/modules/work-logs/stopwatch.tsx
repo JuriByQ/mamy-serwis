@@ -235,7 +235,7 @@ export function Stopwatch({
           ))}
         </select>
       </label>
-      <ul className="divide-y rounded-md border">
+      <ul className="bg-card divide-y rounded-xl border">
         {(Object.keys(ACTIVITIES) as Activity[]).map((activity) => (
           <Step
             key={activity}

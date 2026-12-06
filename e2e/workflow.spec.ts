@@ -115,6 +115,16 @@ test("Dziś: liczby i listy prowadzą do zleceń", async ({ page }) => {
   ]) {
     await expect(main.getByRole("link", { name: new RegExp(`^${name}`) })).toBeVisible();
   }
+  for (const [name, color] of [
+    ["Po terminie", "rgb(189, 48, 48)"],
+    ["Do odbioru", "rgb(18, 107, 75)"],
+  ]) {
+    const value = main
+      .getByRole("link", { name: new RegExp(`^${name}`) })
+      .locator("span")
+      .last();
+    await expect(value).toHaveCSS("color", color!);
+  }
   await expect(main.getByRole("region", { name: "W toku" })).toBeVisible();
   await expect(main.getByRole("region", { name: "Wymaga reakcji" })).toBeVisible();
   await page.goto(`/zlecenia?widok=reakcja&q=${encodeURIComponent(order.number)}`);

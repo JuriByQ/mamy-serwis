@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { deviceTitle } from "@/modules/devices/options";
 import { listEmployees } from "@/modules/employees/queries";
 import type { Filters } from "./filters";
 import { listOrders, type OrderRow } from "./list";
@@ -51,7 +52,7 @@ export async function TechnicianBoard({ filters }: { filters: Filters }) {
               {column.orders.map((order) => (
                 <li key={order.id} className="relative space-y-1 border-t py-2.5">
                   <p className="break-words">
-                    {order.device_name} · {order.customer_name}
+                    {deviceTitle(order)} · {order.customer_name}
                   </p>
                   <Link
                     href={`/zlecenia/${order.id}`}

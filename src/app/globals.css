@@ -7,6 +7,8 @@
 @theme inline {
   --color-accent-soft: var(--accent-soft);
   --color-segment: var(--segment);
+  --color-tone-red-foreground: var(--tone-red-foreground);
+  --color-tone-green-foreground: var(--tone-green-foreground);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);

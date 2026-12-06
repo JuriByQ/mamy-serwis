@@ -38,7 +38,7 @@ export default async function CustomersPage({
           {query ? "Nikogo nie znaleziono." : "Nie ma jeszcze klientów."}
         </p>
       ) : (
-        <ul className="mt-6 divide-y rounded-md border">
+        <ul className="mt-6 bg-card divide-y rounded-xl border">
           {customers.map((customer) => (
             <li key={customer.id}>
               <Link
