@@ -6,7 +6,7 @@ const geistSans = Geist({ variable: "--font-sans", subsets: ["latin", "latin-ext
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin", "latin-ext"] });
 
 export const metadata: Metadata = {
-  title: { default: "ServiceDesk", template: "%s | ServiceDesk" },
+  title: { default: "mamyserwis", template: "%s | mamyserwis" },
   description: "Zarządzanie zleceniami serwisowymi",
   robots: { index: false, follow: false },
 };

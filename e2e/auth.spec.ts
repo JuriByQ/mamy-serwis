@@ -52,3 +52,34 @@ test("zepsute ciasteczko sesji kończy się logowaniem, nie błędem", async ({ 
   expect(response?.status()).toBe(200);
   await expectLoginScreen(page);
 });
+
+test("logowanie pokazuje płytkę z nazwą i mieści się na telefonie", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/logowanie");
+  await expect(page).toHaveTitle("Logowanie | mamyserwis");
+  const board = page.getByRole("img", { name: "mamyserwis" });
+  await expect(board).toBeVisible();
+  await expect
+    .poll(() => board.evaluate((el: HTMLImageElement) => el.naturalWidth))
+    .toBeGreaterThan(0);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
+for (const [path, type] of [
+  ["/icon.svg", "image/svg+xml"],
+  ["/apple-icon.png", "image/png"],
+]) {
+  test(`ikona ${path} jest dostępna bez logowania`, async ({ request }) => {
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toContain(type);
+  });
+}
+
+test("wyjątek dla ikon nie otwiera innych adresów", async ({ page }) => {
+  await page.goto("/icon.svgx");
+  await expectLoginScreen(page);
+});
