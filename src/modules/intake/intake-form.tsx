@@ -95,6 +95,11 @@ export function IntakeForm({ services, employees, idempotencyKey, customer }: Pr
     moved.current = true;
   }, [step]);
 
+  useEffect(() => {
+    // Podsumowanie pojawia się po odpowiedzi serwera, już po zmianie kroku.
+    if (summary) titles.current[3]?.focus();
+  }, [summary]);
+
   function send(action: (data: FormData) => void, extra: Record<string, string> = {}) {
     const data = new FormData(form.current!);
     for (const [name, value] of Object.entries(extra)) data.set(name, value);
@@ -128,6 +133,7 @@ export function IntakeForm({ services, employees, idempotencyKey, customer }: Pr
       ref={form}
       onSubmit={submit}
       onInput={() => (asked.current += 1)}
+      onClickCapture={() => (asked.current += 1)}
       method="post"
       className="mt-6 space-y-6"
       noValidate
@@ -250,7 +256,14 @@ export function IntakeForm({ services, employees, idempotencyKey, customer }: Pr
 
       {summary && (
         <section aria-labelledby="summary" className="space-y-4">
-          <h2 id="summary" className="text-lg font-semibold">
+          <h2
+            id="summary"
+            ref={(element) => {
+              titles.current[3] = element;
+            }}
+            tabIndex={-1}
+            className="text-lg font-semibold outline-none"
+          >
             Podsumowanie przed zapisem
           </h2>
           <Details sections={summary} />

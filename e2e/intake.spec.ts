@@ -367,3 +367,33 @@ test("po zapisie: komunikat, odnośnik do wydruku i jedno zlecenie przy dwukliku
   await page.goto(`/zlecenia?widok=wszystkie&q=Zapis${id}`);
   await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(1);
 });
+
+test("podsumowanie otrzymuje fokus, a kliknięcie w trakcie sprawdzania unieważnia je", async ({
+  page,
+}) => {
+  const id = unique();
+  await fillOrder(page, { type: "desktop", lastName: `Fokus${id}`, phone: `8${id}` });
+  await goToStep(page, "Urządzenie");
+  await page.getByLabel("Co z danymi").selectOption("not_applicable");
+  await goToStep(page, "Usterka i usługi");
+  await page.getByLabel("Składanie komputera", { exact: true }).check();
+  await page.getByLabel("Opis: Składanie komputera").fill("x");
+  const summary = page.getByRole("region", { name: "Podsumowanie przed zapisem" });
+
+  // Wolne sprawdzenie: w jego trakcie zmieniamy listę części, więc stare podsumowanie nie może się pokazać.
+  await page.route("**/zlecenia/nowe", async (route) => {
+    if (route.request().method() === "POST") await new Promise((done) => setTimeout(done, 1500));
+    await route.continue();
+  });
+  await page.getByRole("button", { name: "Przejdź do podsumowania" }).click();
+  await page.getByRole("button", { name: "Dodaj część" }).click();
+  await page.waitForTimeout(2500);
+  await expect(summary).toHaveCount(0);
+  await expect(title(page, "Usterka i usługi")).toBeVisible();
+  await page.unroute("**/zlecenia/nowe");
+
+  await page.getByRole("button", { name: "Usuń część 1" }).click();
+  await page.getByRole("button", { name: "Przejdź do podsumowania" }).click();
+  await expect(summary).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Podsumowanie przed zapisem" })).toBeFocused();
+});
