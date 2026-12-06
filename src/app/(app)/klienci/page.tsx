@@ -5,7 +5,7 @@ import { field } from "@/lib/field";
 import { displayName, extraPhone } from "@/modules/customers/display-name";
 import { LIST_LIMIT, listCustomers } from "@/modules/customers/queries";
 
-export const metadata: Metadata = { title: "Baza klientów" };
+export const metadata: Metadata = { title: "Klienci" };
 
 export default async function CustomersPage({
   searchParams,
@@ -19,7 +19,7 @@ export default async function CustomersPage({
   return (
     <section className="max-w-3xl">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Baza klientów</h1>
+        <h1 className="text-2xl font-semibold">Klienci</h1>
         <Link href="/klienci/nowy" className={buttonVariants({ className: "min-h-11" })}>
           Nowy klient
         </Link>

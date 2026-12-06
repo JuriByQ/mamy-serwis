@@ -1,20 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { activeHref, NAV_ITEMS } from "@/lib/navigation";
+import { activeHref, NAV_ITEMS, NEW_ORDER } from "@/lib/navigation";
 
 describe("NAV_ITEMS", () => {
-  it("zawiera pozycje z roadmapy we właściwej kolejności", () => {
-    expect(NAV_ITEMS.map((item) => item.label)).toEqual([
-      "Dziś",
-      "Nowe zlecenie",
-      "Zlecenia",
-      "Nieprzypisane",
-      "Baza klientów",
-      "Kolejki techników",
-      "Diagnostyka",
-      "Dziennik pracy",
-      "Dokumenty",
-      "Ustawienia",
+  it("ma cztery pozycje i osobny przycisk nowego zlecenia", () => {
+    expect(NAV_ITEMS.map((item) => [item.href, item.label])).toEqual([
+      ["/", "Dziś"],
+      ["/zlecenia", "Zlecenia"],
+      ["/klienci", "Klienci"],
+      ["/ustawienia", "Ustawienia"],
     ]);
+    expect(NEW_ORDER).toEqual({ href: "/zlecenia/nowe", label: "+ Nowe zlecenie" });
   });
 });
 
@@ -25,13 +20,14 @@ describe("activeHref", () => {
     ["/klienci/abc", "/klienci"],
     ["/zlecenia", "/zlecenia"],
     ["/zlecenia/123", "/zlecenia"],
-    ["/zlecenia/nowe", "/zlecenia/nowe"],
-    ["/zlecenia/nieprzypisane", "/zlecenia/nieprzypisane"],
+    ["/dokumenty/abc", "/zlecenia"],
+    ["/ustawienia", "/ustawienia"],
   ])("dla %s wskazuje %s", (pathname, expected) => {
     expect(activeHref(pathname)).toBe(expected);
   });
 
-  it("nie podświetla niczego dla nieznanego adresu", () => {
+  it("nie podświetla niczego dla nowego zlecenia i nieznanego adresu", () => {
+    expect(activeHref("/zlecenia/nowe")).toBeNull();
     expect(activeHref("/nie-ma")).toBeNull();
     expect(activeHref("/klienci-archiwum")).toBeNull();
   });

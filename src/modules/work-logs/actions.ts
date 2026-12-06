@@ -43,6 +43,6 @@ export async function addWorkLog(
     return { error: messages[error.code] ?? FAILED };
   }
   revalidatePath(`/zlecenia/${orderId}`);
-  revalidatePath("/dziennik");
+  revalidatePath("/zlecenia");
   return { saved: true };
 }

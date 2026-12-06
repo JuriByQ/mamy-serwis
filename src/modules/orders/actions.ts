@@ -15,7 +15,6 @@ const FAILED = "Nie udało się zapisać. Spróbuj ponownie.";
 function refresh(id: string) {
   revalidatePath(`/zlecenia/${id}`);
   revalidatePath("/zlecenia");
-  revalidatePath("/kolejki");
   revalidatePath("/");
 }
 

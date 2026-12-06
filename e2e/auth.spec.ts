@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { NAV_ITEMS } from "../src/lib/navigation";
+import { NAV_ITEMS, NEW_ORDER } from "../src/lib/navigation";
 import { signIn, users } from "./helpers";
 
 async function expectLoginScreen(page: Page) {
@@ -8,7 +8,18 @@ async function expectLoginScreen(page: Page) {
   await expect(page.getByRole("navigation", { name: "Menu główne" })).toHaveCount(0);
 }
 
-for (const path of [...NAV_ITEMS.map((item) => item.href), "/nie-ma-takiej-strony"]) {
+const PROTECTED = [
+  ...NAV_ITEMS.map((item) => item.href),
+  NEW_ORDER.href,
+  "/zlecenia/nieprzypisane",
+  "/kolejki",
+  "/diagnostyka",
+  "/dziennik",
+  "/dokumenty",
+  "/nie-ma-takiej-strony",
+];
+
+for (const path of PROTECTED) {
   test(`T02: bez logowania ${path} prowadzi do logowania`, async ({ page }) => {
     await page.goto(path);
     await expectLoginScreen(page);

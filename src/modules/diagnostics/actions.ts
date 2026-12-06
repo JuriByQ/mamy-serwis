@@ -43,6 +43,6 @@ export async function addReport(
     return { error: messages[error.code] ?? FAILED };
   }
   revalidatePath(`/zlecenia/${orderId}`);
-  revalidatePath("/diagnostyka");
+  revalidatePath("/zlecenia");
   return { saved: true };
 }

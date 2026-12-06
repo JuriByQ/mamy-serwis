@@ -29,7 +29,7 @@ async function call(
     };
     return { error: messages[error.code] ?? FAILED };
   }
-  for (const path of [`/zlecenia/${orderId}`, "/zlecenia", "/kolejki", "/dokumenty", "/"]) {
+  for (const path of [`/zlecenia/${orderId}`, "/zlecenia", "/"]) {
     revalidatePath(path);
   }
   return { saved: true };

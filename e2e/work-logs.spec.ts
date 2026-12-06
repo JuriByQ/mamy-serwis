@@ -47,11 +47,8 @@ test("T21, T22, D24: dziennik, korekta i wybór treści wydruku", async ({ page 
 
   await page.goto(order.url);
   await changeStatus(page, "W realizacji");
-  await page.goto("/dziennik");
-  await page
-    .getByRole("region", { name: "W realizacji" })
-    .getByRole("link", { name: order.number })
-    .click();
+  await page.goto(`/zlecenia?status=in_progress&q=${encodeURIComponent(order.number)}`);
+  await page.getByRole("main").getByRole("link", { name: order.number }).click();
 
   await form(page).getByRole("button", { name: "Zapisz wpis" }).click();
   await expect(form(page).getByRole("alert")).toContainText("Wpisz notatkę.");

@@ -55,7 +55,7 @@ test("T19, T20: raporty, korekta i skrót do kontroli jakości", async ({ page }
   await expect(reports(page).last()).toContainText("zimny lut");
   await expect(reports(page).last()).toContainText("Poprawiony nowszym wpisem");
 
-  await page.goto("/diagnostyka");
+  await page.goto(`/zlecenia?widok=diagnostyka&q=${encodeURIComponent(order.number)}`);
   await expect(
     page.getByRole("main").getByRole("link", { name: order.number }).first(),
   ).toBeVisible();
@@ -64,20 +64,20 @@ test("T19, T20: raporty, korekta i skrót do kontroli jakości", async ({ page }
   await changeStatus(page, "Kontrola jakości");
 });
 
-test("ekran Diagnostyka pokazuje zlecenia jeszcze bez raportu", async ({ page }) => {
+test("widok „Diagnostyka” pokazuje zlecenia jeszcze bez raportu", async ({ page }) => {
   const order = await newOrder(page);
-  const group = (name: string) => page.getByRole("region", { name, exact: true });
-  const entry = (name: string) => group(name).getByRole("link", { name: order.number });
+  const view = `/zlecenia?widok=diagnostyka&q=${encodeURIComponent(order.number)}`;
+  const row = page.getByRole("main").getByRole("listitem").filter({ hasText: order.number });
 
   await changeStatus(page, "Oczekuje na diagnostykę");
-  await page.goto("/diagnostyka");
-  await expect(entry("Oczekujące na diagnostykę")).toBeVisible();
+  await page.goto(view);
+  await expect(row).toContainText("Oczekuje na diagnostykę");
 
   await page.goto(order.url);
   await changeStatus(page, "W diagnostyce");
-  await page.goto("/diagnostyka");
-  await expect(entry("Oczekujące na diagnostykę")).toHaveCount(0);
-  await entry("W diagnostyce").click();
+  await page.goto(view);
+  await expect(row).toContainText("W diagnostyce");
+  await row.getByRole("link", { name: order.number }).click();
   await expect(form(page).getByLabel("Ustalenia")).toBeVisible();
 });
 
