@@ -1,6 +1,6 @@
 # ServiceDesk 2.0: rozszerzenie specyfikacji
 
-**Data:** 2026-12-05. **Status:** wymagania i decyzje D28–D39 zatwierdzone; wdrożenie czeka na osobną zgodę właściciela.
+**Data:** 2026-12-05. **Status:** wymagania i decyzje D28–D39 zatwierdzone; wdrażanie rozpoczęte 2026-12-06 (E1a).
 
 Dokument scala trzy teksty właściciela: „Rozszerzenie systemu serwisowego”, „Uzupełnienie specyfikacji 1.1” i „Obowiązkowe zatwierdzone decyzje”, razem z rozstrzygnięciami z rozmowy z 2026-12-05. Rozszerza `SERVICEDESK_ROADMAP.md`. Stan kodu: `SERVICE_DESK_EXTENSIONS_AUDIT.md`. Etapy: `SERVICE_DESK_EXTENSIONS_PLAN.md`.
 
@@ -46,12 +46,12 @@ Limity SLA dla `normal`, `high` i `urgent` nie są ustalone. Nie wymyślamy ich 
 | Tworzenie, edycja i wyłączanie szablonów | tak | tak |
 | Kategorie szablonów | nie | tak |
 | Usunięcie logiczne i przywrócenie zlecenia | nie | tak |
+| Edycja danych zlecenia i urządzenia | tak | tak |
+| Publikowanie i wycofywanie komunikatów dla klienta | tak | tak |
 | Pracownicy, konta, katalog usług, limity SLA | nie | tak |
 | Pełny audyt | nie | tak |
 
 Konta i hasła zakłada właściciel. Publiczna rejestracja pozostaje wyłączona. Rola tylko z `app_metadata`.
-
-**Do potwierdzenia przed E1b i E2:** kto może edytować dane zlecenia i urządzenia oraz publikować i wycofywać komunikaty. Propozycja: obie role.
 
 ## 4. Informacje wewnętrzne i dla klienta
 

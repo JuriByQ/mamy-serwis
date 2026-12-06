@@ -1,6 +1,6 @@
 # Schemat bazy
 
-Stan po P0.13 (lokalnie). Źródło prawdy: `supabase/migrations/`.
+Stan po E1a (lokalnie). Źródło prawdy: `supabase/migrations/`.
 
 ## Tabele
 
@@ -16,7 +16,8 @@ Stan po P0.13 (lokalnie). Źródło prawdy: `supabase/migrations/`.
 | `monthly_counters` | licznik numeracji | klucz (rok, miesiąc) |
 | `order_status_history` | historia statusów | anulowanie wymaga uzasadnienia; tylko dopisywanie |
 | `order_assignments` | przypisania techników | najwyżej jedno aktywne; wpis można tylko raz zamknąć |
-| `audit_logs` | audyt | tylko dopisywanie |
+| `audit_logs` | audyt: autor, akcja, nazwane zdarzenia (`events`), nazwy zmienionych kolumn i wartości danych nieosobowych (D35) | tylko dopisywanie |
+| `customer_history` | stare i nowe wartości danych klienta (D35) | jedyna zmiana to anonimizacja; bez usuwania |
 | `diagnostics` | diagnostyka | technik i wynik wymagane, opisy mogą być puste (D21); tylko dopisywanie; korekta to nowy wpis z `corrects_id` |
 | `work_logs` | wykonane prace | pracownik, rodzaj i notatka wymagane, `minutes` dodatnie albo puste (D23); tylko dopisywanie; korekta to nowy wpis z `corrects_id` |
 | `work_timers` | pomiary stoperem (D25) | jeden otwarty na zlecenie i czynność; zmierzone sekundy; zamknięty z wpisem dziennika albo odrzucony, potem niezmienny; bez usuwania |
@@ -104,7 +105,11 @@ Numer: `private.next_order_number()` zwiększa `monthly_counters` jednym `insert
 | `print_selection(uuid, jsonb)` | sprawdza wybór treści i dokłada do kopii tylko zaznaczone pola; bez `execute` dla ról API |
 | `next_order_number(timestamptz)` | numer z licznika miesięcznego; bez `execute` dla ról API |
 | `require_active_service()` | blokuje nieaktywną usługę w `order_services` |
-| `write_audit()` | `security definer`, pusty `search_path`; zapisuje autora, akcję, tabelę, identyfikator i **nazwy** zmienionych kolumn, nigdy wartości |
+| `write_audit()` | `security definer`, pusty `search_path`; zapisuje autora, akcję, tabelę, identyfikator, zdarzenia i nazwy zmienionych kolumn; stare i nowe wartości tylko dla kolumn z `audited_values()` |
+| `audited_values(text)`, `audit_events(text, text, text[])` | lista kolumn nieosobowych i nazwy zdarzeń; nowa kolumna domyślnie bez wartości |
+| `write_customer_history()`, `guard_customer_history()`, `redacted(jsonb)` | historia danych klienta i jej ochrona |
+| `anonymize_customer_history(uuid)` | usuwa wartości z historii jednego klienta; tylko właściciel bazy (`select private.anonymize_customer_history('<id>');`) |
+| `order_history_time()` | wpis historii statusów zawsze ma czas późniejszy niż poprzedni tego zlecenia |
 
 ## Kontrola spójności (P0.13)
 
@@ -124,4 +129,4 @@ Pusty wynik oznacza, że status zgadza się z historią, technik z aktywnym przy
 
 ## Sprawdzanie
 
-`npm run test:db` (pgTAP, 234 asercje) i `npm run test:integration`. Zmiany schematu tylko nową migracją: `supabase migration new <nazwa> < /dev/null`, potem `supabase migration up`.
+`npm run test:db` (pgTAP, 268 asercji) i `npm run test:integration`. Zmiany schematu tylko nową migracją: `supabase migration new <nazwa> < /dev/null`, potem `supabase migration up`.

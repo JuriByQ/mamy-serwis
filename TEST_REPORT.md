@@ -1,5 +1,21 @@
 # Raport testów
 
+## E1a (lokalnie), 2026-12-06, gałąź `feature/e1a-audit`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| Punkt odniesienia przed zmianami (`1b6d338`) | PASS | unit 123, pgTAP 234, integracyjne 44, E2E 65 |
+| Nowe testy bazy przed migracją | FAIL (oczekiwany) | brak kolumny, tabeli i wyzwalacza czasu |
+| TypeScript, lint, format, build, paczka bez kluczy serwisowych | PASS | kod 0, 35 plików |
+| Unit | PASS | 123/123 |
+| Testy bazy (pgTAP) | PASS | 268/268, w tym 34 nowe |
+| Integracyjne | PASS | 45/45, w tym nowa tabela dla anonima |
+| E2E | PASS | 65/65 |
+| Wszystkie migracje od zera na jednorazowej bazie i testy bazy | PASS | 268/268 |
+| Kopia lokalnej bazy po migracji i próbne odtworzenie | PASS | 31/31 pozycji zgodnych |
+| CI na GitHubie | NOT RUN | czeka na push |
+| Chmura | NOT RUN | bez zmian w chmurze |
+
 ## P0.14 testy końcowe (lokalnie), 2026-12-05, gałąź `feature/p0-14-acceptance`
 
 | Sprawdzenie | Wynik | Dowód |

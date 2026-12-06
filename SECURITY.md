@@ -1,6 +1,6 @@
 # Bezpieczeństwo
 
-Stan po P0.14 (lokalnie). Opisuje to, co istnieje.
+Stan po P0.14 i E1a (lokalnie). Opisuje to, co istnieje.
 
 ## Dostęp
 
@@ -17,10 +17,11 @@ Każdy przyszły odczyt danych i akcja serwerowa muszą same wołać `requireAdm
 
 ## Dane (P0.4)
 
-- RLS na wszystkich 17 tabelach; `anon` nie ma żadnych uprawnień do tabel ani funkcji aplikacji.
+- RLS na wszystkich 18 tabelach; `anon` nie ma żadnych uprawnień do tabel ani funkcji aplikacji.
 - Macierz dostępu i funkcje: `DATABASE_SCHEMA.md`.
 - Historia, audyt, diagnostyka, prace i dokumenty: `update`, `delete` i `truncate` blokują wyzwalacze, także dla właściciela bazy i `service_role`.
-- Audyt zapisuje nazwy zmienionych kolumn, nie wartości. Na karcie klienta widać datę i nazwy zmienionych pól (D26).
+- Niezmienny audyt zapisuje nazwy zmienionych kolumn, a wartości tylko dla jawnej listy kolumn nieosobowych (D35). Dane klienta, nazwiska pracowników, numery seryjne urządzeń, uwagi, opisy i uzasadnienia nie trafiają tam jako wartości. Nazwy części i modele urządzeń są na liście, więc nie wolno w nich wpisywać danych osobowych.
+- Stare i nowe wartości danych klienta są w `customer_history` (odczyt: admin). Właściciel bazy może je zanonimizować; kartoteki klienta to nie zmienia, a pełna anonimizacja czeka na D17. Na karcie klienta nadal widać datę i nazwy zmienionych pól (D26).
 - Czyszczenie (`truncate`) historii przypisań blokuje wyzwalacz, tak jak pozostałych tabel historii (P0.13).
 - Nieudane zapisy trafiają do logów serwera jako nazwa operacji i kod błędu (`src/lib/log-error.ts`). Treść komunikatu bazy, dane klientów i sekrety nie są wypisywane.
 - Technika nie można zmienić w zleceniu zakończonym, anulowanym ani nieopłacalnym (D27); sprawdza to baza.

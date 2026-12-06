@@ -305,3 +305,13 @@
 - **Problemy:** na wolniejszej maszynie CI test nacisnął Ctrl/Cmd+K, zanim uruchomiły się skrypty strony; test ponawia teraz skrót. Aplikacja bez zmian.
 - **Pozostałe zadania:** push poprawki i zielone CI, kopia chmury (T29), ekrany w podglądzie po zalogowaniu, produkcja (D8 i D17 przed prawdziwymi klientami).
 - **Stan git:** commit i push poprawki na `feature/p0-14-acceptance` za zgodą właściciela.
+
+## 2026-12-06: E1a audyt wartości i historia klienta (lokalnie)
+
+- **Decyzje właściciela:** zatwierdzony projekt techniczny; edycja zlecenia i urządzenia oraz komunikaty dla obu ról; start rozszerzenia.
+- **Zakres:** nazwane zdarzenia i wartości danych nieosobowych w audycie, anonimizowalna historia klienta, monotoniczny czas historii statusów. Interfejs bez zmian.
+- **Zmienione pliki:** migracja `20261206003251_audit_values.sql`, `supabase/tests/{audit-values,history-time}.test.sql`, `tests/integration/data-api.test.ts` (nowa tabela na liście), plan E1a, dokumentacja.
+- **Testy:** patrz `TEST_REPORT.md`.
+- **Problemy:** P0.14 nadal PARTIAL; praca na osobnej gałęzi od `1b6d338`, bez niezapisanych notatek P0.14 z głównego folderu (przy scalaniu możliwy konflikt w dokumentach). Lokalna baza ma już nową migrację.
+- **Pozostałe zadania:** E1b. Migracja w chmurze dopiero po sprawdzonej kopii (D39) i zgodzie.
+- **Stan git:** commit na `feature/e1a-audit` za zgodą właściciela, bez pushu.

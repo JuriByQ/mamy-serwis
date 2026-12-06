@@ -1,6 +1,6 @@
 # ServiceDesk 2.0: plan rozszerzeń
 
-**Data:** 2026-12-05. **Status:** kolejność zatwierdzona (D39). Projekt techniczny (tabele, migracje) czeka na zatwierdzenie; implementacja nie ruszyła.
+**Data:** 2026-12-05. **Status:** kolejność (D39) i projekt techniczny zatwierdzone. 2026-12-06: E1a gotowe lokalnie; migracji w chmurze nie było.
 
 Wymagania i decyzje: `SERVICEDESK_SPEC_ADDENDUM.md`. Stan wyjściowy: `SERVICE_DESK_EXTENSIONS_AUDIT.md`.
 
@@ -28,7 +28,7 @@ Wymagania i decyzje: `SERVICEDESK_SPEC_ADDENDUM.md`. Stan wyjściowy: `SERVICE_D
 | E8 | statystyki czasu pracy i SLA, osobno | testy zapytań i E2E | E5, E6 |
 | E9 | pełne testy jednostkowe, integracyjne, E2E, bezpieczeństwa; razem z P0.14 | wszystkie krytyczne PASS | E1a–E8 |
 
-## Projekt techniczny (do zatwierdzenia)
+## Projekt techniczny (zatwierdzony 2026-12-05)
 
 - **Widoczność:** ENUM zamiast `is_internal`: czytelny i wspólny dla notatek i szablonów.
 - **Notatki i komunikaty:** tylko dopisywanie, korekta lub wycofanie to nowy wpis, jak w dzienniku.
@@ -38,6 +38,12 @@ Wymagania i decyzje: `SERVICEDESK_SPEC_ADDENDUM.md`. Stan wyjściowy: `SERVICE_D
 - **Historia:** widok nad istniejącymi tabelami, bez `ticket_updates`.
 
 Nowe tabele (około ośmiu poza kolumnami i historią klienta) wychodzą poza model 16 tabel z roadmapy.
+
+## Wykonanie E1a
+
+- Migracja `20261206003251_audit_values.sql`, plan `docs/superpowers/plans/2026-12-06-e1a-audit.md`.
+- Czas historii statusów: zamiast stałego `clock_timestamp()` wyzwalacz zostawia czas transakcji i używa zegara tylko wtedy, gdy poprzedni wpis jest nie wcześniejszy. Stały zegar przestawiłby w osi czasu „Przyjęcie” pod technika, a dokument wydania nad zmianę statusu.
+- Zdarzenia timera, SLA, publikacji i usunięcia dochodzą w E6, E5, E2 i E4.
 
 ## Ryzyka
 
@@ -54,5 +60,5 @@ Nowe tabele (około ośmiu poza kolumnami i historią klienta) wychodzą poza mo
 ## Otwarte parametry
 
 - limity SLA dla priorytetów (nie blokują E5);
-- kto edytuje dane zlecenia i urządzenia oraz publikuje komunikaty (propozycja: obie role);
+- przed E4: czy stare wartości opisu usterki, uwag i numeru seryjnego zachowywać w historii możliwej do anonimizacji (dziś audyt zapisuje tylko nazwy tych pól);
 - D8, D9, D17.
