@@ -1,5 +1,394 @@
 # Raport testów
 
+## U3 przyjęcie w krokach (lokalnie), 2026-12-06, gałąź `feature/u3-przyjecie`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| TypeScript, lint, format, build | PASS | kod 0 |
+| Unit | PASS | 217/217 |
+| Testy bazy (pgTAP) | PASS | 234/234 |
+| Integracyjne | PASS | 45/45 |
+| E2E | PASS | 103/103; ostrzeżenia `@supabase/ssr` o ciasteczku pochodzą z testu, który celowo je psuje |
+| `npm audit` | PASS | 0 podatności |
+| Porównanie z makietą, 1280×800 i 375×812: kroki Klient, Urządzenie, Usterka i usługi | PASS po poprawkach | zrzuty obejrzane; poprawione: numery kroków, przyciski „Wstecz/Dalej” po prawej, tytuł strony |
+| Krok „Podsumowanie” na zrzucie | NOT RUN | tylko testy automatyczne |
+| Prawdziwy telefon, CI na GitHubie, chmura | NOT RUN | bez pusha |
+
+## U2 ekran zlecenia (lokalnie), 2026-12-06, gałąź `feature/u2-zlecenie`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| TypeScript, lint, format, build | PASS | kod 0 |
+| Unit | PASS | 211/211 |
+| Testy bazy (pgTAP) | PASS | 234/234 |
+| Integracyjne | PASS | 45/45 |
+| E2E | PASS | 87/87; ostrzeżenia `@supabase/ssr` o ciasteczku pochodzą z testu, który celowo je psuje |
+| `npm audit` | PASS | 0 podatności |
+| Paczka przeglądarki bez kluczy serwisowych | PASS | 40 plików |
+| Porównanie z makietą, 1280×800 i 375×812: przyjęte, w diagnostyce, w realizacji, kontrola, gotowe, wydane, anulowane | PASS po poprawkach | zrzuty (obejrzane: w realizacji, kontrola, wydane, anulowane, gotowe na telefonie); poprawione: brak ramek przycisków, niewidoczne strzałki zwijanych sekcji, „+ Dodaj wpis” pod usterką, „Przebieg” w jednej karcie z datą i kropką, sekcje boczne w jednej karcie |
+| Zlecenie od przyjęcia do wydania samą klawiaturą | PASS | skrypt Playwright, tylko klawisze, do statusu „Wydane klientowi” |
+| Prawdziwy telefon, CI na GitHubie, chmura | NOT RUN | bez pusha |
+
+## U1 przebudowa interfejsu (lokalnie), 2026-12-06, gałąź `feature/u1-nawigacja`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| TypeScript, lint, format, build | PASS | kod 0 |
+| Unit | PASS | 145/145 |
+| Testy bazy (pgTAP) | PASS | 234/234 |
+| Integracyjne | PASS | 45/45 |
+| E2E | PASS | 75/75; ostrzeżenia `@supabase/ssr` o ciasteczku w logu pochodzą z testu, który celowo je psuje |
+| `npm audit` zależności produkcyjnych | PASS | 0 podatności |
+| Paczka przeglądarki bez kluczy serwisowych | PASS | 38 plików |
+| Porównanie z makietą, 1280×800 i 375×812: Dziś, Zlecenia, Klienci, nowe zlecenie, ekran zlecenia, aktywność, wydruk A4 | PASS po poprawkach | zrzuty obejrzane; poprawione: brak koloru liczb na „Dziś”, brak typu urządzenia w kolumnach techników, etykiety w stosie, łamanie numeru na telefonie |
+| Logowanie i Ustawienia na zrzutach | NOT RUN | tylko testy automatyczne |
+| Logo w menu i na telefonie | PASS | E2E 77/77, unit 145/145; zrzuty 1280 i 375 px, w tym Ustawienia |
+| CI na GitHubie, chmura, podgląd | NOT RUN | bez pusha |
+
+## P0.14 testy końcowe (lokalnie), 2026-12-05, gałąź `feature/p0-14-acceptance`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| TypeScript, lint, format, build | PASS | kod 0 |
+| Unit | PASS | 123/123 |
+| Testy bazy (pgTAP) | PASS | 234/234 |
+| Integracyjne | PASS | 44/44 |
+| E2E | PASS | 65/65 |
+| Bardzo długi opis usterki na wydruku (150 wierszy) | PASS | 4 strony A4, obejrzane: wszystkie wiersze, usługi i podpisy; pierwsza strona kończy się po danych urządzenia |
+| Kroki CI na świeżej kopii repozytorium i bazy (lokalnie, przed dodaniem testu wydruku) | PASS | unit 123, pgTAP 234, integracyjne 44, E2E 64 |
+| Paczka przeglądarki bez kluczy serwisowych | PASS | 35 plików; kontrola wykrywa celowo podłożony napis |
+| `npm audit` zależności produkcyjnych | PASS | 0 podatności |
+| Przegląd bezpieczeństwa: 17/17 tabel z RLS, `anon` bez praw, funkcje `security definer` z pustym `search_path` i kontrolą administratora (wprost albo przez funkcję pomocniczą), `requireAdmin()` w akcjach i odczytach, rejestracja wyłączona, brak bucketów | PASS | zapytania do lokalnej bazy i przeszukanie `src/` |
+| T29 kopia i odtworzenie, baza lokalna | PASS | 30/30 pozycji odcisku zgodnych |
+| CI na GitHubie, pierwszy przebieg (commit `e6e6e4b`) | FAIL | wszystkie kroki przed E2E przeszły; E2E 64/65, nie przeszedł test skrótu Ctrl/Cmd+K |
+| Poprawka testu skrótu: odtworzony błąd przy spowolnionych skryptach, potem PASS; cały zestaw lokalnie | PASS | E2E 65/65, lint, typy |
+| CI na GitHubie po poprawce | NOT RUN | czeka na push |
+| Vercel, wdrożenie gałęzi `feature/p0-14-acceptance` | PASS | status `success` |
+| T28 wdrożenie zachowuje dane (podgląd na bazie Development) | PASS | przed i po: 1 klient, 2 zlecenia, 3 dokumenty, 1 raport, 0 prac, 1 przypisanie, 0 pomiarów, 11 migracji; kontrola spójności 0 |
+| T29 kopia i odtworzenie, baza w chmurze | NOT RUN | hasło bazy wpisuje właściciel |
+| Ekrany w podglądzie po zalogowaniu | NOT RUN |  |
+| Produkcja | NOT RUN |  |
+
+Błąd znaleziony przy pierwszych próbach odtworzenia: baza odtworzona z samego zrzutu miała 126 uprawnień `anon` do tabel i 13 funkcji dla `anon`, bo nowy projekt Supabase nadaje je domyślnie, a zrzut ich nie cofa. Poprawka: `scripts/db-restore-prepare.sql` przed wczytaniem schematu.
+
+### Testy akceptacyjne
+
+| Testy | Wynik lokalny | Gdzie |
+|---|---|---|
+| T01–T03 logowanie, blokada bez sesji, brak rejestracji | PASS | E2E `auth`, integracyjne `auth` |
+| T04–T06 klienci i wyszukiwanie | PASS | E2E `customers` |
+| T07–T13 przyjęcie czterech typów, wiele usług, technik, kolejka | PASS | E2E `orders`, `workflow`, integracyjne `orders` |
+| T14–T16, T26, T27 numeracja, równoległość, ponowienia | PASS | pgTAP `orders`, integracyjne `orders` |
+| T17, T18, T32 historia i przejścia | PASS | E2E i pgTAP `workflow` |
+| T19–T22 diagnostyka i dziennik pracy | PASS | E2E i pgTAP |
+| T23–T25, T31 dokumenty | PASS | E2E, unit i pgTAP `documents` |
+| T28 wdrożenie zachowuje dane | PASS na podglądzie (Development), produkcja NOT RUN | liczby wierszy w chmurze |
+| T29 kopia i odtworzenie | PASS lokalnie, w chmurze NOT RUN | `scripts/db-restore-check.sh` |
+| T30 anonim bez dostępu | PASS | integracyjne `data-api`, pgTAP `security` |
+
+## Chmura Development, migracja P0.13, 2026-12-05
+
+| Sprawdzenie | Wynik |
+|---|---|
+| Skrypt na jednorazowej bazie (10 wersji → 11), potem pgTAP 234/234; ponowne uruchomienie zatrzymane przez strażnika | PASS |
+| Tekst w SQL Editorze zgodny z plikiem (SHA-256 bez białych znaków) | PASS |
+| Zastosowanie w chmurze: wynik `OK`, 11 migracji | PASS |
+| Kontrola spójności na danych w chmurze: 0 problemów | PASS |
+| Skróty kolumn, polityk, funkcji, wyzwalaczy, praw zalogowanych i widoku takie jak na czystej bazie; `assign_technician` różni się tylko wcięciami | PASS |
+| `anon` bez uprawnień do tabel i funkcji; role aplikacji bez dostępu do kontroli spójności; 0 tabel bez RLS | PASS |
+| Dane właściciela bez zmian (1 klient, 2 zlecenia, 3 dokumenty, 1 raport, 1 przypisanie) | PASS |
+| Security Advisor: 0 błędów, 13 oczekiwanych ostrzeżeń | PASS |
+| Podgląd gałęzi odpowiada (ekran logowania) | PASS |
+| Historia i karta klienta w podglądzie po zalogowaniu | NOT RUN |
+
+## P0.13 audyt i historia (lokalnie), 2026-12-05, gałąź `feature/p0-13-audit-history`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| TypeScript, lint, format, build | PASS | kod 0 |
+| Unit | PASS | 123/123; nowe najpierw FAIL |
+| Testy bazy (pgTAP) | PASS | 234/234; blokada czyszczenia, D27 i kontrola spójności najpierw FAIL; testy śladu audytu sprawdzają istniejące zachowanie i przeszły od razu |
+| Czysta jednorazowa baza (11 migracji), kontrola spójności pusta | PASS | 234/234 |
+| Integracyjne | PASS | 44/44 |
+| E2E | PASS | 64/64; test historii wykrył błędną kolejność zdarzeń z jednej sekundy, poprawione |
+| Historia i karta klienta przy 1100 i 390 px | PASS | bez przepełnienia i błędów strony |
+| Wpis w logu serwera | PASS | `[servicedesk] change_order_status code=SD005` w lokalnym serwerze |
+| Chmura, CI | NOT RUN |  |
+
+## Chmura Development, migracja stopera, 2026-12-05
+
+| Sprawdzenie | Wynik |
+|---|---|
+| Skrypt na jednorazowej bazie (9 wersji → 10), potem pgTAP 205/205; ponowne uruchomienie zatrzymane przez strażnika | PASS |
+| Tekst w SQL Editorze zgodny z plikiem (SHA-256 bez białych znaków) | PASS |
+| Zastosowanie w chmurze: wynik `OK`, 10 migracji | PASS |
+| Skróty kolumn, polityk, funkcji, wyzwalaczy i praw zalogowanych takie jak na czystej bazie | PASS |
+| `anon` bez uprawnień do tabel i funkcji; 0 tabel bez RLS; `order_list` z `security_invoker` | PASS |
+| Dane właściciela na miejscu (1 klient, 2 zlecenia, 3 dokumenty, 1 raport) | PASS |
+| Security Advisor: 0 błędów, 13 oczekiwanych ostrzeżeń | PASS |
+| Podgląd gałęzi odpowiada (ekran logowania) | PASS |
+| Stoper w podglądzie po zalogowaniu | NOT RUN |
+
+## P0.12 stoper (lokalnie), 2026-12-05, gałąź `feature/p0-12-stopwatch`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| TypeScript, lint, format, build | PASS | kod 0 |
+| Unit | PASS | 112/112; nowe najpierw FAIL |
+| Testy bazy (pgTAP) | PASS | 205/205; nowe najpierw FAIL |
+| Czysta jednorazowa baza (10 migracji) | PASS | 205/205 |
+| Integracyjne | PASS | 44/44 |
+| E2E | PASS | 63/63 |
+| Stoper przy 1100 i 390 px | PASS | bez przepełnienia i błędów w konsoli |
+| Chmura, CI | NOT RUN |  |
+
+## Chmura Development, migracja P0.12, 2026-12-05
+
+| Sprawdzenie | Wynik |
+|---|---|
+| Skrypt na jednorazowej bazie (8 wersji → 9), potem pgTAP 182/182; ponowne uruchomienie zatrzymane przez strażnika | PASS |
+| Tekst w SQL Editorze zgodny z plikiem (SHA-256 bez białych znaków) | PASS |
+| Zastosowanie w chmurze: wynik `OK`, 9 migracji (panel ostrzegł przed `drop function`; to zamierzona zamiana `issue_document`) | PASS |
+| Skróty kolumn, polityk, funkcji, wyzwalaczy i praw zalogowanych takie jak na czystej bazie | PASS |
+| `anon` bez uprawnień do tabel i funkcji; 0 tabel bez RLS; `order_list` z `security_invoker` | PASS |
+| Dane właściciela na miejscu (1 klient, 2 zlecenia, 3 dokumenty, 1 raport) | PASS |
+| Security Advisor: 0 błędów, 9 oczekiwanych ostrzeżeń | PASS |
+| Podgląd gałęzi odpowiada (ekran logowania) | PASS |
+| Dziennik pracy i wydruk w podglądzie po zalogowaniu | NOT RUN |
+
+## P0.12 (lokalnie), 2026-12-05, gałąź `feature/p0-12-work-logs`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| TypeScript, lint, format, build | PASS | kod 0 |
+| Unit | PASS | 110/110; nowe najpierw FAIL |
+| Testy bazy (pgTAP) | PASS | 182/182; nowe najpierw FAIL |
+| Czysta jednorazowa baza (9 migracji) | PASS | 182/182 |
+| Integracyjne | PASS | 44/44 |
+| E2E | PASS | 62/62 |
+| Ekrany przy 1100 i 390 px | PASS | bez przepełnienia i błędów w konsoli |
+| T21 wpis z autorem i datą, T22 korekta | PASS lokalnie |  |
+| Chmura, CI | NOT RUN |  |
+
+## Chmura Development, migracja P0.11, 2026-12-05
+
+| Sprawdzenie | Wynik |
+|---|---|
+| Skrypt na jednorazowej bazie (7 wersji → 8), potem pgTAP 158/158; ponowne uruchomienie zatrzymane przez strażnika | PASS |
+| Tekst w SQL Editorze zgodny z plikiem (SHA-256 bez białych znaków) | PASS |
+| Zastosowanie w chmurze: wynik `OK`, 8 migracji | PASS |
+| Skróty kolumn, polityk, funkcji, wyzwalaczy i praw zalogowanych takie jak na czystej bazie | PASS |
+| `anon` bez uprawnień do tabel i funkcji; 0 tabel bez RLS; `order_list` z `security_invoker` | PASS |
+| Dane właściciela zachowane (1 klient, 1 zlecenie, 2 dokumenty) | PASS |
+| Security Advisor: 0 błędów, 8 oczekiwanych ostrzeżeń | PASS |
+| Podgląd gałęzi odpowiada (ekran logowania) | PASS |
+| Zapis raportu w podglądzie po zalogowaniu | NOT RUN |
+
+## P0.11 (lokalnie), 2026-12-05, gałąź `feature/p0-11-diagnostics`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| TypeScript, lint, build | PASS | kod 0 |
+| Format | PASS | pierwszy przebieg zgłosił `playwright.config.ts`; po `prettier --write` czysto |
+| Unit | PASS | 101/101 |
+| Testy bazy (pgTAP) | PASS | 158/158 |
+| Czysta baza od zera | PASS | wszystkie migracje, pgTAP 158/158 przez `psql` w kontenerze; stos usunięty |
+| Integration | PASS | 44/44 |
+| E2E (Chromium) | PASS | 60/60 |
+| Widok 1100 px i 390 px | PASS | zakładka i lista, długi ciąg bez spacji; bez poziomego przewijania i błędów konsoli |
+| Chmura, CI | NOT RUN | |
+
+| Test | Wynik |
+|---|---|
+| T19 dodanie diagnostyki, T20 kolejne raporty bez nadpisywania | PASS lokalnie |
+
+Testy unit i pgTAP były czerwone przed kodem; E2E napisano przed kodem, uruchomiono po nim.
+
+## Chmura Development, migracja P0.10, 2026-12-05
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| Plik migracji na jednorazowej bazie ze stanem P0.9 i klientem | PASS | zastosowany, ponowne uruchomienie odrzucone przez strażnika, pgTAP 140/140 |
+| Tekst w edytorze Supabase przed uruchomieniem | PASS | skrót SHA-256 (bez białych znaków) zgodny z plikiem |
+| Migracja w chmurze | PASS | 7 wersji w `supabase_migrations.schema_migrations` |
+| Zgodność schematu z czystą bazą z repozytorium | PASS | identyczne skróty kolumn, polityk, 18 funkcji, 38 wyzwalaczy i praw `authenticated` |
+| Dostęp `anon`, RLS | PASS | 0 uprawnień, 0 tabel bez RLS |
+| Dane | PASS | nadal 1 klient, 1 zlecenie, 4 pracowników, 4 usługi |
+| Security Advisor | PASS z uwagami | 0 błędów, 7 ostrzeżeń (`SECURITY.md`) |
+| Podgląd gałęzi na Vercelu | PASS | zgłoszone przez właściciela po zalogowaniu: „działa” (nie podano, które ekrany) |
+| pgTAP w chmurze, próby przez Data API | NOT RUN | |
+
+## P0.10 (lokalnie), 2026-12-05, gałąź `feature/p0-10-documents`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| TypeScript, lint, format, build | PASS | kod 0 |
+| Unit | PASS | 95/95 |
+| Testy bazy (pgTAP) | PASS | 140/140 |
+| Czysta baza od zera | PASS | wszystkie migracje, pgTAP 140/140 przez `psql` w kontenerze; stos usunięty |
+| Integration | PASS | 44/44 |
+| E2E (Chromium) | PASS | 58/58; pierwszy przebieg 55/58, bo trzy nowe testy nie wybierały usługi |
+| Wydruk A4 | PASS | przyjęcie i wydanie: po jednej stronie dla typowego zlecenia, obejrzane jako PDF z Chromium; bardzo długie teksty i prawdziwa drukarka: NOT RUN |
+| Widok 390 px | PASS | kontrola, wydanie, dokument bez poziomego przewijania; brak błędów konsoli |
+| Chmura, CI | NOT RUN | |
+
+| Test | Wynik |
+|---|---|
+| T23 wydruk przyjęcia, T24 wydruk wydania, T25 niezmienność po zmianie klienta, T31 zwrot po anulowaniu | PASS lokalnie |
+
+Testy unit i pgTAP były czerwone przed kodem; E2E napisano przed kodem, uruchomiono po nim.
+
+## Chmura Development `mamy-serwis`, 2026-12-05 (po migracjach)
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| Plik z 6 migracjami na pustej jednorazowej bazie | PASS | pgTAP 110/110, ponowne uruchomienie odrzucone |
+| Migracje w chmurze | PASS | 6 wersji w `supabase_migrations.schema_migrations` |
+| Zgodność schematu z lokalnym | PASS | identyczne skróty kolumn, polityk, treści 13 funkcji, 30 wyzwalaczy i praw `authenticated` |
+| Dostęp `anon` | PASS | 0 uprawnień do tabel i funkcji aplikacji (zapytanie do katalogu) |
+| Dane startowe | PASS | 4 pracowników, 4 usługi, 0 zleceń |
+| Ustawienia Auth | PASS | po przeładowaniu panelu: rejestracja i anonimowi wyłączeni, hasło min. 12 |
+| Security Advisor | PASS z uwagami | 0 błędów, 3 zamierzone ostrzeżenia (`SECURITY.md`) |
+| Logowanie administratora w podglądzie Vercel | PASS | zgłoszone przez właściciela: widzi Dashboard |
+| pgTAP w chmurze, próby przez Data API, przyjęcie zlecenia w chmurze | NOT RUN | |
+
+## P0.9 (lokalnie), 2026-12-05, gałąź `feature/p0-9-queues`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| TypeScript, lint, format, build | PASS | kod 0 |
+| Unit | PASS | 85/85 |
+| Testy bazy (pgTAP) | PASS | 110/110 |
+| Czysta baza od zera | PASS | wszystkie migracje, pgTAP 110/110 przez `psql` w kontenerze; stos usunięty |
+| Integration | PASS | 39/39 |
+| E2E (Chromium) | PASS | 53/53 |
+| Widok 1100 px i 390 px | PASS | panel, lista, kolejki, zlecenie, historia; bez poziomego przewijania i błędów konsoli |
+| Baza Development w chmurze, CI | NOT RUN | |
+
+| Test | Wynik |
+|---|---|
+| T13 kolejka nieprzypisanych, T17 historia technika, T18 historia statusów | PASS lokalnie |
+| T32 przejścia statusów | PASS lokalnie (pełna tabela 11×11 na bazie) |
+
+Testy unit i pgTAP były czerwone przed kodem; E2E napisano przed kodem, uruchomiono po nim. Testy integracyjne statusów dopisano po funkcjach.
+
+## P0.8 (lokalnie), 2026-12-05, gałąź `feature/p0-8-intake`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| TypeScript, lint, format, build | PASS | kod 0 |
+| Unit | PASS | 79/79 |
+| Testy bazy (pgTAP) | PASS | 92/92 |
+| Czysta baza od zera | PASS | pięć migracji, pgTAP 92/92 przez `psql` w kontenerze, porty `573xx` (`56322` był zajęty); stos usunięty |
+| Integration | PASS | 33/33 |
+| E2E (Chromium) | PASS | 48/48 |
+| Widok 1100 px i 390 px | PASS | zapis zlecenia z ekranu; poprawione łamanie numeru i wiersz sumy |
+| Baza Development w chmurze, CI | NOT RUN | |
+
+| Test | Wynik |
+|---|---|
+| T07–T10 zlecenie każdego typu | PASS lokalnie w przeglądarce |
+| T11 wiele usług, T12 osobny technik, T13 bez technika | PASS lokalnie w przeglądarce (kolejka nieprzypisanych w P0.9) |
+
+Testy unit i pgTAP były czerwone przed kodem; E2E napisano przed kodem, uruchomiono po nim.
+
+## P0.7 (lokalnie), 2026-12-05, gałąź `feature/p0-7-orders`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| TypeScript, lint, format, build | PASS | kod 0 |
+| Unit | PASS | 66/66 |
+| Testy bazy (pgTAP) | PASS | 88/88 |
+| Czysta baza od zera | PASS | cztery migracje, pgTAP 88/88 przez `psql` w kontenerze; stos usunięty |
+| Integration | PASS | 33/33 |
+| E2E (Chromium) | PASS | 40/40 |
+| Baza Development w chmurze, CI | NOT RUN | |
+
+| Test | Wynik |
+|---|---|
+| T14 poprawna numeracja | PASS lokalnie (pgTAP) |
+| T15 równoczesne zapisy | PASS lokalnie: 50 równoległych wywołań, 50 różnych numerów |
+| T16 ponowienie bez duplikatu | PASS lokalnie: także 10 równoległych ponowień |
+| T26 anulowanie nie zwalnia numeru | PASS lokalnie (status ustawiony wprost; funkcja statusów w P0.9) |
+| T27 nowy miesiąc | PASS lokalnie, czas zimowy i letni |
+| T07–T13 | PASS lokalnie tylko na poziomie funkcji bazy; w przeglądarce NOT RUN (P0.8) |
+
+Nowe testy bazy i API były czerwone przed migracją.
+
+## P0.6 (lokalnie), 2026-12-05, gałąź `feature/p0-6-devices-services`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| TypeScript, lint, format, build | PASS | kod 0 |
+| Unit | PASS | 66/66 |
+| Testy bazy (pgTAP) | PASS | 64/64 |
+| Czysta baza od zera | PASS | trzy migracje, pgTAP 64/64 przez `psql` w kontenerze; stos usunięty |
+| Integration | PASS | 23/23, w tym zapis i odczyt urządzenia każdego z czterech typów (transakcja wycofana) |
+| E2E (Chromium) | PASS | 40/40 po poprawce testu; pierwszy przebieg 39/40, bo test nie wybierał typu urządzenia |
+| Widok 1100 px i 390 px | PASS | formularz składania komputera, brak poziomego przewijania i błędów w konsoli |
+| Baza Development w chmurze, CI | NOT RUN | |
+
+T07–T12 (tworzenie zleceń, wiele usług, osobny technik): NOT RUN, wymagają P0.7 i P0.8. Testy unit, integration i pgTAP były czerwone przed kodem; E2E napisano przed kodem, uruchomiono po nim.
+
+## P0.5 (lokalnie), 2026-12-05, gałąź `feature/p0-5-customers`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| TypeScript, lint, format, build | PASS | kod 0 |
+| Unit | PASS | 40/40 |
+| Testy bazy (pgTAP) | PASS | 53/53 |
+| Czysta baza od zera | PASS | obie migracje, pgTAP 53/53 przez `psql` w kontenerze; stos usunięty |
+| Integration | PASS | 18/18 |
+| E2E (Chromium) | PASS | 36/36 |
+| Widok 1100 px i 390 px | PASS | zrzuty listy, ostrzeżenia o numerze i ustawień; brak poziomego przewijania i błędów w konsoli |
+| Baza Development w chmurze, CI | NOT RUN | |
+
+| Test | Wynik |
+|---|---|
+| T04 dodanie klienta | PASS lokalnie |
+| T05 wyszukiwanie po telefonie | PASS lokalnie |
+| T06 ponowne użycie klienta bez duplikatu | PASS lokalnie na poziomie bazy klientów; do powtórzenia w formularzu zlecenia (P0.8) |
+
+Testy unit (brak modułu) i pgTAP (8 z 10 porażek) były czerwone przed kodem. Testy E2E napisano przed kodem, ale nie uruchomiono ich wtedy.
+
+## P0.4 (lokalnie), 2026-12-05, gałąź `feature/p0-4-schema`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| TypeScript, lint, format, build | PASS | kod 0 |
+| Unit | PASS | 15/15 |
+| Testy bazy (pgTAP) | PASS | 43/43 |
+| Czysta baza od zera | PASS | osobny stos `mamy-serwis-clean`: migracja zastosowana przy starcie, 13 tabel, pgTAP 43/43; stos usunięty |
+| Integration (lokalny Supabase) | PASS | 18/18 |
+| E2E (Chromium) | PASS | 30/30 |
+| Security | PASS lokalnie w zakresie P0.4 | RLS, uprawnienia, niezmienność, audyt |
+| Baza Development w chmurze | NOT RUN | migracji tam nie stosowano |
+| CI | NOT RUN | P0.2 |
+
+T30 (anonim nie ma dostępu do danych): PASS lokalnie dla 13 tabel przez Data API i dla funkcji aplikacji w pgTAP. Do powtórzenia po P0.10 dla nowych tabel i w chmurze.
+
+Przed migracją testy były czerwone (pgTAP bez tabel; integration 16 porażek z 18). Na czystym stosie `supabase test db` nie widział plików z katalogu tymczasowego, więc te same pliki puszczono przez `psql` w kontenerze bazy.
+
+## P0.3 (lokalnie), 2026-12-05, gałąź `feature/p0-3-auth`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| TypeScript, lint, format, build | PASS | kod 0 |
+| Unit | PASS | 15/15 |
+| Integration (lokalny Supabase) | PASS | 2/2 |
+| E2E (Chromium) | PASS | 30/30; ostrzeżenia serwera pochodzą z testu zepsutego ciasteczka |
+| Security | PARTIAL | testy dostępu w E2E, `npm audit` 0, brak klucza serwisowego w `src/` i `.next/static`; brak jeszcze tabel i RLS |
+| CI | NOT RUN | P0.2 |
+
+| Test | Wynik |
+|---|---|
+| T01 logowanie administratora | PASS lokalnie |
+| T02 dostęp bez logowania zablokowany | PASS lokalnie |
+| T03 publiczna rejestracja niedostępna | PASS lokalnie |
+| T04–T32 | NOT RUN |
+
+Wszystkie powyższe do powtórzenia na środowisku w chmurze. Przed implementacją testy unit (brak modułu) i E2E logowania (17/17 porażek) były czerwone. T03 zależy od konfiguracji i przeszedł od pierwszego uruchomienia.
+
 ## P0.1, 2026-12-05 (lokalnie, macOS, Node 22.23.4)
 
 | Sprawdzenie | Wynik | Dowód |

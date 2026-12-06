@@ -1,0 +1,72 @@
+# Bezpieczeństwo
+
+Stan po P0.14 (lokalnie). Opisuje to, co istnieje.
+
+## Dostęp
+
+| Warstwa | Zabezpieczenie |
+|---|---|
+| `src/proxy.ts` | każde żądanie poza `/logowanie` i plikami statycznymi wymaga użytkownika potwierdzonego przez serwer Auth (`getUser`) z rolą admina |
+| `src/app/(app)/layout.tsx` | ponowna kontrola `requireAdmin()` |
+| Akcja logowania | konto bez roli admina jest od razu wylogowywane |
+| Rola | wyłącznie `app_metadata.role = "admin"`; `user_metadata` jest ignorowane |
+| Rejestracja | wyłączona w `supabase/config.toml` (lokalnie), logowanie anonimowe wyłączone |
+| Hasła | minimum 12 znaków (lokalna konfiguracja) |
+
+Każdy przyszły odczyt danych i akcja serwerowa muszą same wołać `requireAdmin()`. Właściwą barierą dla danych jest RLS.
+
+## Dane (P0.4)
+
+- RLS na wszystkich 17 tabelach; `anon` nie ma żadnych uprawnień do tabel ani funkcji aplikacji.
+- Macierz dostępu i funkcje: `DATABASE_SCHEMA.md`.
+- Historia, audyt, diagnostyka, prace i dokumenty: `update`, `delete` i `truncate` blokują wyzwalacze, także dla właściciela bazy i `service_role`.
+- Audyt zapisuje nazwy zmienionych kolumn, nie wartości. Na karcie klienta widać datę i nazwy zmienionych pól (D26).
+- Czyszczenie (`truncate`) historii przypisań blokuje wyzwalacz, tak jak pozostałych tabel historii (P0.13).
+- Nieudane zapisy trafiają do logów serwera jako nazwa operacji i kod błędu (`src/lib/log-error.ts`). Treść komunikatu bazy, dane klientów i sekrety nie są wypisywane.
+- Technika nie można zmienić w zleceniu zakończonym, anulowanym ani nieopłacalnym (D27); sprawdza to baza.
+- `private.consistency_problems` (kontrola spójności) czyta tylko właściciel bazy; role aplikacji nie mają do niej dostępu.
+- Brak pola na hasła, PIN-y i kody blokady. Pól opisowych (`notes`, `fault_description`) baza nie filtruje, więc nie wolno ich tam wpisywać.
+
+- Zlecenia i przypisania zapisują tylko funkcje `security definer`; sprawdzone, że `anon`, konto bez roli i konto z rolą w `user_metadata` dostają `42501`.
+- Status zmienia wyłącznie `change_order_status`; bezpośredni `update` przez Data API dostaje `42501`, także dla administratora. Widok i wyszukiwarka działają z prawami pytającego, więc obowiązuje RLS.
+- Kontrolę jakości, wydanie i dokumenty zapisują tylko funkcje `security definer` (P0.10). Funkcji tworzącej zlecenie bez dokumentu i funkcji kopii danych nie da się wywołać z API.
+- Raporty diagnostyczne zapisuje tylko `record_diagnostic` (`security definer`, kontrola roli, tylko otwarte zlecenie).
+- Wpisy dziennika pracy zapisuje tylko `record_work_log` (te same zasady). Na wydruk wydania trafia tylko to, co zaznaczono (D24): niezaznaczonych notatek, czasu i diagnozy nie ma w kopii dokumentu, a wybór sprawdza baza (wpis i raport muszą należeć do zlecenia i być aktualne).
+- Pomiary czasu zapisują tylko `start_timer`, `pause_timer`, `finish_timer` i `discard_timer` (`security definer`, kontrola roli, tylko otwarte zlecenie). Czas liczy baza; zakończonego pomiaru nie można zmienić ani usunąć.
+- Dokument przechowuje kopię danych klienta z chwili wystawienia i nie można go zmienić ani usunąć. Ma to znaczenie przy anonimizacji (D17).
+
+### Ograniczenia
+
+- RLS czyta rolę z tokenu. Odebranie roli działa na bezpośrednie zapytania do Data API dopiero po wygaśnięciu tokenu (lokalnie do 1 godziny). Sama aplikacja pyta serwer Auth (`getUser`) i reaguje od razu.
+- `service_role` omija RLS i ma pełne prawa do tabel; aplikacja go nie używa.
+- Właściciel bazy może wyłączyć wyzwalacze. Niezmienność chroni przed aplikacją i pomyłką, nie przed kimś z hasłem do bazy.
+
+## Chmura (projekt Development `mamy-serwis`), stan z 2026-12-05
+
+- Migracje P0.4–P0.13 (ze stoperem) zastosowane; RLS na 17 tabelach, `anon` bez uprawnień do tabel i funkcji aplikacji.
+- Wyłączone: rejestracja nowych użytkowników, logowania anonimowe, ręczne łączenie kont. Minimalna długość hasła: 12. Potwierdzanie e-maila włączone.
+- Security Advisor: 0 błędów, 13 ostrzeżeń. Dwanaście to „zalogowany może wywołać funkcję `security definer`” (`create_service_order`, `assign_technician`, `change_order_status`, `issue_document`, `record_quality_check`, `release_order`, `record_diagnostic`, `record_work_log`, `start_timer`, `pause_timer`, `finish_timer`, `discard_timer`). Zamierzone: każda sprawdza w środku `auth.uid()` i rolę admina. Trzynaste to wyłączona ochrona przed hasłami z wycieków.
+- Ochrona przed hasłami z wycieków wymaga planu Pro: niewłączona.
+- Jedno konto, potwierdzone, z rolą admina w `app_metadata`. Założył je właściciel; hasła nie znamy.
+
+## Sekrety
+
+- `.env*` (poza `.env.example`) i `tests/fixtures/*.local.json` są ignorowane przez git.
+- Klucz serwisowy czyta tylko `scripts/local-test-users.mjs`, z `supabase status`, i odmawia pracy z adresem innym niż lokalny. Nie ma go w `src/`.
+- Repozytorium GitHub jest **publiczne** (decyzja właściciela z 2026-12-05). Nigdy nie wolno do niego trafić sekretom ani danym klientów, także w testach i zrzutach ekranu.
+
+## Kopie bazy (P0.14)
+
+- Kopia zawiera dane osobowe i skróty haseł. `scripts/cloud-backup.sh` zapisuje ją w `~/ServiceDesk-kopie/` z prawami tylko dla właściciela konta komputera, bez dodatkowego szyfrowania; dysk powinien być szyfrowany (FileVault). Czas przechowywania kopii: do ustalenia z D17.
+- Hasło bazy wpisuje właściciel w terminalu; nie trafia do plików ani na ekran. Kopia nie zawiera sesji ani jednorazowych tokenów.
+- Odtwarzanie wymaga najpierw `scripts/db-restore-prepare.sql`; bez niego `anon` dostałby prawa do tabel i funkcji.
+- `scripts/db-restore-check.sh` odtwarza tylko do jednorazowej lokalnej bazy i nie przyjmuje adresu docelowego.
+- CI działa na publicznym repozytorium: tylko tymczasowa baza i losowe konta testowe, bez sekretów projektu.
+
+## Jeszcze niezrobione
+
+- Chmura: adres aplikacji w ustawieniach Auth (URL Configuration), gdy powstanie działające wdrożenie.
+- Pierwsza kopia bazy w chmurze i jej odtworzenie próbne: czeka na właściciela.
+- Usuwanie i anonimizacja klientów: czeka na D17, przed danymi prawdziwych osób.
+- MFA: do rozważenia przed produkcją.
+- Lokalny Supabase nasłuchuje na wszystkich interfejsach i używa domyślnych kluczy deweloperskich; nie trzymać w nim prawdziwych danych.

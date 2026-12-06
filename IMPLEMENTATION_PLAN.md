@@ -6,14 +6,15 @@
 **Architektura:** modularny monolit Next.js. Reguły wymagające spójności (numeracja, tworzenie, statusy, przypisania, wydanie) są funkcjami PostgreSQL, a Server Actions walidują dane i je wywołują.
 **Stos:** Next.js App Router, TypeScript strict, Tailwind, shadcn/ui, React Hook Form, Zod, Supabase (PostgreSQL, Auth, Storage), Vitest, Playwright, GitHub, Vercel.
 **Specyfikacja:** `SERVICEDESK_ROADMAP.md` w wersji 1.1. **Stan wyjściowy:** `AUDIT_REPORT.md`.
+**Rozszerzenie po P0.13:** `SERVICEDESK_SPEC_ADDENDUM.md`, `SERVICE_DESK_EXTENSIONS_AUDIT.md`, `SERVICE_DESK_EXTENSIONS_PLAN.md`.
 
-**Aktualny etap:** P0.1 DONE lokalnie (2026-12-05), bez commitu; gałąź `develop` powstanie po pierwszym commicie. Następny: P0.3 i P0.4 lokalnie, P0.2 po commicie i decyzji D18.
+**Aktualny etap:** P0.1 DONE. P0.3–P0.9 DONE lokalnie; w chmurze baza Development gotowa, logowanie w podglądzie Vercel działa, reszta ekranów w chmurze niesprawdzona. Następny: P0.2 (CI, Vercel, chmura) i P0.10 (czeka na D6–D9). D18 rozstrzygnięte: publiczne repozytorium `JuriByQ/mamy-serwis`.
 
 ## Zasady obowiązujące w każdym etapie
 
 - Interfejs po polsku, strefa `Europe/Warsaw`.
 - Numer: `serwis234628/YYYY/MM/xxxxx`, atomowy, niezmienny, licznik miesięczny, wymagany idempotency key.
-- Jedno zlecenie to jedno urządzenie. 15 tabel docelowych (13 pierwotnych, `quality_checks`, `order_releases`), kolejne wymagają uzasadnienia i zgody.
+- Jedno zlecenie to jedno urządzenie. 17 tabel docelowych (13 pierwotnych, `order_parts`, `quality_checks`, `order_releases`, `work_timers`), kolejne wymagają uzasadnienia i zgody.
 - Użytek prywatny, bez odpłatnych usług: Vercel Hobby. Supabase na osobnym koncie.
 - RLS na każdej tabeli, `anon` bez dostępu, rola admina tylko z `app_metadata`, `service_role` nigdy w przeglądarce.
 - Haseł, PIN-ów i kodów blokady nie zapisujemy.
@@ -62,7 +63,7 @@
 - **Zależności:** P0.1. Konto administratora w chmurze i hasło ustawiasz samodzielnie.
 
 ### P0.4 Migracje i RLS
-- **Zadania:** enumy, 15 tabel, klucze, ograniczenia (`devices.order_id`, `order_number`, `idempotency_key`, `order_releases.order_id` unikalne, jedno aktywne przypisanie), indeksy, RLS, odebrane domyślne uprawnienia, tabele historyczne bez `UPDATE` i `DELETE`, mechanizm zapisu audytu, `DATABASE_SCHEMA.md`.
+- **Zadania:** enumy, 13 tabel (`quality_checks` i `order_releases` w P0.10, po D6 i D7), klucze, ograniczenia (`devices.order_id`, `order_number`, `idempotency_key`, `order_releases.order_id` unikalne, jedno aktywne przypisanie), indeksy, RLS, odebrane domyślne uprawnienia, tabele historyczne bez `UPDATE` i `DELETE`, mechanizm zapisu audytu, `DATABASE_SCHEMA.md`.
 - **Gotowe gdy:** migracje przechodzą na czystej lokalnej bazie, pgTAP potwierdza T30 dla każdej tabeli i funkcji.
 - **Zależności:** P0.3. D1 dla enuma `data_policy`. Tabele zależne od D6, D7, D13, D14 mogą dojść osobnymi migracjami w swoich etapach.
 
@@ -77,6 +78,7 @@
 - **Zależności:** P0.4, D1, D14, D15.
 
 ### P0.7 Numeracja i zlecenia
+- **Z P0.6:** funkcja tworzenia przyjmuje też checklistę, akcesoria i części; wymaga usługi `pc_build` i komputera stacjonarnego dla części.
 - **Zadania:** `create_service_order`, licznik, historia początkowa, przypisanie, audyt.
 - **Gotowe gdy:** T14, T15 (co najmniej 50 równoległych wywołań, zero duplikatów), T16, T26 w części numeracji, T27. Błąd w dowolnym kroku nie zostawia częściowych danych.
 - **Zależności:** P0.5, P0.6, D4.
@@ -97,9 +99,9 @@
 - **Zależności:** P0.9, D6, D7, D8, D9.
 
 ### P0.11 Diagnostyka
-- **Zadania:** formularz, lista, wyniki, korekta nowym wpisem.
+- **Zadania:** formularz, lista, wyniki, korekta nowym wpisem (poprawia się ostatni raport).
 - **Gotowe gdy:** T19, T20.
-- **Zależności:** P0.7.
+- **Zależności:** P0.7, D21, D22.
 
 ### P0.12 Work Logs
 - **Zadania:** formularz, typy, czas opcjonalny, korekta nowym wpisem, widok dziennika.
@@ -128,28 +130,50 @@
 
 ## Decyzje do zatwierdzenia
 
-Zatwierdzone 2026-12-05: D11, D12, D16 oraz tabele z D6 i D7 (ich pola pozostają do potwierdzenia). Reszta czeka. D1–D10 odpowiadają pytaniom z promptu, D11–D18 wynikły z audytu.
+Zatwierdzone 2026-12-05: D1–D7, D11–D16, D19–D40. Reszta czeka. D10 zastąpione przez D33; części D23, D25 i D26 zastąpione przez D30, D31 i D35. D1–D10 odpowiadają pytaniom z promptu, D11–D18 wynikły z audytu.
 
 | ID | Pytanie | Rekomendacja | Potrzebne przed |
 |---|---|---|---|
-| D1 | Wartości `data_policy` | `preserve`, `erase_allowed`, `not_applicable`, wybór obowiązkowy | P0.4 |
-| D2 | Znaczenie `waiting_customer` | dowolna decyzja klienta, obowiązkowa notatka | P0.9 |
-| D3 | Nieaktywni pracownicy | niewybieralni w nowych wpisach, widoczni w historii | P0.5 |
-| D4 | Przypisania | ten sam aktywny technik nic nie zmienia, powrót to nowy wpis, zdjęcie przypisania zamyka wpis | P0.7 |
-| D5 | Technik przy przyjęciu | opcjonalny | P0.8 |
-| D6 | Kontrola jakości | usterka sprawdzona, urządzenie przetestowane, akcesoria kompletne, polityka danych dotrzymana, kto i kiedy; tabela `quality_checks` **zatwierdzona**, kryteria do potwierdzenia | P0.10 |
-| D7 | Dane wydania | wydający, data, odbierający, zwrócone akcesoria, uwagi, podpis na papierze; tabela `order_releases` **zatwierdzona**, pola do potwierdzenia | P0.10 |
+| D1 | Wartości `data_policy` | **Zatwierdzone:** `preserve`, `erase_allowed`, `not_applicable`, wybór obowiązkowy | P0.4 |
+| D2 | Znaczenie `waiting_customer` | **Zatwierdzone:** dowolna decyzja klienta (koszt, sposób naprawy, dane), obowiązkowa notatka | P0.9 |
+| D3 | Nieaktywni pracownicy | **Zatwierdzone:** niewybieralni w nowych wpisach, widoczni w historii | P0.5 |
+| D4 | Przypisania | **Zatwierdzone:** ten sam aktywny technik nic nie zmienia, powrót to nowy wpis, zdjęcie przypisania zamyka wpis | P0.7 |
+| D5 | Technik przy przyjęciu | **Zatwierdzone:** opcjonalny | P0.8 |
+| D6 | Kontrola jakości | **Zatwierdzone:** usterka sprawdzona, urządzenie przetestowane, akcesoria kompletne, polityka danych dotrzymana (wszystkie cztery), kto i kiedy, uwagi opcjonalne; niezaliczona cofa do `in_progress` | P0.10 |
+| D7 | Dane wydania | **Zatwierdzone:** wydający, data, odbierający (domyślnie klient), zwrócone akcesoria, uwagi, podpis na papierze; wpisów nie można zmienić | P0.10 |
 | D8 | Warunki przyjęcia i zgoda | treść od Ciebie (najlepiej po konsultacji prawnej), wersja i tekst w snapshocie, podpis na papierze i pole potwierdzenia | P0.10 |
 | D9 | Archiwum PDF | nie, sam wydruk HTML ze snapshotu | P0.10 |
-| D10 | Konta lub PIN pracowników | nie w MVP, model ma to umożliwiać | po MVP |
+| D10 | Konta lub PIN pracowników | **Zastąpione przez D33** (wcześniej: nie w MVP, model ma to umożliwiać) | rozszerzenie |
 | D11 | Zwrot po `cancelled` i `uneconomical` | **Zatwierdzone:** status zostaje, zwrot zapisuje się w `order_releases` z dokumentem wydania; `completed` tylko po udanej realizacji | P0.10 |
 | D12 | Dodatkowe przejścia | **Zatwierdzone:** anulowanie z każdego statusu przed `ready_for_pickup`; `in_progress ↔ waiting_parts`; `in_progress ↔ waiting_customer`; `waiting_customer → uneconomical`; `diagnostics → quality_check` przy braku usterki | P0.9 |
-| D13 | Priorytet, termin, przeterminowanie | `normal`, `high`, `urgent`; termin opcjonalny; przeterminowane to data po terminie i status inny niż `ready_for_pickup`, `completed`, `cancelled`, `uneconomical` | P0.8 |
-| D14 | Checklista i akcesoria | krótka lista pozycji na typ urządzenia plus pole „inne”; listę zaproponuję przed P0.6 | P0.6 |
-| D15 | Pola komputera stacjonarnego | dodać opcjonalne producent, model, numer seryjny | P0.6 |
+| D13 | Priorytet, termin, przeterminowanie | **Zatwierdzone:** `normal`, `high`, `urgent`; termin opcjonalny; przeterminowane to data po terminie i status inny niż `ready_for_pickup`, `completed`, `cancelled`, `uneconomical` | P0.8 |
+| D14 | Checklista i akcesoria | **Zatwierdzone:** listy na typ urządzenia plus pole „inne” (`src/modules/devices/options.ts`) | P0.6 |
+| D15 | Pola komputera stacjonarnego | **Zatwierdzone:** opcjonalne producent, model, numer seryjny | P0.6 |
 | D16 | Plany i konta | **Zatwierdzone:** osobne konto Supabase (zakładasz je samodzielnie), Vercel Hobby, bo użytek jest prywatny. Przy planie Free: własne kopie bazy i ryzyko wstrzymania projektu po okresie małej aktywności | P0.2 |
 | D17 | RODO | retencję i anonimizację ustalić przed danymi prawdziwych klientów | przed produkcją |
 | D18 | Repozytorium | prywatne `servicedesk` na koncie `JuriByQ` | P0.2 |
+| D19 | Składanie komputera | **Zatwierdzone:** usługa z listą części z cenami i sumą; zapis części razem ze zleceniem | P0.6, P0.7 |
+| D20 | Wymagane dane klienta | **Zatwierdzone:** wystarczy jedno z: imię, nazwisko, telefon, e-mail | P0.10 |
+| D21 | Obowiązkowe pola raportu | **Zatwierdzone:** tylko technik i wynik | P0.11 |
+| D22 | Kiedy można dodać raport | **Zatwierdzone:** w każdym otwartym statusie, nie po `completed`, `cancelled`, `uneconomical` | P0.11 |
+| D23 | Wpis dziennika pracy | **Zatwierdzone:** pracownik, rodzaj i notatka, czas opcjonalny, tylko w otwartym zleceniu, korekta dowolnego aktualnego wpisu. Ręczny czas: patrz D31 | P0.12 |
+| D24 | Treść wydruku wydania | **Zatwierdzone:** dla każdego wpisu krok, notatka i czas; z ostatniego raportu ustalenia i rekomendacje; domyślnie nic | P0.12 |
+| D25 | Stoper | **Zatwierdzone:** play i pauza mierzą czas kroku, zakończenie z notatką tworzy wpis; zlecenia z otwartym pomiarem nie można zamknąć. „Kilka stoperów naraz” zastąpione przez D30 | P0.12 |
+| D26 | Widok historii | **Zatwierdzone:** oś czasu zlecenia i lista zmienionych pól klienta; bez starych wartości i bez ekranu surowego audytu. Zakaz starych wartości dla danych nieosobowych zastąpiony przez D35 | P0.13 |
+| D27 | Technik w zamkniętym zleceniu | **Zatwierdzone:** bez zmian | P0.13 |
+| D28 | SLA | **Zatwierdzone:** 24/7; pauza tylko w `waiting_customer` i `waiting_parts`; start `received_at`; koniec przy `ready_for_pickup`, `cancelled`, `uneconomical`; limity priorytetów nieustalone | E5 |
+| D29 | Historia pauz SLA | **Zatwierdzone:** tabela `order_sla_pauses`, bez drugiej historii statusów | E5 |
+| D30 | Timer | **Zatwierdzone:** jeden aktywny na technika; wstrzymany nie jest aktywny; start przy trwającym gdzie indziej odrzucony ze wskazaniem zlecenia | E6 |
+| D31 | Czas pracy | **Zatwierdzone:** jeden rejestr; wpis bez timera to ręczny czas z uzasadnieniem; dawne minuty zostają jako ręczne | E6 |
+| D32 | Szablony | **Zatwierdzone:** pracownicy i admin tworzą, edytują i wyłączają; kategorie tylko admin | E3 |
+| D33 | Konta | **Zatwierdzone:** kilka kont, role `admin` i `employee`; podział uprawnień w rozdziale 3 specyfikacji rozszerzenia | E1b |
+| D34 | Wykonawca wpisu | **Zatwierdzone:** pracownik tylko jako on sam; admin może wskazać inną osobę | E1b |
+| D35 | Wartości w audycie | **Zatwierdzone:** stare i nowe dla danych nieosobowych; historia danych klienta osobno, z możliwością anonimizacji | E1a |
+| D36 | Komunikaty dla klienta | **Zatwierdzone:** bez portalu: zapisywane w systemie i do wyboru na wydruk; teksty statusów w specyfikacji rozszerzenia | E2 |
+| D37 | Powód zwrotu | **Zatwierdzone:** osobny tekst dla klienta zamiast wewnętrznej notatki statusu | E2 |
+| D38 | Usuwanie zlecenia | **Zatwierdzone:** logiczne, tylko admin, w każdym statusie, z powodem; trwający timer najpierw zakończyć; przywraca admin | E4 |
+| D39 | Kolejność rozszerzenia | **Zatwierdzone:** E1a, E1b, E2–E9; CI i kopia z odtworzeniem przed pierwszą nową migracją rozszerzenia w chmurze | E1a |
+| D40 | Zakres odbioru | **Zatwierdzone:** odbiór na bazie Development (CI, kopia z odtworzeniem, wdrożenie, przegląd), potem produkcja: osobny projekt Supabase, `main`, działający adres; każdy krok produkcji za osobną zgodą; D8 i D17 przed prawdziwymi klientami | P0.14 |
 
 ## Ryzyka
 

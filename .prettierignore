@@ -7,3 +7,4 @@ playwright-report
 *.md
 src/components/ui
 src/app/globals.css
+docs/superpowers/specs/makiety

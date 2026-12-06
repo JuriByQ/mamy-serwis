@@ -1,0 +1,112 @@
+import { z } from "zod";
+import { requireAdmin } from "@/lib/auth/require-admin";
+import { createClient } from "@/lib/supabase/server";
+import type { DeviceRow } from "@/modules/devices/describe";
+import type { Report } from "@/modules/diagnostics/results";
+import type { PrintChoice } from "@/modules/documents/print";
+import type { WorkLog } from "@/modules/work-logs/activities";
+import { readTimer, type Timer, type TimerRow } from "@/modules/work-logs/timer";
+import type { OrderStatus, Priority } from "./status";
+import type { TimelineSource } from "./timeline";
+
+export type Order = {
+  id: string;
+  order_number: string;
+  status: OrderStatus;
+  priority: Priority;
+  due_date: string | null;
+  received_at: string;
+  fault_description: string;
+  customers: {
+    id: string;
+    first_name: string | null;
+    last_name: string | null;
+    phone: string | null;
+    email: string | null;
+  };
+  documents: {
+    id: string;
+    type: "intake" | "release";
+    version: number;
+    created_at: string;
+    print: PrintChoice | null;
+  }[];
+  /** Od najnowszego. */
+  work_logs: WorkLog[];
+  /** Niezakończone pomiary czasu. */
+  timers: Timer[];
+  order_releases: TimelineSource["order_releases"];
+  quality_checks: TimelineSource["quality_checks"];
+  /** Od najnowszego. */
+  diagnostics: Report[];
+  assigned_technician: string | null;
+  receiver: { name: string };
+  technician: { name: string } | null;
+  order_status_history: {
+    id: number;
+    from_status: OrderStatus | null;
+    to_status: OrderStatus;
+    reason: string | null;
+    created_at: string;
+  }[];
+  order_assignments: {
+    id: number;
+    assigned_at: string;
+    unassigned_at: string | null;
+    employees: { name: string };
+  }[];
+  devices: DeviceRow;
+  order_services: { description: string; service_catalog: { name: string } }[];
+  order_parts: {
+    position: number;
+    category: string;
+    name: string;
+    quantity: number;
+    serial_number: string | null;
+    supplied_by: "shop" | "client";
+    unit_price: number | null;
+  }[];
+};
+
+const COLUMNS = `id, order_number, status, priority, due_date, received_at, fault_description,
+  assigned_technician,
+  order_status_history(id, from_status, to_status, reason, created_at),
+  order_assignments(id, assigned_at, unassigned_at, employees(name)),
+  customers(id, first_name, last_name, phone, email),
+  documents(id, type, version, created_at, print:snapshot->print),
+  work_logs(id, activity, description, minutes, corrects_id, created_at, employees(name)),
+  work_timers(id, activity, employee_id, elapsed_seconds, running_since),
+  order_releases(id, released_at, recipient_name, notes, employees(name)),
+  quality_checks(id, passed, notes, created_at, employees(name)),
+  diagnostics(id, result, symptoms, tests_performed, findings, recommendations, corrects_id,
+    created_at, employees(name)),
+  receiver:employees!service_orders_received_by_fkey(name),
+  technician:employees!service_orders_assigned_technician_fkey(name),
+  devices(*),
+  order_services(description, service_catalog(name)),
+  order_parts(position, category, name, quantity, serial_number, supplied_by, unit_price)`;
+
+export async function getOrder(id: string): Promise<Order | null> {
+  await requireAdmin();
+  if (!z.guid().safeParse(id).success) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("service_orders")
+    .select(COLUMNS)
+    .eq("id", id)
+    .is("work_timers.closed_at", null)
+    .order("position", { referencedTable: "order_parts" })
+    .order("id", { referencedTable: "order_status_history" })
+    .order("id", { referencedTable: "order_assignments" })
+    .order("created_at", { referencedTable: "diagnostics", ascending: false })
+    .order("created_at", { referencedTable: "work_logs", ascending: false })
+    .order("type", { referencedTable: "documents" })
+    .order("version", { referencedTable: "documents" })
+    .maybeSingle();
+  if (error) throw new Error("Nie udało się odczytać zlecenia.");
+  if (!data) return null;
+  const { work_timers, ...order } = data as unknown as Omit<Order, "timers"> & {
+    work_timers: TimerRow[];
+  };
+  return { ...order, timers: work_timers.map((row) => readTimer(row)) };
+}

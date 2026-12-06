@@ -7,6 +7,8 @@
 **Interfejs:** język polski  
 **Strefa czasowa:** Europe/Warsaw
 
+**Rozszerzenie (zatwierdzone 2026-12-05, niewdrożone):** `SERVICEDESK_SPEC_ADDENDUM.md` (D28–D39), etapy w `SERVICE_DESK_EXTENSIONS_PLAN.md`. Przy konflikcie z tym dokumentem obowiązuje rozszerzenie.
+
 ---
 
 # 1. Cel projektu
@@ -177,7 +179,7 @@ Wymagany jest idempotency key.
 
 # 5. Model danych
 
-Docelowo system ma posiadać 15 głównych tabel (13 pierwotnych oraz `quality_checks` i `order_releases`).
+Docelowo system ma posiadać 17 głównych tabel (13 pierwotnych, `order_parts`, `quality_checks`, `order_releases` i `work_timers`).
 
 | Tabela | Przeznaczenie |
 |---|---|
@@ -187,6 +189,7 @@ Docelowo system ma posiadać 15 głównych tabel (13 pierwotnych oraz `quality_c
 | devices | Urządzenia |
 | service_catalog | Katalog usług |
 | order_services | Usługi przypisane do zleceń |
+| order_parts | Lista części przy składaniu komputera |
 | monthly_counters | Liczniki numeracji |
 | order_status_history | Historia statusów |
 | order_assignments | Historia przypisań techników |
@@ -306,6 +309,7 @@ Katalog usług MVP:
 - Naprawa.
 - Upgrade / modernizacja.
 - Odzyskiwanie danych.
+- Składanie komputera (D19, 2026-12-05): tylko komputer stacjonarny, z listą części (rodzaj, nazwa i model, ilość, numer seryjny, kto dostarcza, cena za sztukę) i sumą. To nie magazyn części ani kosztorys z akceptacją klienta.
 
 Jedno zlecenie może mieć wiele usług.
 
@@ -575,7 +579,7 @@ Samo posiadanie backupu nie oznacza, że procedura odtworzenia działa.
 
 ## P0.1 — Bootstrap
 
-Status: DONE lokalnie (2026-12-05), bez commitu. Dowody w `TEST_REPORT.md`.
+Status: DONE (2026-12-05), na GitHubie. Dowody w `TEST_REPORT.md`.
 
 Cel:
 Przygotowanie poprawnej podstawy aplikacji.
@@ -616,6 +620,8 @@ Preview i Production korzystają z właściwych konfiguracji.
 
 ## P0.3 — Supabase Auth
 
+Status: PARTIAL (2026-12-05). Lokalnie DONE (T01–T03), chmura PARTIAL (rejestracja wyłączona, konto administratora jest, logowanie w podglądzie Vercel działa).
+
 Zadania:
 - Konfiguracja Supabase.
 - Logowanie administratora.
@@ -631,6 +637,8 @@ Bramka:
 Anonimowy użytkownik nie ma dostępu do chronionych ekranów ani danych.
 
 ## P0.4 — Migracje i RLS
+
+Status: PARTIAL (2026-12-05). Lokalnie DONE (13 tabel, czysta baza), baza w chmurze: migracje zastosowane; `quality_checks` i `order_releases` dodane w P0.10.
 
 Zadania:
 - Utworzenie typów ENUM.
@@ -650,6 +658,8 @@ Migracje działają na czystej bazie Development.
 
 ## P0.5 — Klienci i pracownicy
 
+Status: PARTIAL (2026-12-05). Lokalnie DONE (T04–T06), chmura: migracje zastosowane, aplikacja niesprawdzona. Bez usuwania klientów (D17).
+
 Zadania:
 - CRUD klientów.
 - Normalizacja telefonów.
@@ -667,6 +677,8 @@ Można odnaleźć i ponownie wykorzystać klienta bez tworzenia niepotrzebnych d
 
 ## P0.6 — Urządzenia i usługi
 
+Status: PARTIAL (2026-12-05). Lokalnie DONE (schematy, baza, formularz bez zapisu zlecenia), chmura: migracje zastosowane, aplikacja niesprawdzona. D14, D15, D19 zatwierdzone.
+
 Zadania:
 - Formularze czterech typów urządzeń.
 - Walidacja danych.
@@ -682,6 +694,8 @@ Bramka:
 Każdy typ urządzenia zapisuje i odczytuje właściwe dane.
 
 ## P0.7 — Numeracja i zlecenia
+
+Status: PARTIAL (2026-12-05). Lokalnie DONE (funkcje bazy, T14–T16, T26, T27), chmura: migracje zastosowane, aplikacja niesprawdzona. Ekran zapisu w P0.8.
 
 Zadania:
 - Funkcja PostgreSQL create_service_order().
@@ -703,6 +717,8 @@ Brak kolizji numerów przy równoczesnych zapisach i brak duplikatów po retry.
 
 ## P0.8 — Formularz przyjęcia
 
+Status: PARTIAL (2026-12-05). Lokalnie DONE (T07–T13 w przeglądarce), chmura: migracje zastosowane, aplikacja niesprawdzona. D5 i D13 zatwierdzone. Zakładki zlecenia: Podsumowanie i Urządzenie.
+
 Zadania:
 - Formularz klienta.
 - Wybór istniejącego klienta.
@@ -723,6 +739,8 @@ Można utworzyć zlecenie dla każdego rodzaju urządzenia.
 
 ## P0.9 — Kolejki i statusy
 
+Status: PARTIAL (2026-12-05). Lokalnie DONE (T13, T17, T18, T32), chmura: migracje zastosowane, aplikacja niesprawdzona. D2 zatwierdzone. `diagnostics → quality_check` odblokowane w P0.11.
+
 Zadania:
 - Lista wszystkich zleceń.
 - Filtry.
@@ -741,6 +759,10 @@ Niedozwolone przejścia statusów są blokowane po stronie serwera.
 
 ## P0.10 — Dokumenty A4
 
+Status: PARTIAL (2026-12-05). Lokalnie DONE (T23–T25, T31): kontrola jakości (D6), wydanie i zwrot (D7), wydruki ze snapshotu. Brakuje treści warunków przyjęcia (D8), więc dokument jej nie zawiera. D9 niezatwierdzone: tylko wydruk HTML. Chmura: migracja zastosowana, właściciel zgłosił, że podgląd działa.
+
+D20 (2026-12-05): klient wymaga co najmniej jednej z danych: imię, nazwisko, telefon lub e-mail.
+
 Zadania:
 - Szablon przyjęcia.
 - Szablon wydania (także zwrot po anulowaniu i nieopłacalnej naprawie).
@@ -758,6 +780,8 @@ Zmiana danych klienta nie modyfikuje wcześniej wystawionego dokumentu.
 
 ## P0.11 — Diagnostyka
 
+Status: PARTIAL (2026-12-05). Lokalnie DONE (T19, T20). D21: obowiązkowe tylko technik i wynik. D22: raport w każdym otwartym statusie. Chmura: migracja zastosowana, zapis raportu w podglądzie niesprawdzony.
+
 Zadania:
 - Formularz raportu.
 - Lista raportów.
@@ -772,6 +796,8 @@ Bramka:
 Nowy raport nie nadpisuje poprzedniego.
 
 ## P0.12 — Work Logs
+
+Status: PARTIAL (2026-12-05). Lokalnie DONE (T21, T22). D23: pracownik, rodzaj i notatka obowiązkowe, czas opcjonalny, wpisy w otwartym zleceniu, korekta dowolnego aktualnego wpisu. D24: przy wydaniu i zwrocie dla każdego wpisu osobno wybiera się krok, notatkę i czas, a z ostatniego raportu ustalenia i rekomendacje; domyślnie nic; nowa wersja wydania pozwala zmienić wybór. Chmura: migracja zastosowana, dziennik w podglądzie niesprawdzony. D25 (stoper): na „Podsumowaniu” play i pauza mierzą czas kroku, „Zakończ krok” z notatką tworzy wpis dziennika; lokalnie DONE, migracja stopera w chmurze zastosowana, stoper w podglądzie niesprawdzony.
 
 Zadania:
 - Formularz czynności.
@@ -790,6 +816,8 @@ Każdy wpis zachowuje autora i datę.
 
 ## P0.13 — Audyt i historia
 
+Status: PARTIAL (2026-12-05). Lokalnie DONE. D26: zakładka „Historia” to jedna oś czasu zlecenia, na karcie klienta lista zmienionych pól; bez starych wartości. D27: w zamkniętym zleceniu nie zmienia się technika. Dodane: blokada czyszczenia historii przypisań, kontrola spójności, zapis błędów po stronie serwera. Chmura: migracja zastosowana, kontrola spójności bez problemów, ekrany w podglądzie niesprawdzone.
+
 Zadania:
 - Audyt operacji.
 - Historia przypisań.
@@ -805,6 +833,8 @@ Bramka:
 Nie ma cichego nadpisywania danych historycznych.
 
 ## P0.14 — Testy końcowe
+
+Status: PARTIAL (2026-12-05). D40: odbiór na Development, potem produkcja. Lokalnie: T01–T27 i T30–T32 PASS, T29 (kopia i odtworzenie) PASS na lokalnej bazie, T28 PASS na podglądzie. Do zrobienia: zielony przebieg CI na GitHubie, T29 na bazie w chmurze, ekrany w podglądzie po zalogowaniu, produkcja.
 
 Zadania:
 - Testy jednostkowe.
@@ -913,6 +943,8 @@ Claude nie może samodzielnie podejmować poniższych decyzji biznesowych. Ma je
 ---
 
 # 18. Backlog po MVP
+
+Część poniższych tematów przeszła do rozszerzenia (D33: indywidualne konta; D36: komunikaty dla klienta bez portalu). Portal, SMS, e-mail, kosztorysy i płatności zostają w backlogu.
 
 ## ServiceDesk 2.1
 

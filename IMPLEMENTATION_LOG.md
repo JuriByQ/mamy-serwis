@@ -42,3 +42,294 @@
 - **Testy:** typecheck, lint, format, build PASS; unit 9/9; E2E 13/13; widok sprawdzony na szerokości komputera i 375 px.
 - **Problemy:** zmiana nazwy projektu Supabase czeka na logowanie właściciela w panelu; menu na telefonie zajmuje około 45% ekranu (do poprawy przy P0.8); nieużywane jeszcze `src/modules/`.
 - **Pozostałe zadania:** commit i gałąź `develop`; P0.3 (potrzebne lokalne Supabase na portach `553xx`), przed P0.4 decyzja D1.
+
+## 2026-12-05: pierwszy push
+
+- **Zakres:** commit `8b51d9d`, gałęzie `main` i `develop` wypchnięte do `JuriByQ/mamy-serwis`. Repozytorium publiczne za wyraźną zgodą właściciela. Autor commita z adresem `noreply`. `AGENTS.md` (generuje `next dev`) dodany do `.gitignore`.
+- **Testy:** świeży klon: `npm ci`, typecheck, lint, format, unit, build PASS.
+- **Supabase:** właściciel zgłosił zmianę nazwy projektu na `mamy-serwis` (nie weryfikowane z tej sesji).
+
+## 2026-12-05: P0.3 Supabase Auth, część lokalna
+
+- **Zakres:** lokalny Supabase `mamy-serwis` (porty `553xx`, obok działającego YoFit, którego nie ruszano), logowanie, wylogowanie, ochrona tras, wyłączona rejestracja, rola z `app_metadata`.
+- **Zmienione pliki:** `src/proxy.ts`, `src/lib/auth/`, `src/lib/supabase/`, `src/modules/auth/`, `src/app/` (grupa `(app)`, `logowanie`), `supabase/`, `scripts/local-test-users.mjs`, testy, konfiguracje, dokumentacja, nowy `SECURITY.md`.
+- **Testy:** typecheck, lint, format, build PASS; unit 15/15; integration 2/2; E2E 30/30.
+- **Problemy:** trzy testy E2E najpierw nie przeszły, bo selektor łapał też element `alert` Next.js; poprawiony selektor.
+- **Stan git:** gałąź `feature/p0-3-auth`, commit i push za zgodą właściciela.
+- **Pozostałe zadania:** konfiguracja Auth w chmurze; D1 przed P0.4; CI i Vercel (P0.2).
+
+## 2026-12-05: P0.4 Migracje i RLS, część lokalna
+
+- **Decyzje właściciela:** D1 zatwierdzone (`preserve`, `erase_allowed`, `not_applicable`).
+- **Zakres:** 6 typów ENUM, 13 tabel, ograniczenia i indeksy, RLS, odebrane domyślne uprawnienia, niezmienność historii, audyt. Poza zakresem: `quality_checks`, `order_releases`, priorytet i termin, checklista, seedy.
+- **Zmienione pliki:** `supabase/migrations/20261205151111_initial_schema.sql`, `supabase/tests/`, `tests/integration/data-api.test.ts`, `package.json` (`test:db`), `DATABASE_SCHEMA.md` (nowy), plan P0.4, dokumentacja.
+- **Testy:** typecheck, lint, format, build PASS; unit 15/15; pgTAP 43/43 (także na czystej bazie od zera); integration 18/18; E2E 30/30.
+- **Problemy:** `supabase migration new` czekało na dane z wejścia (używać `< /dev/null`); `supabase test db` nie widział testów w katalogu tymczasowym, użyto `psql` w kontenerze.
+- **Pozostałe zadania:** migracja w chmurze (za zgodą); push gałęzi; P0.2; D3 przed P0.5.
+- **Stan git:** commit na `feature/p0-4-schema`.
+
+## 2026-12-05: P0.5 Klienci i pracownicy, część lokalna
+
+- **Decyzje właściciela:** D3 zatwierdzone. Gałąź P0.4 wypchnięta.
+- **Zakres:** dodawanie, edycja i wyszukiwanie klientów, normalizacja telefonu, ostrzeżenie przy istniejącym numerze z możliwością dodania innej osoby, pracownicy w Ustawieniach (dodawanie, zmiana nazwy, dezaktywacja), czterech pracowników startowych, blokada nieaktywnych w bazie. Bez usuwania klientów (D17).
+- **Zmienione pliki:** `supabase/migrations/20261205152401_employees_rules.sql`, `supabase/tests/employees.test.sql`, `src/modules/customers/`, `src/modules/employees/`, `src/app/(app)/` (`klienci`, `ustawienia`, `error.tsx`), `src/lib/field.ts`, `src/modules/auth/login-form.tsx`, `tests/unit/customers.test.ts`, `e2e/customers.spec.ts`, `e2e/employees.spec.ts`, `playwright.config.ts`, plan P0.5, dokumentacja.
+- **Testy:** typecheck, lint, format, build PASS; unit 40/40; pgTAP 53/53 (także na czystej bazie); integration 18/18; E2E 36/36.
+- **Problemy:** testy E2E zostawiają w lokalnej bazie przykładowych klientów i nieaktywnych pracowników.
+- **Pozostałe zadania:** chmura (P0.2); D14 i D15 przed P0.6.
+- **Stan git:** commit i push gałęzi `feature/p0-5-customers` za zgodą właściciela.
+
+## 2026-12-05: P0.6 Urządzenia i usługi, część lokalna
+
+- **Decyzje właściciela:** D14 i D15 zatwierdzone; nowe D19: usługa „Składanie komputera” z listą części, z cenami.
+- **Zakres:** schematy czterech typów urządzeń, checklista i akcesoria, katalog czterech usług z aktywacją, wiele usług z opisami, lista części z sumą, formularz na `/zlecenia/nowe` sprawdzający dane bez zapisu. Przyjęte założenie: zlecenie wymaga co najmniej jednej usługi.
+- **Zmienione pliki:** `supabase/migrations/20261205153415_devices_services.sql`, `supabase/tests/devices.test.sql`, `src/modules/devices/`, `src/modules/intake/`, `src/modules/services/`, `src/lib/optional-text.ts`, `src/modules/customers/schema.ts`, strony `zlecenia/nowe` i `ustawienia`, testy, konfiguracje testów, plan P0.6, dokumentacja.
+- **Testy:** typecheck, lint, format, build PASS; unit 66/66; pgTAP 64/64 (także na czystej bazie); integration 23/23; E2E 40/40.
+- **Problemy:** pierwszy przebieg E2E 39/40 (błąd w teście) i ostrzeżenie lint o nieużywanym parametrze; oba poprawione.
+- **Pozostałe zadania:** chmura (P0.2); zapis zlecenia z częściami (P0.7).
+- **Stan git:** commit i push gałęzi `feature/p0-6-devices-services` za zgodą właściciela.
+
+## 2026-12-05: P0.7 Numeracja i zlecenia, część lokalna
+
+- **Decyzje właściciela:** D4 zatwierdzone. Gałąź P0.6 wypchnięta.
+- **Zakres:** `create_service_order`, `assign_technician`, numeracja miesięczna, idempotency key, `received_at` i `received_by` niezmienne. Bez zmian na ekranach.
+- **Zmienione pliki:** `supabase/migrations/20261205154015_orders.sql`, `supabase/tests/orders.test.sql`, `tests/integration/orders.test.ts`, `tests/integration/helpers.ts`, `tests/integration/data-api.test.ts`, plan P0.7, dokumentacja.
+- **Testy:** typecheck, lint, format, build PASS; unit 66/66; pgTAP 88/88 (także na czystej bazie); integration 33/33; E2E 40/40.
+- **Problemy:** plan pgTAP miał 25 zamiast 24 asercji, poprawiony. Testy równoległości zostawiają w lokalnej bazie około 57 przykładowych zleceń na przebieg.
+- **Pozostałe zadania:** chmura (P0.2); D5 i D13 przed P0.8.
+- **Stan git:** commit i push gałęzi `feature/p0-7-orders` za zgodą właściciela.
+
+## 2026-12-05: P0.8 Formularz przyjęcia, część lokalna
+
+- **Decyzje właściciela:** D5 i D13 zatwierdzone. Gałąź P0.7 wypchnięta.
+- **Zakres:** wybór lub dodanie klienta (z podpowiedzią przy znanym numerze), dane przyjęcia, priorytet i termin, podsumowanie, zapis z kluczem idempotentnym, ekran zlecenia (Podsumowanie, Urządzenie), odnośnik z karty klienta, zwijane menu na telefonie.
+- **Zmienione pliki:** `supabase/migrations/20261205155943_order_priority.sql`, `supabase/tests/priority.test.sql`, `src/modules/intake/`, `src/modules/orders/`, `src/modules/devices/describe.ts`, `src/modules/customers/queries.ts`, `src/components/`, strony `zlecenia/nowe`, `zlecenia/[id]`, `klienci/[id]`, testy, konfiguracja Playwright, plan P0.8, dokumentacja.
+- **Testy:** typecheck, lint, format, build PASS; unit 79/79; pgTAP 92/92 (także na czystej bazie); integration 33/33; E2E 48/48.
+- **Problemy:** dwa błędy typów poprawione przed testami; port czystej bazy zajęty, użyto innych; testy zostawiają w lokalnej bazie przykładowe dane.
+- **Pozostałe zadania:** chmura (P0.2); D2 przed P0.9.
+- **Stan git:** commit i push gałęzi `feature/p0-8-intake` za zgodą właściciela.
+
+
+## 2026-12-05: P0.9 Kolejki, statusy, wyszukiwarka, panel, część lokalna
+
+- **Decyzje właściciela:** D2 zatwierdzone: `waiting_customer` to dowolna oczekiwana decyzja klienta, z krótką notatką. Gałąź P0.8 wypchnięta.
+- **Zakres:** `change_order_status`, widok `order_list`, `search_orders`; lista z filtrami, nieprzypisane, kolejki techników, zmiana statusu i technika, historia, wyszukiwarka z Ctrl/Cmd+K, panel główny. Przyjęte założenia: „Realizowane” to `in_progress`; „Do zwrotu” to `cancelled` i `uneconomical` (do czasu zapisu wydania w P0.10).
+- **Zmienione pliki:** `supabase/migrations/20261205160636_workflow.sql`, `supabase/tests/workflow.test.sql`, `tests/unit/workflow.test.ts`, `tests/integration/workflow.test.ts`, `e2e/workflow.spec.ts`, `playwright.config.ts`, `src/modules/orders/`, `src/components/global-search.tsx`, `src/components/app-shell.tsx`, strony `/`, `zlecenia`, `zlecenia/nieprzypisane`, `zlecenia/[id]`, `kolejki`, plan P0.9, dokumentacja.
+- **Testy:** typecheck, lint, format, build PASS; unit 85/85; pgTAP 110/110 (także na czystej bazie); integration 39/39; E2E 53/53.
+- **Problemy:** dwa błędy w sortowaniu testu pgTAP; funkcja `async` zwracająca zapytanie wykonywała je za wcześnie (wykryte przez typy); kolejki miały wspólny limit, przez który duża liczba nieprzypisanych mogła ukryć przypisane (teraz osobne zapytanie na technika). Wszystko poprawione.
+- **Pozostałe zadania:** chmura (P0.2); D6–D9 przed P0.10; decyzja, czy wolno zmieniać technika w zamkniętym zleceniu.
+- **Stan git:** commit i push gałęzi `feature/p0-9-queues` za zgodą właściciela.
+
+## 2026-12-05: P0.2 (fragment) Budowanie na Vercelu
+
+- **Decyzje właściciela:** zgoda na `vercel.json`, commit i push.
+- **Zakres:** budowanie kończyło się błędem `STATIC_BUILD_NO_OUT_DIR`, bo projekty nie miały ustawionego typu Next.js.
+- **Zmienione pliki:** `vercel.json`, `ARCHITECTURE.md`, ten dziennik.
+- **Testy:** format PASS; wdrożenia podglądowe commita `70ffb17` w obu projektach: success. Działanie wdrożonej aplikacji: NOT RUN.
+- **Problemy:** dwa projekty Vercel na jedno repozytorium; brak zmiennych środowiskowych; baza w chmurze bez migracji.
+- **Pozostałe zadania:** reszta P0.2 (baza w chmurze, rejestracja wyłączona, konto administratora, zmienne na Vercelu, CI); właściciel usuwa zbędny projekt `mamyserwis`.
+- **Stan git:** commit i push na `feature/p0-9-queues`.
+
+## 2026-12-05: P0.2 (fragment) Baza Development w chmurze
+
+- **Decyzje właściciela:** zgoda na uruchomienie bazy w chmurze i wyłączenie publicznej rejestracji; właściciel zalogował się w przeglądarce wbudowanej i uruchomił SQL.
+- **Zakres:** 6 migracji w projekcie `ggtgmkumhxteorjnngia` jako jedna transakcja z blokadą na niepusty schemat, wpisy wersji w `supabase_migrations.schema_migrations`; Auth: wyłączona rejestracja, minimalne hasło 12 (anonimowe logowania były już wyłączone).
+- **Przebieg:** wtyczka Supabase i CLI widzą tylko konto YoFit (nie używane do chmury); wklejanie w panelu przeglądarki nie zadziałało. Migracje weszły przy uruchomieniu przez właściciela; kolejne uruchomienie zatrzymała blokada „Schemat public nie jest pusty”.
+- **Zmienione pliki:** `scripts/cloud-db-push.sh`, `scripts/cloud-db-check.sql` (przygotowane na przyszłe migracje, przeciw chmurze NOT RUN), `.gitignore`, `SECURITY.md`, `ARCHITECTURE.md`, `TEST_REPORT.md`, `SERVICEDESK_ROADMAP.md`, `IMPLEMENTATION_PLAN.md`, ten dziennik.
+- **Testy:** w tabeli w `TEST_REPORT.md`.
+- **Pozostałe zadania:** konto administratora, zmienne środowiskowe na Vercelu, adres aplikacji w Auth, sprawdzenie logowania, CI; usunięcie zbędnego projektu Vercel `mamyserwis`.
+- **Stan git:** commit i push na `feature/p0-9-queues` za zgodą właściciela.
+
+## 2026-12-05: P0.2 (fragment) Konto administratora w chmurze
+
+- **Decyzje właściciela:** właściciel założył konto i zgodził się na nadanie mu roli administratora.
+- **Zakres:** `app_metadata.role = "admin"` dla jedynego konta w projekcie `mamy-serwis` (polecenie działa tylko przy dokładnie jednym koncie).
+- **Zmienione pliki:** `SECURITY.md`, `ARCHITECTURE.md`, `SERVICEDESK_ROADMAP.md`, ten dziennik.
+- **Testy:** wynik SQL: 1 konto, rola `admin`, e-mail potwierdzony. Logowanie z aplikacji: NOT RUN.
+- **Pozostałe zadania:** zmienne `NEXT_PUBLIC_SUPABASE_URL` i `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` na Vercelu, ponowne wdrożenie, sprawdzenie logowania.
+- **Stan git:** bez commita.
+
+## 2026-12-05: P0.2 (fragment) Pierwsze logowanie w podglądzie
+
+- **Decyzje właściciela:** właściciel dodał na Vercelu (`mamy-serwis`) zmienne `NEXT_PUBLIC_SUPABASE_URL` i `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+- **Zakres:** sprawdzone nazwy zmiennych (bez wartości), ponowne wdrożenie podglądu `feature/p0-9-queues`.
+- **Zmienione pliki:** `TEST_REPORT.md`, `ARCHITECTURE.md`, `SERVICEDESK_ROADMAP.md`, `IMPLEMENTATION_PLAN.md`, ten dziennik.
+- **Testy:** wdrożenie gotowe; logowanie administratora: PASS (zgłoszone przez właściciela).
+- **Pozostałe zadania:** CI, produkcja (`main`), usunięcie zbędnego projektu `mamyserwis`, D6–D9 przed P0.10.
+- **Stan git:** bez commita (czeka na zgodę).
+
+## 2026-12-05: potwierdzenie projektu Development (sesja weryfikacji MCP)
+
+- **Decyzje właściciela:** istniejący projekt `ggtgmkumhxteorjnngia` służy jako Development (zamiast nowego `servicedesk-dev`).
+- **Weryfikacja:** odczyt przez MCP `supabase-servicedesk`: projekt nazywa się już `mamy-serwis`, `eu-west-1`, `ACTIVE_HEALTHY`. W Supabase nic nie zmieniono.
+- **Zmienione pliki:** ten dziennik.
+- **Stan git:** bez commita.
+
+## 2026-12-05: P0.10 Kontrola jakości, wydanie i dokumenty A4
+
+- **Decyzje właściciela:** zatwierdzone D6 i D7; nowe D20 (klient: wystarczy imię, nazwisko, telefon albo e-mail); po utworzeniu zlecenia ma powstać wydruk dla klienta.
+- **Zakres:** migracja `20261205191045_documents.sql` (D20, `quality_checks`, `order_releases`, `record_quality_check`, `release_order`, `issue_document`, dokument przyjęcia w transakcji zlecenia); formularze kontroli i wydania, zakładka „Dokumenty”, `/dokumenty`, kartka A4; wyszukiwanie klienta także po imieniu i e-mailu.
+- **Zmienione pliki:** migracja, `src/modules/documents/` (nowy), moduły `customers`, `intake`, `orders`, strony zleceń, klientów i dokumentów, `globals.css`, testy, dokumentacja, plan `docs/superpowers/plans/2026-12-05-p0-10-documents.md`.
+- **Testy:** patrz `TEST_REPORT.md`: wszystko PASS lokalnie; chmura i CI: NOT RUN.
+- **Problemy:** D8 bez treści warunków, więc dokument przyjęcia ich nie zawiera. D9 niezatwierdzone, przyjęto sam wydruk HTML. Zlecenia sprzed tej zmiany nie mają dokumentu; wystawia się go przyciskiem na ekranie zlecenia.
+- **Pozostałe zadania:** migracja w chmurze (po zgodzie), D8, D9, P0.11.
+- **Stan git:** commit i push gałęzi `feature/p0-10-documents` za zgodą właściciela.
+
+## 2026-12-05: P0.10 migracja w chmurze Development
+
+- **Decyzje właściciela:** zgoda na zastosowanie migracji P0.10 w projekcie `mamy-serwis`.
+- **Zakres:** próba na jednorazowej bazie, potem jedna transakcja ze strażnikiem stanu w SQL Editorze (wbudowana przeglądarka, sesja właściciela); w oknie ostrzeżenia wybrane „Run and enable RLS” (RLS i tak włącza sama migracja).
+- **Zmienione pliki:** `TEST_REPORT.md`, `SECURITY.md`, `ARCHITECTURE.md`, `SERVICEDESK_ROADMAP.md`, ten dziennik.
+- **Testy:** patrz `TEST_REPORT.md`; ekrany po zalogowaniu w podglądzie: NOT RUN.
+- **Problemy:** brak.
+- **Pozostałe zadania:** sprawdzenie ekranów w podglądzie po zalogowaniu, D8, D9, P0.11, CI, produkcja.
+- **Stan git:** bez commita (czeka na zgodę).
+- **Uzupełnienie:** właściciel zalogował się w podglądzie i zgłosił, że działa.
+
+## 2026-12-05: P0.11 Diagnostyka
+
+- **Decyzje właściciela:** D21 (w raporcie obowiązkowe tylko technik i wynik), D22 (raport w każdym otwartym statusie).
+- **Zakres:** migracja `20261205193301_diagnostics.sql` (`record_diagnostic`); zakładka „Diagnostyka”, ekran `/diagnostyka`, korekta ostatniego raportu, przejście `diagnostics → quality_check` po wyniku `no_fault_found`.
+- **Zmienione pliki:** migracja, `src/modules/diagnostics/` (nowy), moduł `orders`, strony zlecenia i diagnostyki, testy, dokumentacja, plan `docs/superpowers/plans/2026-12-05-p0-11-diagnostics.md`.
+- **Testy:** patrz `TEST_REPORT.md`: PASS lokalnie; chmura i CI: NOT RUN.
+- **Problemy:** brak.
+- **Pozostałe zadania:** migracja P0.11 w chmurze (po zgodzie), P0.12, D8, D9, D17, CI, produkcja.
+- **Stan git:** commit i push gałęzi `feature/p0-11-diagnostics` za zgodą właściciela.
+
+## 2026-12-05: P0.11 migracja w chmurze Development
+
+- **Decyzje właściciela:** zgoda na zastosowanie migracji P0.11 w projekcie `mamy-serwis`.
+- **Zakres:** próba na jednorazowej bazie, potem jedna transakcja ze strażnikiem stanu w SQL Editorze (wbudowana przeglądarka, sesja właściciela).
+- **Zmienione pliki:** `TEST_REPORT.md`, `SECURITY.md`, `ARCHITECTURE.md`, `SERVICEDESK_ROADMAP.md`, ten dziennik.
+- **Testy:** patrz `TEST_REPORT.md`; zapis raportu w podglądzie po zalogowaniu: NOT RUN.
+- **Problemy:** brak.
+- **Pozostałe zadania:** sprawdzenie raportu w podglądzie, P0.12, D8, D9, D17, CI, produkcja.
+- **Stan git:** bez commita (czeka na zgodę).
+
+## 2026-12-05: P0.11 poprawka ekranu Diagnostyka
+
+- **Zgłoszenie właściciela:** zlecenia przestawionego na „W diagnostyce” nie widać w zakładce „Diagnostyka”.
+- **Przyczyna:** ekran `/diagnostyka` pokazywał wyłącznie zapisane raporty; zlecenia były dostępne tylko przez mały odnośnik do przefiltrowanej listy.
+- **Zakres:** na `/diagnostyka` listy „W diagnostyce” i „Oczekujące na diagnostykę” (kolejność pracy), odnośnik otwiera zakładkę „Diagnostyka” zlecenia; raporty pod nagłówkiem „Ostatnie raporty”. Bez zmian w bazie.
+- **Zmienione pliki:** `src/app/(app)/diagnostyka/page.tsx`, `src/modules/orders/order-list.tsx`, `e2e/diagnostics.spec.ts`, ten dziennik.
+- **Testy:** nowy test E2E najpierw FAIL, po poprawce PASS; typecheck, lint, format, build PASS; unit 101/101, pgTAP 158/158, integracyjne 44/44, E2E 61/61; ekran przy 1100 i 390 px bez przepełnienia i błędów w konsoli. Podgląd w chmurze: NOT RUN.
+- **Problemy:** brak.
+- **Pozostałe zadania:** doprecyzować oczekiwany „krok z ustaleniami z diagnozy”.
+- **Stan git:** commit i push gałęzi `feature/p0-11-diagnostics` za zgodą właściciela.
+- **Uzupełnienie:** właściciel potwierdził, że formularz raportu po kliknięciu zlecenia na ekranie „Diagnostyka” wystarcza jako „krok z ustaleniami z diagnozy”; nic więcej nie trzeba budować.
+
+## 2026-12-05: P0.12 Dziennik pracy
+
+- **Decyzje właściciela:** D23 (wpisy w każdym otwartym zleceniu), D24 (przy zamykaniu wybór dla każdego kroku: krok, notatka, czas; z diagnozy ustalenia i rekomendacje). Za „krok z serwisu” przyjęto wpis dziennika; właściciel zatwierdził ten opis.
+- **Zakres:** migracja `20261205200024_work_logs.sql` (`record_work_log`, wybór treści w `issue_document` i `release_order`); zakładka „Dziennik pracy”, ekran `/dziennik`, wybór treści przy wydaniu, zwrocie i nowej wersji wydania; na wydruku „Zlecone usługi”, „Wykonane prace”, „Diagnoza”.
+- **Zmienione pliki:** migracja, `src/modules/work-logs/` (nowy), `src/modules/documents/`, `src/modules/orders/queries.ts`, strony zlecenia i dziennika, testy, `playwright.config.ts`, dokumentacja, plan `docs/superpowers/plans/2026-12-05-p0-12-work-logs.md`.
+- **Testy:** patrz `TEST_REPORT.md`: PASS lokalnie; chmura i CI: NOT RUN.
+- **Problemy:** w teście E2E nazwa pola „Czynność” była dwuznaczna; poprawiona opcja w formularzu.
+- **Ograniczenie:** notatkę można poprawić tylko przed zamknięciem zlecenia (także przed anulowaniem); później da się jedynie zmienić, czy jest drukowana.
+- **Pozostałe zadania:** migracja P0.12 w chmurze (po zgodzie), D8, D9, D17, P0.13, P0.14, CI, produkcja.
+- **Stan git:** commit i push gałęzi `feature/p0-12-work-logs` za zgodą właściciela.
+
+## 2026-12-05: P0.12 migracja w chmurze Development
+
+- **Decyzje właściciela:** zgoda na zastosowanie migracji P0.12 w projekcie `mamy-serwis`.
+- **Zakres:** próba na jednorazowej bazie, potem jedna transakcja ze strażnikiem stanu w SQL Editorze (wbudowana przeglądarka, sesja właściciela); w oknie ostrzeżenia o operacji niszczącej wybrane „Run query” (jedyne usunięcie to stara sygnatura `issue_document`, zastępowana w tej samej transakcji).
+- **Zmienione pliki:** `TEST_REPORT.md`, `SECURITY.md`, `ARCHITECTURE.md`, `SERVICEDESK_ROADMAP.md`, ten dziennik.
+- **Testy:** patrz `TEST_REPORT.md`; ekrany po zalogowaniu w podglądzie: NOT RUN.
+- **Problemy:** brak.
+- **Pozostałe zadania:** sprawdzenie dziennika i wydruku w podglądzie, D8, D9, D17, P0.13, P0.14, CI, produkcja.
+- **Stan git:** bez commita (czeka na zgodę).
+
+## 2026-12-05: P0.12 stoper kroków serwisu
+
+- **Decyzje właściciela:** czas ma być mierzony, nie szacowany; D25: wariant A (play i pauza na „Podsumowaniu”, „Zakończ krok” tworzy wpis dziennika; liczy serwer, kilka stoperów naraz, czas można poprawić, ręczne wpisy zostają, nie można zamknąć zlecenia z otwartym pomiarem).
+- **Zakres:** migracja `20261205201847_work_timers.sql` (tabela `work_timers`, cztery funkcje, blokada zamknięcia), sekcja „Stoper”, testy. Dodane ponad uzgodnienie: „Odrzuć pomiar” dla przypadkowego włączenia.
+- **Zmienione pliki:** migracja, `src/modules/work-logs/` (`timer.ts`, `timer-actions.ts`, `stopwatch.tsx`, `log-form.tsx`), `src/modules/orders/`, `src/modules/documents/actions.ts`, strona zlecenia, testy, `playwright.config.ts`, dokumentacja, plan `docs/superpowers/plans/2026-12-05-p0-12-stopwatch.md`.
+- **Testy:** patrz `TEST_REPORT.md`: PASS lokalnie; chmura i CI: NOT RUN.
+- **Problemy:** test w przeglądarce wykrył, że po odświeżeniu strony wznowienie wymagało ponownego wyboru technika; poprawione.
+- **Pozostałe zadania:** migracja stopera w chmurze (po zgodzie; bez niej ekran zlecenia z tej gałęzi nie zadziała), sprawdzenie w podglądzie, D8, D9, D17, P0.13, P0.14, CI, produkcja.
+- **Stan git:** commit i push gałęzi `feature/p0-12-stopwatch` za zgodą właściciela (razem z notatkami o migracji P0.12).
+
+## 2026-12-05: migracja stopera w chmurze Development
+
+- **Decyzje właściciela:** zgoda na zastosowanie migracji stopera w projekcie `mamy-serwis`.
+- **Zakres:** próba na jednorazowej bazie, potem jedna transakcja ze strażnikiem stanu w SQL Editorze (wbudowana przeglądarka, sesja właściciela, osobna karta).
+- **Zmienione pliki:** `TEST_REPORT.md`, `SECURITY.md`, `ARCHITECTURE.md`, `SERVICEDESK_ROADMAP.md`, ten dziennik.
+- **Testy:** patrz `TEST_REPORT.md`; stoper w podglądzie po zalogowaniu: NOT RUN.
+- **Problemy:** brak.
+- **Pozostałe zadania:** sprawdzenie dziennika, stopera i wydruku w podglądzie, D8, D9, D17, P0.13, P0.14, CI, produkcja.
+- **Stan git:** commit i push na `feature/p0-12-stopwatch` za zgodą właściciela.
+
+## 2026-12-05: P0.13 audyt i historia (lokalnie)
+
+- **Decyzje właściciela:** D26 (wariant A: oś czasu i lista zmian klienta), D27 (bez zmiany technika w zamkniętym zleceniu).
+- **Zakres:** migracja `audit_history` (blokada `truncate` na przypisaniach, D27, widok `private.consistency_problems`), oś czasu, historia zmian klienta, zapis błędów w akcjach zapisu.
+- **Zmienione pliki:** `supabase/migrations/*_audit_history.sql`, `supabase/tests/audit-history.test.sql`, `src/modules/orders/{timeline.ts,history.tsx,queries.ts,actions.ts}`, `src/modules/customers/{changes.ts,change-list.tsx,queries.ts,actions.ts}`, `src/lib/log-error.ts`, pozostałe `actions.ts`, strony zlecenia i klienta, testy unit i E2E, `playwright.config.ts`, dokumentacja.
+- **Testy:** patrz `TEST_REPORT.md`.
+- **Problemy:** kolejność zdarzeń liczona początkowo do sekundy mieszała osobne operacje; teraz decyduje dokładny czas, rodzaj tylko przy remisie, a kontrola jakości stoi przed wywołaną przez nią zmianą statusu.
+- **Pozostałe zadania:** migracja P0.13 w chmurze (po zgodzie), sprawdzenie podglądu, D8, D9, D17, P0.14, CI, produkcja.
+- **Stan git:** commit i push na `feature/p0-13-audit-history` za zgodą właściciela.
+
+## 2026-12-05: rozszerzenie specyfikacji (dokumenty)
+
+- **Decyzje właściciela:** D28–D39; zgoda na zapisanie dokumentów.
+- **Zakres:** scalona specyfikacja rozszerzenia, audyt przed rozszerzeniem, plan etapów, odnośniki. Bez zmian w kodzie, bazie i chmurze; w chmurze tylko odczyt listy migracji i liczby wierszy.
+- **Zmienione pliki:** `SERVICEDESK_SPEC_ADDENDUM.md`, `SERVICE_DESK_EXTENSIONS_AUDIT.md`, `SERVICE_DESK_EXTENSIONS_PLAN.md`, `IMPLEMENTATION_PLAN.md`, `SERVICEDESK_ROADMAP.md`, ten dziennik.
+- **Testy:** NOT RUN (tylko dokumenty).
+- **Pozostałe zadania:** zatwierdzenie projektu technicznego, potwierdzenie, kto edytuje dane zlecenia i publikuje komunikaty, limity SLA; potem E1a.
+- **Stan git:** commit na `feature/p0-13-audit-history` za zgodą właściciela, bez pusha.
+
+## 2026-12-05: migracja P0.13 w chmurze Development
+
+- **Decyzje właściciela:** zgoda na zastosowanie migracji `audit_history` w projekcie `mamy-serwis`.
+- **Zakres:** próba na jednorazowej bazie, potem jedna transakcja ze strażnikiem stanu w SQL Editorze (wbudowana przeglądarka, sesja właściciela).
+- **Zmienione pliki:** `TEST_REPORT.md`, `SECURITY.md`, `ARCHITECTURE.md`, `SERVICEDESK_ROADMAP.md`, ten dziennik.
+- **Testy:** patrz `TEST_REPORT.md`; ekrany w podglądzie po zalogowaniu: NOT RUN.
+- **Problemy:** brak.
+- **Pozostałe zadania:** sprawdzenie ekranów w podglądzie, D8, D9, D17, P0.14, CI, produkcja.
+- **Stan git:** commit i push na `feature/p0-13-audit-history` za zgodą właściciela.
+
+## 2026-12-05: P0.14 testy końcowe (lokalnie)
+
+- **Decyzje właściciela:** D40 (wariant B: odbiór na Development, potem produkcja).
+- **Zakres:** CI, kontrola paczki przeglądarki, kopia i próbne odtworzenie bazy, test długiego wydruku, pełny przebieg testów, przegląd bezpieczeństwa.
+- **Zmienione pliki:** `.github/workflows/ci.yml`, `scripts/{check-bundle.mjs,db-backup.sh,db-restore-check.sh,db-restore-prepare.sql,db-state.sql,cloud-backup.sh,cloud-url.sh,cloud-db-push.sh}`, `e2e/documents.spec.ts`, plan P0.14, dokumentacja.
+- **Testy:** patrz `TEST_REPORT.md`.
+- **Problemy:** pierwsze odtworzenia zatrzymały się na ustawieniach ról platformy i danych Storage (nie są częścią kopii aplikacji); potem odtworzona baza okazała się otwarta dla `anon` przez domyślne prawa nowego projektu, poprawione i objęte porównaniem. Pobieranie adresu i hasła wydzielone do `scripts/cloud-url.sh`; po tej zmianie `cloud-db-push.sh` nie był uruchamiany na chmurze.
+- **Pozostałe zadania:** commit i push, wynik CI, T28, kopia chmury (T29), ekrany w podglądzie, produkcja (D8 i D17 przed prawdziwymi klientami).
+- **Stan git:** commit i push na `feature/p0-14-acceptance` za zgodą właściciela.
+
+## 2026-12-05: P0.14 pierwszy przebieg CI i T28
+
+- **Zakres:** sprawdzenie CI i wdrożenia po pushu `e6e6e4b`, odczyt liczby wierszy w chmurze Development (SQL Editor, tylko `select`), poprawka testu.
+- **Zmienione pliki:** `e2e/workflow.spec.ts`, `TEST_REPORT.md`, `SERVICEDESK_ROADMAP.md`, ten dziennik.
+- **Testy:** patrz `TEST_REPORT.md`.
+- **Problemy:** na wolniejszej maszynie CI test nacisnął Ctrl/Cmd+K, zanim uruchomiły się skrypty strony; test ponawia teraz skrót. Aplikacja bez zmian.
+- **Pozostałe zadania:** push poprawki i zielone CI, kopia chmury (T29), ekrany w podglądzie po zalogowaniu, produkcja (D8 i D17 przed prawdziwymi klientami).
+- **Stan git:** commit i push poprawki na `feature/p0-14-acceptance` za zgodą właściciela.
+
+## 2026-12-06: przebudowa interfejsu U1 i nowe logo (lokalnie)
+
+- **Decyzje właściciela:** układ A z makietą; wciągnąć logo i wdrażać nowy interfejs.
+- **Zakres:** kolory i etykiety statusów, widoki i tryby w „Zleceniach”, „Dziś”, menu z czterema pozycjami i paskiem na telefonie, przekierowania starych adresów; nazwa, ikony i płytka logowania „mamyserwis” (z gałęzi `feature/logo`).
+- **Zmienione pliki:** `src/modules/orders/**`, `src/app/**`, `src/components/**`, `src/lib/navigation.ts`, `next.config.ts`, testy, dokumentacja. Bez migracji.
+- **Testy:** patrz `TEST_REPORT.md`.
+- **Problemy:** zielony z makiety miał za mały kontrast i został przyciemniony; porównanie z makietą wykryło cztery błędy wyglądu, poprawione.
+- **Pozostałe zadania:** U2, U3, niezależny przegląd; push i pull request za zgodą właściciela.
+- **Stan git:** commity lokalne na `feature/u1-nawigacja`.
+
+## 2026-12-06: przebudowa interfejsu U2, ekran zlecenia (lokalnie)
+
+- **Zakres:** pasek etapów i działania zależne od statusu, okno zmiany statusu, „Przebieg” zamiast zakładek, karta boczna, zwarty stoper, powrót do tej samej listy, dolny pasek na telefonie.
+- **Zmienione pliki:** `src/modules/orders/**`, `src/modules/work-logs/**`, `src/app/(app)/**`, `src/components/**`, `src/lib/navigation.ts`, testy, dokumentacja. Bez migracji.
+- **Testy:** patrz `TEST_REPORT.md`.
+- **Problemy:** przyciski w ramkach budowane bez `cn` traciły ramkę (poprawione w `button.tsx`); porównanie z makietą wykryło kilka różnic wyglądu, poprawione.
+- **Pozostałe zadania:** U3, niezależny przegląd; push i pull request za zgodą właściciela.
+- **Stan git:** commity lokalne na `feature/u2-zlecenie`.
+
+## 2026-12-06: przebudowa interfejsu U3, przyjęcie w krokach (lokalnie)
+
+- **Zakres:** cztery kroki przyjęcia z paskiem kroków, „Wstecz” przeglądarki, błędy z numerem kroku, wyszukiwanie klienta w trakcie pisania, przełączniki zamiast list wyboru i pól wyboru, rzadsze pola pod „Więcej”.
+- **Zmienione pliki:** `src/modules/intake/**`, `src/components/details.tsx`, `src/app/(app)/zlecenia/nowe/page.tsx`, testy E2E i unit, dokumentacja. Bez migracji; nazwy pól formularza i ładunek `create_service_order` bez zmian.
+- **Testy:** patrz `TEST_REPORT.md`.
+- **Problemy:** po zapisie potwierdzenie przyjęcia już istnieje (wystawia się przy zapisie), więc ekran pokazuje „Drukuj potwierdzenie przyjęcia”, nie „Wystaw”.
+- **Pozostałe zadania:** niezależny przegląd całości; push i pull request za zgodą właściciela; U4 po E1a/E1b.
+- **Stan git:** commity lokalne na `feature/u3-przyjecie`.

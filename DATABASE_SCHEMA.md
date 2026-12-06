@@ -1,0 +1,127 @@
+# Schemat bazy
+
+Stan po P0.13 (lokalnie). Źródło prawdy: `supabase/migrations/`.
+
+## Tabele
+
+| Tabela | Zawartość | Najważniejsze ograniczenia |
+|---|---|---|
+| `customers` | klienci | wymagane co najmniej jedno z: imię, nazwisko, telefon, e-mail (D20); `phone_normalized` istnieje razem z `phone`, 3–15 cyfr, **nieunikalny** |
+| `employees` | pracownicy; startowo Wiktor, Łukasz, Kuba, Mateusz | nazwa unikalna bez względu na wielkość liter, `is_active` zamiast usuwania |
+| `service_orders` | zlecenia | unikalne `order_number` (format `serwis234628/RRRR/MM/00001`) i `idempotency_key`; numer, dane utworzenia i przyjęcia niezmienne; `priority` domyślnie `normal`, `due_date` opcjonalny (D13) |
+| `devices` | urządzenie zlecenia | jedno na zlecenie; `data_policy` wymagane, bez wartości domyślnej; `damage` i `accessories` tylko z listy typu (D14), do tego pola „inne”; brak pola na hasło lub PIN |
+| `service_catalog` | katalog usług: `repair`, `upgrade`, `pc_build`, `data_recovery` | unikalny `code`; nieaktywnej usługi nie można dodać do zlecenia |
+| `order_parts` | części przy składaniu komputera (D19) | ilość 1–999, cena `numeric(10,2)` nieujemna lub pusta, pozycja unikalna w zleceniu |
+| `order_services` | usługi zlecenia | opis wymagany, usługa raz na zlecenie |
+| `monthly_counters` | licznik numeracji | klucz (rok, miesiąc) |
+| `order_status_history` | historia statusów | anulowanie wymaga uzasadnienia; tylko dopisywanie |
+| `order_assignments` | przypisania techników | najwyżej jedno aktywne; wpis można tylko raz zamknąć |
+| `audit_logs` | audyt | tylko dopisywanie |
+| `diagnostics` | diagnostyka | technik i wynik wymagane, opisy mogą być puste (D21); tylko dopisywanie; korekta to nowy wpis z `corrects_id` |
+| `work_logs` | wykonane prace | pracownik, rodzaj i notatka wymagane, `minutes` dodatnie albo puste (D23); tylko dopisywanie; korekta to nowy wpis z `corrects_id` |
+| `work_timers` | pomiary stoperem (D25) | jeden otwarty na zlecenie i czynność; zmierzone sekundy; zamknięty z wpisem dziennika albo odrzucony, potem niezmienny; bez usuwania |
+| `documents` | snapshoty dokumentów | wersja unikalna dla zlecenia i typu; tylko dopisywanie |
+| `quality_checks` | kontrole jakości (D6) | cztery punkty, `passed` liczone przez bazę; tylko dopisywanie |
+| `order_releases` | wydanie lub zwrot (D7) | jedno na zlecenie; odbierający wymagany; tylko dopisywanie |
+
+## Typy ENUM
+
+| Typ | Wartości |
+|---|---|
+| `order_status` | `received`, `waiting_diagnostics`, `diagnostics`, `waiting_customer`, `waiting_parts`, `in_progress`, `quality_check`, `ready_for_pickup`, `completed`, `cancelled`, `uneconomical` |
+| `device_type` | `laptop`, `desktop`, `gpu`, `smartphone` |
+| `data_policy` | `preserve`, `erase_allowed`, `not_applicable` (D1) |
+| `diagnostic_result` | `repairable`, `not_repairable`, `no_fault_found`, `data_recovery_required`, `further_diagnostics_required` |
+| `work_activity` | `diagnostics`, `repair`, `part_replacement`, `testing`, `os_installation`, `configuration`, `data_recovery`, `other` |
+| `document_type` | `intake`, `release` |
+| `part_category` | `cpu`, `gpu`, `motherboard`, `ram`, `psu`, `disk`, `case`, `cooling`, `other` |
+| `part_supplier` | `client`, `shop` |
+| `order_priority` | `normal`, `high`, `urgent` |
+
+## Dostęp przez Data API
+
+| Rola | Odczyt | Dodawanie i edycja | Usuwanie |
+|---|---|---|---|
+| `anon` | brak | brak | brak |
+| `authenticated` bez roli admina | zero wierszy | brak | brak |
+| `authenticated` z `app_metadata.role = "admin"` | wszystkie tabele | `customers`, `employees`, `service_catalog` | brak |
+
+Zapisy do pozostałych tabel idą przez funkcje PostgreSQL; kolejne dojdą w swoich etapach. Nowe tabele i funkcje tworzone przez `postgres` nie dostają domyślnie uprawnień dla `anon` ani `authenticated`; każdy `grant` trzeba dodać jawnie.
+
+## Funkcje dostępne przez Data API
+
+Funkcje zapisujące są `security definer` z pustym `search_path`, sprawdzają `auth.uid()` i rolę admina, a `execute` ma tylko `authenticated`.
+
+| Funkcja | Działanie |
+|---|---|
+| `create_service_order(p_idempotency_key uuid, p_payload jsonb)` → `order_id`, `order_number` | w jednej transakcji: klient (istniejący lub nowy), numer, zlecenie, urządzenie, usługi, historia, przypisanie, części i dokument przyjęcia; audyt robią wyzwalacze |
+| `record_quality_check(p_order_id uuid, p_payload jsonb)` → `order_status` | tylko w `quality_check`; zaliczona daje `ready_for_pickup`, niezaliczona `in_progress` |
+| `release_order(p_order_id uuid, p_payload jsonb)` → id dokumentu | z `ready_for_pickup` zapisuje wydanie i `completed`; z `cancelled` i `uneconomical` zapisuje zwrot bez zmiany statusu (D11); od razu wystawia dokument wydania |
+| `record_diagnostic(p_order_id uuid, p_payload jsonb)` → id raportu | tylko w otwartym zleceniu (D22); korekta wyłącznie ostatniego raportu; nie zmienia statusu |
+| `record_work_log(p_order_id uuid, p_payload jsonb)` → id wpisu | tylko w otwartym zleceniu; korekta wyłącznie aktualnej wersji wpisu z tego zlecenia |
+| `start_timer(p_order_id uuid, p_activity work_activity, p_employee_id uuid)` → id pomiaru | nowy pomiar albo wznowienie; ponowne wywołanie nic nie zmienia |
+| `pause_timer(p_timer_id uuid)` | dolicza czas od włączenia (zegar bazy) |
+| `finish_timer(p_timer_id uuid, p_payload jsonb)` → id wpisu | zatrzymuje, tworzy wpis dziennika (`employee_id`, `description`, opcjonalnie poprawione `minutes`) i zamyka pomiar |
+| `discard_timer(p_timer_id uuid)` | zamyka pomiar bez wpisu |
+| `issue_document(p_order_id uuid, p_type document_type, p_print jsonb default null)` → id dokumentu | nowa wersja dokumentu z kopią bieżących danych; wydanie wymaga wpisu w `order_releases` i przyjmuje wybór treści `p_print` (D24): `steps` (`id`, `note`, `time`), `diagnostic` (`id`, `findings`, `recommendations`); `release_order` bierze go z `p_payload.print` |
+| `assign_technician(p_order_id uuid, p_employee_id uuid)` → `boolean` | D4: ten sam technik nic nie zmienia (`false`), zmiana zamyka stary wpis i otwiera nowy, `null` zdejmuje przypisanie; w zamkniętym zleceniu zmiana kończy się `SD002` (D27) |
+| `change_order_status(p_order_id uuid, p_expected_from order_status, p_to order_status, p_reason text)` | blokuje wiersz, sprawdza oczekiwany status i listę przejść, zapisuje historię z autorem; notatka obowiązkowa dla `waiting_customer` i `cancelled` |
+| `search_orders(p_text text, p_digits text)` → wiersze `order_list` | `security invoker`; numer zlecenia, imię i nazwisko, e-mail, producent i model, numer seryjny (dosłownie, bez znaków wieloznacznych) oraz cyfry telefonu |
+
+Widok `order_list` (`security_invoker = true`) łączy zlecenie, klienta, urządzenie i technika; odczyt tylko `authenticated`, wiersze filtruje RLS.
+
+### Przejścia statusów
+
+| Z | Do |
+|---|---|
+| `received` | `waiting_diagnostics`, `cancelled` |
+| `waiting_diagnostics` | `diagnostics`, `cancelled` |
+| `diagnostics` | `waiting_customer`, `waiting_parts`, `in_progress`, `uneconomical`, `quality_check`¹, `cancelled` |
+| `waiting_customer` | `in_progress`, `uneconomical`, `cancelled` |
+| `waiting_parts` | `in_progress`, `cancelled` |
+| `in_progress` | `waiting_parts`, `waiting_customer`, `quality_check`, `cancelled` |
+| `quality_check` | `in_progress`, `ready_for_pickup`², `cancelled` |
+| `ready_for_pickup` | `completed`² |
+
+¹ tylko gdy ostatni raport diagnostyczny ma wynik `no_fault_found`. ² tylko przez `record_quality_check` i `release_order`; `change_order_status` je odrzuca (`SD004`).
+
+`p_payload`: `customer_id` albo `customer`, `received_by`, `technician`, `fault_description`, `priority`, `due_date`, `device` (kolumny `devices`), `services` (`code`, `description`), `parts`. W bazie zostaje tylko skrót SHA-256 treści.
+
+Błędy: `42501` brak uprawnień, `SD001` klucz użyty z inną treścią, `SD002` błędne dane lub niedozwolone przejście, `SD003` status zmienił się w międzyczasie, `SD004` krok jeszcze zablokowany, `SD005` zamknięcie zlecenia z otwartym pomiarem (wyzwalacz na `service_orders`); naruszenia ograniczeń zwracają standardowe kody PostgreSQL. Cała próba jest wtedy wycofana.
+
+Numer: `private.next_order_number()` zwiększa `monthly_counters` jednym `insert … on conflict`, według `Europe/Warsaw`.
+
+## Schemat `private` (poza Data API)
+
+| Funkcja | Rola |
+|---|---|
+| `is_admin()` | sprawdza rolę w tokenie; jedyna wykonywalna dla `authenticated` |
+| `reject_change()` | blokuje `update`, `delete`, `truncate` tabel historycznych |
+| `guard_assignment()`, `guard_order()`, `touch_updated_at()` | niezmienność przypisań i numeru, `updated_at` |
+| `require_active_employee()` | D3: nieaktywnego pracownika nie można wskazać w nowym zleceniu, przypisaniu, diagnostyce ani pracy; stare wpisy zostają |
+| `create_service_order_core(uuid, jsonb)` | dotychczasowy zapis zlecenia; wywołuje go tylko publiczne `create_service_order` |
+| `document_snapshot(uuid, document_type)` | buduje kopię danych dokumentu; bez `execute` dla ról API |
+| `print_selection(uuid, jsonb)` | sprawdza wybór treści i dokłada do kopii tylko zaznaczone pola; bez `execute` dla ról API |
+| `next_order_number(timestamptz)` | numer z licznika miesięcznego; bez `execute` dla ról API |
+| `require_active_service()` | blokuje nieaktywną usługę w `order_services` |
+| `write_audit()` | `security definer`, pusty `search_path`; zapisuje autora, akcję, tabelę, identyfikator i **nazwy** zmienionych kolumn, nigdy wartości |
+
+## Kontrola spójności (P0.13)
+
+W SQL Editorze, jako właściciel bazy:
+
+```sql
+select order_number, problem from private.consistency_problems;
+```
+
+Pusty wynik oznacza, że status zgadza się z historią, technik z aktywnym przypisaniem, zakończone zlecenie ma wydanie i dokument, a zamknięte nie ma otwartego pomiaru. Widok tylko czyta.
+
+## Do domknięcia w etapach z zapisem
+
+- treść i wersja warunków przyjęcia w snapshocie (D8);
+- pola urządzenia spoza typu odrzuca schemat aplikacji, nie baza;
+- prywatny bucket Storage dla dokumentów, jeśli będzie potrzebny (D9).
+
+## Sprawdzanie
+
+`npm run test:db` (pgTAP, 234 asercje) i `npm run test:integration`. Zmiany schematu tylko nową migracją: `supabase migration new <nazwa> < /dev/null`, potem `supabase migration up`.
