@@ -51,7 +51,7 @@ Limity SLA dla `normal`, `high` i `urgent` nie są ustalone. Nie wymyślamy ich 
 | Pracownicy, konta, katalog usług, limity SLA | nie | tak |
 | Pełny audyt | nie | tak |
 
-Konta i hasła zakłada właściciel. Publiczna rejestracja pozostaje wyłączona. Rola tylko z `app_metadata`.
+Konta mogą się rejestrować samodzielnie (decyzja właściciela 2026-12-06, zmienia wcześniejsze „rejestracja wyłączona”). Konto bez roli nie ma dostępu do niczego; administrator w Ustawieniach wybiera konto z listy, wiąże je z profilem pracownika i nadaje rolę `employee`. Rolę `admin` nadaje właściciel poza aplikacją. Rola tylko z `app_metadata`.
 
 ## 4. Informacje wewnętrzne i dla klienta
 

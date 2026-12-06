@@ -91,3 +91,58 @@ test("D33, D34: pracownik pracuje na zleceniu jako własny profil, bez Ustawień
   await context.close();
   await other.close();
 });
+
+test("rejestracja: konto bez roli czeka, admin wybiera je z listy i konto dostaje dostęp", async ({
+  browser,
+}) => {
+  const id = unique();
+  const account = {
+    email: `rejestracja-${id}@servicedesk.test`,
+    password: "Dlugie-haslo-testowe-123",
+  };
+  const profile = `Rejestracja ${id}`;
+
+  // 1. Samodzielna rejestracja, bez logowania.
+  const guest = await browser.newContext();
+  const guestPage = await guest.newPage();
+  await guestPage.goto("/rejestracja");
+  await guestPage.getByLabel("E-mail").fill(account.email);
+  await guestPage.getByLabel("Hasło (co najmniej 12 znaków)").fill(account.password);
+  await guestPage.getByLabel("Powtórz hasło").fill(account.password);
+  await guestPage.getByRole("button", { name: "Załóż konto" }).click();
+  await expect(guestPage.getByRole("status")).toContainText("Konto założone");
+
+  // 2. Konto bez roli nie wchodzi do aplikacji.
+  await signIn(guestPage, account);
+  await expect(guestPage.getByRole("main").getByRole("alert")).toContainText(
+    "To konto nie ma przypisanej roli.",
+  );
+
+  // 3. Admin dodaje profil i wybiera konto z listy.
+  const admin = await browser.newContext();
+  const adminPage = await admin.newPage();
+  await signIn(adminPage, users().admin);
+  await expect(adminPage.getByRole("heading", { level: 1, name: "Dziś" })).toBeVisible();
+  await adminPage.goto("/ustawienia");
+  await adminPage.getByLabel("Nowy pracownik").fill(profile);
+  await adminPage.getByRole("button", { name: "Dodaj pracownika" }).click();
+  const row = adminPage
+    .getByRole("listitem")
+    .filter({ has: adminPage.getByLabel(`Nazwa: ${profile}`) });
+  await expect(row).toBeVisible();
+  await row
+    .getByLabel("Konto do powiązania")
+    .selectOption({ label: `${account.email} (czeka na zatwierdzenie)` });
+  await row.getByRole("button", { name: "Zatwierdź i powiąż" }).click();
+  await expect(row).toContainText(`Konto: ${account.email} (pracownik)`);
+
+  // 4. Po zatwierdzeniu konto loguje się jako pracownik.
+  await signIn(guestPage, account);
+  await expect(guestPage.getByRole("heading", { level: 1, name: "Dziś" })).toBeVisible();
+
+  // 5. Odłączenie zwalnia konto do ponownego wyboru.
+  await row.getByRole("button", { name: "Odłącz konto" }).click();
+  await expect(row.getByLabel("Konto do powiązania")).toBeVisible();
+  await guest.close();
+  await admin.close();
+});

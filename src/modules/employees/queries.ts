@@ -16,15 +16,28 @@ export async function listEmployees(): Promise<Employee[]> {
   return data;
 }
 
+export type Account = {
+  user_id: string;
+  email: string;
+  role: string | null;
+  confirmed: boolean;
+  employee_id: string | null;
+};
+
 /**
- * Pracownicy z powiązanym kontem (tylko Ustawienia). Osobne zapytanie: lista pracowników nie może
- * zależeć od kolumny `user_id`, dopóki migracja E1b nie jest zastosowana wszędzie.
+ * Konta do wyboru w Ustawieniach (tylko admin). `null`, gdy funkcja nie jest jeszcze w bazie:
+ * lista pracowników nie może zależeć od migracji kont.
  */
-export async function listLinkedEmployeeIds(): Promise<Set<string>> {
-  await requireStaff();
+export async function listAccounts(): Promise<Account[] | null> {
+  const { isAdmin } = await requireStaff();
+  if (!isAdmin) return null;
   const supabase = await createClient();
-  const { data, error } = await supabase.from("employees").select("id").not("user_id", "is", null);
-  return new Set(error ? [] : data.map((row) => row.id));
+  const { data, error } = await supabase.rpc("list_accounts");
+  if (error) return null;
+  return (data as (Omit<Account, "email"> & { email: string | null })[]).map((row) => ({
+    ...row,
+    email: row.email ?? "",
+  }));
 }
 
 /** Profil pracownika powiązany z zalogowanym kontem; `null`, gdy konto go nie ma. */

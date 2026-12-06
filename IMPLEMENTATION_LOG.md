@@ -353,3 +353,11 @@
 - **Problemy:** komunikat logowania zmieniony na „To konto nie ma przypisanej roli.”; sprawdzenie wykonawcy stoi przed odczytem zlecenia, żeby odmowa nie zależała od stanu zlecenia.
 - **Pozostałe zadania:** E2 (z U4), E3, E4, E5, E6, E7, E8, E9. Migracja w chmurze dopiero po sprawdzonej kopii (D39) i zgodzie.
 - **Stan git:** zmiany lokalne na `feature/e1b-roles`, bez commita.
+
+## 2026-12-06: rejestracja kont i zatwierdzanie przez administratora (lokalnie)
+
+- **Decyzja właściciela:** publiczny formularz rejestracji, a w Ustawieniach wybór konta z listy zamiast wpisywania e-maila; administrator zatwierdza konto i wiąże je z profilem.
+- **Zakres:** migracja `20261206150000_account_approval.sql` (`list_accounts`, `assign_employee_account`), strona `/rejestracja`, akcja `register`, lista kont w `EmployeeRow`, `enable_signup = true` lokalnie, ścieżka `/rejestracja` otwarta w `src/proxy.ts`; testy `accounts.test.sql`, `register.test.ts`, zmieniony T03 i nowy E2E w `roles.spec.ts`.
+- **Testy:** jednostkowe 233, integracyjne 53, baza 379, E2E 107, lint i format bez uwag.
+- **Pozostałe zadania:** w chmurze migracja dopiero po sprawdzonej kopii i zgodzie; włączyć tam rejestrację i potwierdzanie adresu. E2a: interfejs notatek i wydruku (zadania 3–5 planu U4).
+- **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita.

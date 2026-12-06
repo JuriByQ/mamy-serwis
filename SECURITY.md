@@ -10,7 +10,7 @@ Stan po P0.14, E1a i E1b (lokalnie). Opisuje to, co istnieje.
 | `src/app/(app)/layout.tsx` | ponowna kontrola `requireStaff()`; menu bez Ustawień dla pracownika |
 | Akcja logowania | konto bez roli (`admin` lub `employee`) jest od razu wylogowywane |
 | Rola | wyłącznie `app_metadata.role` równe `admin` lub `employee`; `user_metadata` i inne wartości są ignorowane |
-| Rejestracja | wyłączona w `supabase/config.toml` (lokalnie), logowanie anonimowe wyłączone |
+| Rejestracja | publiczna (decyzja właściciela 2026-12-06): konto bez roli niczego nie widzi (RLS), logowanie od razu je wylogowuje; rolę `employee` nadaje wyłącznie administrator funkcją `assign_employee_account` (tylko konto z potwierdzonym adresem). Logowanie anonimowe wyłączone |
 | Hasła | minimum 12 znaków (lokalna konfiguracja) |
 
 Każdy odczyt danych i akcja serwerowa woła `requireStaff()`; strony i akcje tylko dla admina (Ustawienia, pracownicy, usługi, powiązanie kont) wołają `requireAdmin()`. Właściwą barierą dla danych jest RLS.
@@ -53,7 +53,7 @@ Każdy odczyt danych i akcja serwerowa woła `requireStaff()`; strony i akcje ty
 ## Chmura (projekt Development `mamy-serwis`), stan z 2026-12-05
 
 - Migracje P0.4–P0.13 (ze stoperem) zastosowane; RLS na 17 tabelach, `anon` bez uprawnień do tabel i funkcji aplikacji.
-- Wyłączone: rejestracja nowych użytkowników, logowania anonimowe, ręczne łączenie kont. Minimalna długość hasła: 12. Potwierdzanie e-maila włączone.
+- Wyłączone: logowania anonimowe, ręczne łączenie kont. Rejestracja nowych kont jest włączona od E1b (patrz wiersz „Rejestracja”); ryzyko: spam kont bez roli, ograniczony limitami Auth i wymogiem potwierdzenia e-maila. W chmurze trzeba włączyć rejestrację i potwierdzanie adresu w panelu Supabase. Rola z tokenu działa od następnego logowania. Minimalna długość hasła: 12. Potwierdzanie e-maila włączone.
 - Security Advisor: 0 błędów, 13 ostrzeżeń. Dwanaście to „zalogowany może wywołać funkcję `security definer`” (`create_service_order`, `assign_technician`, `change_order_status`, `issue_document`, `record_quality_check`, `release_order`, `record_diagnostic`, `record_work_log`, `start_timer`, `pause_timer`, `finish_timer`, `discard_timer`). Zamierzone: każda sprawdza w środku `auth.uid()` i rolę admina. Trzynaste to wyłączona ochrona przed hasłami z wycieków.
 - Ochrona przed hasłami z wycieków wymaga planu Pro: niewłączona.
 - Jedno konto, potwierdzone, z rolą admina w `app_metadata`. Założył je właściciel; hasła nie znamy.
