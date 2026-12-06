@@ -32,7 +32,7 @@ export function AddEmployeeForm() {
   );
 }
 
-export function EmployeeRow({ employee }: { employee: Employee }) {
+export function EmployeeRow({ employee, hasAccount }: { employee: Employee; hasAccount: boolean }) {
   const [state, action, pending] = useActionState(updateEmployee.bind(null, employee.id), {
     name: employee.name,
   });
@@ -71,17 +71,17 @@ export function EmployeeRow({ employee }: { employee: Employee }) {
       </form>
       <form action={accountAction} className="mt-2 flex flex-wrap items-end gap-2">
         <label className="grow text-sm">
-          Konto (e-mail){employee.has_account ? ": powiązane" : ""}
+          Konto (e-mail){hasAccount ? ": powiązane" : ""}
           <input
             className={cn(field, "mt-1 min-w-40")}
             name="email"
             type="email"
             autoComplete="off"
-            placeholder={employee.has_account ? "Zostaw puste, by odłączyć konto" : "adres konta"}
+            placeholder={hasAccount ? "Zostaw puste, by odłączyć konto" : "adres konta"}
           />
         </label>
         <Button type="submit" variant="outline" disabled={accountPending} className="min-h-11">
-          {employee.has_account ? "Zmień lub odłącz konto" : "Powiąż konto"}
+          {hasAccount ? "Zmień lub odłącz konto" : "Powiąż konto"}
         </Button>
         {account.done && (
           <p role="status" className="text-sm">
