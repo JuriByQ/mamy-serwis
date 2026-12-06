@@ -48,7 +48,8 @@ export const NEXT: Record<OrderStatus, readonly OrderStatus[]> = {
 export const HINTS: Partial<Record<OrderStatus, string>> = {
   diagnostics:
     "Prosto do kontroli jakości można tylko, gdy ostatni raport ma wynik „Nie stwierdzono usterki”.",
-  quality_check: "„Gotowe do odbioru” ustawia zaliczona kontrola jakości (formularz „Kontrola jakości”).",
+  quality_check:
+    "„Gotowe do odbioru” ustawia zaliczona kontrola jakości (formularz „Kontrola jakości”).",
   ready_for_pickup: "Zlecenie zamyka wydanie sprzętu.",
 };
 
