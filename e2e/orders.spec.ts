@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { signedIn, users } from "../tests/integration/helpers";
-import { fillOrder, goToStep, nextStep, saveOrder, unique } from "./order-form";
+import { fillOrder, findClient, goToStep, nextStep, saveOrder, unique } from "./order-form";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/zlecenia/nowe");
@@ -67,9 +67,7 @@ test("istniejący klient: wyszukanie, powrót z podsumowania i dwuklik zapisu", 
   await saveOrder(page);
 
   await page.goto("/zlecenia/nowe");
-  await page.getByLabel("Istniejący klient").check();
-  await page.getByLabel("Szukaj klienta").fill(phone);
-  await page.getByRole("button", { name: "Szukaj klienta" }).click();
+  await findClient(page, phone);
   await page.getByRole("radio", { name: new RegExp(lastName) }).check();
   await nextStep(page, "Urządzenie");
   await page.getByLabel("Typ urządzenia").selectOption("laptop");

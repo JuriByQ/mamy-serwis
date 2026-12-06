@@ -1,5 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
-import { fillOrder, goToStep, nextStep, unique } from "./order-form";
+import {
+  fillOrder,
+  findClient,
+  goToStep,
+  newClient,
+  nextStep,
+  saveOrder,
+  unique,
+} from "./order-form";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/zlecenia/nowe");
@@ -89,18 +97,15 @@ const title = (page: Page, name: string) =>
   page.getByRole("heading", { level: 2, name, exact: true });
 const current = (page: Page) =>
   page.getByRole("navigation", { name: "Kroki przyjęcia" }).locator('[aria-current="step"]');
-const newClient = async (page: Page) => {
+const clientWithName = async (page: Page) => {
   const id = unique();
-  await expect(async () => {
-    await page.getByLabel("Nowy klient").check();
-    await expect(page.getByLabel("Nazwisko")).toBeVisible({ timeout: 500 });
-  }).toPass({ timeout: 10_000 });
+  await newClient(page);
   await page.getByLabel("Nazwisko").fill(`Krok${id}`);
   return `Krok${id}`;
 };
 
 test("kroki zachowują dane przy cofaniu i skakaniu", async ({ page }) => {
-  const lastName = await newClient(page);
+  const lastName = await clientWithName(page);
   await expect(current(page)).toHaveText("Klient");
   await nextStep(page, "Urządzenie");
   await expect(title(page, "Urządzenie")).toBeFocused();
@@ -117,7 +122,7 @@ test("kroki zachowują dane przy cofaniu i skakaniu", async ({ page }) => {
 });
 
 test("Enter przechodzi dalej, a w polu wielowierszowym robi nowy wiersz", async ({ page }) => {
-  await newClient(page);
+  await clientWithName(page);
   await page.getByLabel("Nazwisko").press("Enter");
   await expect(title(page, "Urządzenie")).toBeVisible();
   await goToStep(page, "Usterka i usługi");
@@ -130,7 +135,7 @@ test("Enter przechodzi dalej, a w polu wielowierszowym robi nowy wiersz", async 
 });
 
 test("„Wstecz” przeglądarki cofa o krok i nie opuszcza przyjęcia", async ({ page }) => {
-  await newClient(page);
+  await clientWithName(page);
   await nextStep(page, "Urządzenie");
   await page.getByLabel("Typ urządzenia").selectOption("laptop");
   await page.getByLabel("Model").fill("T480");
@@ -142,7 +147,7 @@ test("„Wstecz” przeglądarki cofa o krok i nie opuszcza przyjęcia", async (
 });
 
 test("błąd prowadzi do właściwego kroku", async ({ page }) => {
-  await newClient(page);
+  await clientWithName(page);
   await goToStep(page, "Usterka i usługi");
   await page.getByRole("button", { name: "Przejdź do podsumowania" }).click();
   await expect(title(page, "Urządzenie")).toBeVisible();
@@ -172,4 +177,59 @@ test("po powrocie z podsumowania nie da się zapisać starej wersji", async ({ p
   await page.getByRole("button", { name: "Wróć do edycji" }).click();
   await expect(title(page, "Usterka i usługi")).toBeVisible();
   await expect(save).toHaveCount(0);
+});
+
+test("klient: wyszukiwanie w trakcie pisania, karta z liczbą zleceń i wybór", async ({ page }) => {
+  const id = unique();
+  const lastName = `Karta${id}`;
+  await fillOrder(page, { type: "laptop", lastName, phone: `5${id}` });
+  await page.getByLabel("Naprawa", { exact: true }).check();
+  await page.getByLabel("Opis: Naprawa").fill("x");
+  await saveOrder(page);
+
+  await page.goto("/zlecenia/nowe");
+  await findClient(page, lastName);
+  const card = page.getByRole("radio", { name: new RegExp(lastName) });
+  await expect(card).toBeVisible();
+  await expect(page.getByText("zleceń: 1")).toBeVisible();
+  await card.check();
+  await expect(page.getByText("Wybrany", { exact: true })).toBeVisible();
+  await nextStep(page, "Urządzenie");
+  await goToStep(page, "Klient");
+  await expect(card).toBeChecked();
+});
+
+test("Enter w wyszukiwarce klienta szuka i nie zmienia kroku", async ({ page }) => {
+  await findClient(page, "nikt-takiego-nie-istnieje");
+  await page.getByLabel("Telefon, nazwisko lub e-mail").press("Enter");
+  await expect(page.getByText("Nikogo nie znaleziono.")).toBeVisible();
+  await expect(current(page)).toHaveText("Klient");
+});
+
+test("nowy klient ze znanym numerem: ostrzeżenie na kroku „Klient”", async ({ page }) => {
+  const phone = `3${unique()}`;
+  await fillOrder(page, { type: "gpu", lastName: "Pierwszy", phone });
+  await page.getByLabel("Naprawa", { exact: true }).check();
+  await page.getByLabel("Opis: Naprawa").fill("a");
+  await saveOrder(page);
+
+  await page.goto("/zlecenia/nowe");
+  await fillOrder(page, { type: "gpu", lastName: "Drugi", phone });
+  await page.getByLabel("Naprawa", { exact: true }).check();
+  await page.getByLabel("Opis: Naprawa").fill("b");
+  await page.getByRole("button", { name: "Przejdź do podsumowania" }).click();
+  await expect(title(page, "Klient")).toBeVisible();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "Ten numer jest już w bazie",
+  );
+  await page.getByRole("button", { name: /Wybierz: .*Pierwszy/ }).click();
+  await expect(page.getByRole("radio", { name: /Pierwszy/ })).toBeChecked();
+});
+
+test("szybkie pisanie: wynik starszego zapytania nie nadpisuje nowszego", async ({ page }) => {
+  const input = page.getByLabel("Telefon, nazwisko lub e-mail");
+  await input.pressSequentially("a", { delay: 0 });
+  await input.pressSequentially("zzzzqqqq-brak", { delay: 20 });
+  await expect(page.getByText("Nikogo nie znaleziono.")).toBeVisible();
+  await expect(page.getByRole("radio")).toHaveCount(0);
 });

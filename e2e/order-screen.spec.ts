@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { changeStatus, confirmStatus, openStatus } from "./helpers";
-import { fillOrder, goToStep, nextStep, saveOrder, unique } from "./order-form";
+import { fillOrder, findClient, goToStep, nextStep, saveOrder, unique } from "./order-form";
 
 async function newOrder(page: Page) {
   const id = unique();
@@ -105,9 +105,7 @@ test("karty boczne: dokumenty, urządzenie, klient i technik", async ({ page }) 
   await expect(device).toBeVisible();
 
   await page.goto("/zlecenia/nowe");
-  await page.getByLabel("Istniejący klient").check();
-  await page.getByLabel("Szukaj klienta").fill(`2${id}`);
-  await page.getByRole("button", { name: "Szukaj klienta" }).click();
+  await findClient(page, `2${id}`);
   await page.getByRole("radio", { name: new RegExp(`Boczny${id}`) }).check();
   await nextStep(page, "Urządzenie");
   await page.getByLabel("Typ urządzenia").selectOption("gpu");

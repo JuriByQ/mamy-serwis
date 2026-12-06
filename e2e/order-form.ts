@@ -21,12 +21,25 @@ export async function nextStep(page: Page, name: string) {
   await expect(heading(page, name)).toBeVisible();
 }
 
+/** „+ Nowy klient”: przycisk działa dopiero po uruchomieniu skryptów strony. */
+export async function newClient(page: Page) {
+  await expect(async () => {
+    await page.getByRole("button", { name: "+ Nowy klient" }).click({ timeout: 1000 });
+    await expect(page.getByLabel("Nazwisko")).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 10_000 });
+}
+
+/** Wpisuje frazę w wyszukiwarkę klienta; wyniki pojawiają się bez klikania. */
+export async function findClient(page: Page, query: string) {
+  await page.getByLabel("Telefon, nazwisko lub e-mail").fill(query);
+}
+
 /** Wypełnia obowiązkowe pola i zostawia formularz na kroku „Usterka i usługi”. */
 export async function fillOrder(
   page: Page,
   { type, lastName, phone }: { type: string; lastName: string; phone: string },
 ) {
-  await page.getByLabel("Nowy klient").check();
+  await newClient(page);
   await page.getByLabel("Nazwisko").fill(lastName);
   await page.getByLabel("Telefon", { exact: true }).fill(phone);
   await nextStep(page, "Urządzenie");

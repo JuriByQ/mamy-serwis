@@ -8,7 +8,12 @@ import { requireAdmin } from "@/lib/auth/require-admin";
 import { logError } from "@/lib/log-error";
 import { createClient } from "@/lib/supabase/server";
 import { displayName } from "@/modules/customers/display-name";
-import { findCustomersByPhone, getCustomer, listCustomers } from "@/modules/customers/queries";
+import {
+  countOrdersByCustomer,
+  findCustomersByPhone,
+  getCustomer,
+  listCustomers,
+} from "@/modules/customers/queries";
 import { customerSchema } from "@/modules/customers/schema";
 import { describeDevice } from "@/modules/devices/describe";
 import { listEmployees } from "@/modules/employees/queries";
@@ -25,6 +30,8 @@ export type CustomerChoice = {
   last_name: string | null;
   phone: string | null;
   email: string | null;
+  /** Liczba zleceń klienta; tylko w wynikach wyszukiwania. */
+  orders?: number;
 };
 
 export type CheckState = {
@@ -220,5 +227,8 @@ export async function createOrder(
 export async function findCustomers(query: string): Promise<CustomerChoice[]> {
   await requireAdmin();
   const parsed = z.string().trim().min(1).max(100).safeParse(query);
-  return parsed.success ? (await listCustomers(parsed.data)).slice(0, 10) : [];
+  if (!parsed.success) return [];
+  const people = (await listCustomers(parsed.data)).slice(0, 10);
+  const counts = await countOrdersByCustomer(people.map((person) => person.id));
+  return people.map((person) => ({ ...person, orders: counts[person.id] ?? 0 }));
 }

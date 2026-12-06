@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { changeStatus, openForm } from "./helpers";
-import { fillOrder, nextStep, goToStep, saveOrder, unique } from "./order-form";
+import { fillOrder, goToStep, newClient, nextStep, saveOrder, unique } from "./order-form";
 
 async function newOrder(page: Page) {
   const id = unique();
@@ -26,7 +26,7 @@ async function toQualityCheck(page: Page) {
 test("D20, T23, T25: samo imię wystarcza, wydruk przyjęcia nie zmienia się", async ({ page }) => {
   const name = `Imie${unique()}`;
   await page.goto("/zlecenia/nowe");
-  await page.getByLabel("Nowy klient").check();
+  await newClient(page);
   await page.getByLabel("Imię").fill(name);
   await nextStep(page, "Urządzenie");
   await page.getByLabel("Typ urządzenia").selectOption("gpu");
