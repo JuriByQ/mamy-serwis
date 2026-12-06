@@ -8,7 +8,7 @@
 **Specyfikacja:** `SERVICEDESK_ROADMAP.md` w wersji 1.1. **Stan wyjściowy:** `AUDIT_REPORT.md`.
 **Rozszerzenie po P0.13:** `SERVICEDESK_SPEC_ADDENDUM.md`, `SERVICE_DESK_EXTENSIONS_AUDIT.md`, `SERVICE_DESK_EXTENSIONS_PLAN.md`.
 
-**Aktualny etap (2026-12-06):** P0.1–P0.13 gotowe, nowy układ ekranów U1–U3 oraz E1a i E1b są w `main`. Na gałęzi `feature/e2-notes` (PR #4): rejestracja z zatwierdzaniem konta, notatki serwisu (E2a), komunikaty dla klienta (E2b), szablony (E3), usuwanie logiczne i edycja zlecenia (E4), domknięcie starszych spraw. Do odbioru P0.14 brakuje: kopii i odtworzenia w chmurze (T29), wdrożenia migracji E1a–E4 w chmurze po sprawdzonej kopii i zgodzie, D8 i D17 przed prawdziwymi klientami. Następny: E5 (SLA). D18 rozstrzygnięte: publiczne repozytorium `JuriByQ/mamy-serwis`.
+**Aktualny etap (2026-12-06):** P0.1–P0.13 gotowe, nowy układ ekranów U1–U3 oraz E1a i E1b są w `main`. Na gałęzi `feature/e2-notes` (PR #4): rejestracja z zatwierdzaniem konta, notatki serwisu (E2a), komunikaty dla klienta (E2b), szablony (E3), usuwanie logiczne i edycja zlecenia (E4), domknięcie starszych spraw. Do odbioru P0.14 brakuje: kopii i odtworzenia w chmurze (T29), wdrożenia migracji E1a–E4 w chmurze po sprawdzonej kopii i zgodzie, D8 (treść) i okres przechowywania z D17 przed prawdziwymi klientami. Następny: E5 (SLA; pracownik widzi limity). D18 rozstrzygnięte: publiczne repozytorium `JuriByQ/mamy-serwis`.
 
 ## Zasady obowiązujące w każdym etapie
 
@@ -150,7 +150,7 @@ Zatwierdzone 2026-12-05: D1–D7, D11–D16, D19–D40. Reszta czeka. D10 zastą
 | D14 | Checklista i akcesoria | **Zatwierdzone:** listy na typ urządzenia plus pole „inne” (`src/modules/devices/options.ts`) | P0.6 |
 | D15 | Pola komputera stacjonarnego | **Zatwierdzone:** opcjonalne producent, model, numer seryjny | P0.6 |
 | D16 | Plany i konta | **Zatwierdzone:** osobne konto Supabase (zakładasz je samodzielnie), Vercel Hobby, bo użytek jest prywatny. Przy planie Free: własne kopie bazy i ryzyko wstrzymania projektu po okresie małej aktywności | P0.2 |
-| D17 | RODO | retencję i anonimizację ustalić przed danymi prawdziwych klientów | przed produkcją |
+| D17 | RODO | **Mechanizm zrobiony 2026-12-06** (`anonymize_customer`, przycisk na karcie klienta, admin, powód, bez otwartych zleceń, nieodwracalne). Okres przechowywania do ustalenia przez właściciela przed danymi prawdziwych klientów | przed produkcją |
 | D18 | Repozytorium | prywatne `servicedesk` na koncie `JuriByQ` | P0.2 |
 | D19 | Składanie komputera | **Zatwierdzone:** usługa z listą części z cenami i sumą; zapis części razem ze zleceniem | P0.6, P0.7 |
 | D20 | Wymagane dane klienta | **Zatwierdzone:** wystarczy jedno z: imię, nazwisko, telefon, e-mail | P0.10 |

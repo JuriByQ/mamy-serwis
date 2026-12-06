@@ -1,5 +1,16 @@
 # Raport testów
 
+## D17 anonimizacja klienta (lokalnie), 2026-12-06, gałąź `feature/e2-notes`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| Testy bazy (pgTAP) | PASS | 500/500, w tym 20 nowych (`customer-anonymization.test.sql`: uprawnienia, powód, otwarte zlecenia, czyszczenie karty, historii, migawek i odbierającego, zamrożenie, niezmienność dokumentów) |
+| Unit | PASS | 255/255 |
+| Integracyjne | PASS | 57/57 |
+| E2E | PASS | 120/120, w tym nowy test: blokada przy otwartym zleceniu, anonimizacja po anulowaniu, zamrożona karta, brak danych na ekranie zlecenia i w wyszukiwarce |
+| Lint, format, build | PASS | bez uwag |
+| Chmura | NOT RUN | migracja `…200000` nie jest wdrożona; w chmurze zmieniono tylko ustawienia Auth (rejestracja, Site URL, adres przekierowania) |
+
 ## E1b role (lokalnie), 2026-12-06, gałąź `feature/e1b-roles`
 
 | Sprawdzenie | Wynik | Dowód |

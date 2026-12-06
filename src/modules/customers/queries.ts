@@ -96,3 +96,15 @@ export async function listCustomerChanges(id: string) {
   if (error) throw new Error("Nie udało się odczytać historii klienta.");
   return customerChanges(data as AuditEntry[]);
 }
+
+/** Czy karta jest zanonimizowana (D17). Odporne na brak kolumny w bazie bez tej migracji. */
+export async function isCustomerAnonymized(id: string): Promise<boolean> {
+  await requireStaff();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("customers")
+    .select("anonymized_at")
+    .eq("id", id)
+    .maybeSingle();
+  return !error && data?.anonymized_at != null;
+}

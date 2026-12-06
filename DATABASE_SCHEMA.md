@@ -122,6 +122,8 @@ Numer: `private.next_order_number()` zwiększa `monthly_counters` jednym `insert
 | `audited_values(text)`, `audit_events(text, text, text[])` | lista kolumn nieosobowych i nazwy zdarzeń; nowa kolumna domyślnie bez wartości |
 | `write_customer_history()`, `guard_customer_history()`, `redacted(jsonb)` | historia danych klienta i jej ochrona |
 | `anonymize_customer_history(uuid)` | usuwa wartości z historii jednego klienta; tylko właściciel bazy (`select private.anonymize_customer_history('<id>');`) |
+| `anonymize_customer(uuid, text)` (public) | D17: tylko admin, powód wymagany, bez otwartych zleceń; czyści kartę, historię, migawki dokumentów i `order_releases.recipient_name`; zdarzenie `customer_anonymized` |
+| `scrub_snapshot(jsonb)`, `anon_name()`, `guard_document_anonymization()`, `guard_release_anonymization()`, `reject_anonymized_customer()` | jedyna dozwolona zmiana `documents` i `order_releases` to anonimizacja; zanonimizowana karta jest zamrożona (SD002) |
 | `order_history_time()` | wpis historii statusów zawsze ma czas późniejszy niż poprzedni tego zlecenia |
 
 ## Kontrola spójności (P0.13)

@@ -55,7 +55,7 @@ Układ ekranów: `docs/superpowers/specs/2026-12-06-przebudowa-ux-design.md` (zl
 | E2 | Punkty notatki pod stoperem (U4) i filtr „Notatki” w Przebiegu. Komunikaty dla klienta: osobna sekcja „Dla klienta” w panelu bocznym z podglądem i filtr „Klient” w Przebiegu. Wybór notatek w oknie wydania i zwrotu (odstępstwa 1–3 z rozdziału 11 projektu UX). |
 | E3 | Przycisk „Wstaw szablon” przy polach tekstowych (notatka, komunikat, uzasadnienie); zarządzanie szablonami w Ustawieniach, także dla pracownika. |
 | E4 | „Edytuj” przy terminie, priorytecie i sekcji „Urządzenie” w panelu bocznym (dziś tylko odczyt); „Usuń” w menu „•••”; widok „Usunięte” w „Zleceniach” pod „Więcej”. Dziś, listy i liczby pomijają usunięte. |
-| E5 | Znacznik SLA w nagłówku zlecenia; sekcja „Czasy” (trzy czasy) w panelu bocznym; pauzy w Przebiegu; limity SLA w Ustawieniach, tylko admin. |
+| E5 | Znacznik SLA w nagłówku zlecenia; sekcja „Czasy” (trzy czasy) w panelu bocznym; pauzy w Przebiegu; limity SLA w Ustawieniach: pracownik je widzi (decyzja 2026-12-06), zmienia tylko admin. |
 | E6 | Stoper w panelu bocznym przebudowany pod sesje techników (jeden trwający odcinek na pracownika, osobne sesje); ręczny czas i korekty przy „Zakończ krok” i w Przebiegu. Do E6 obowiązuje układ z U2 (wiersz na każdą otwartą czynność, D25). |
 | E7 | Podsumowanie na górze ekranu zlecenia; Przebieg z nowymi rodzajami wpisów (SLA, sesje, notatki, komunikaty, usunięcia). Przebieg opiera się na `timeline.ts`, więc zdarzenia audytu z E1a trzeba tam podłączyć jawnie. |
 | E8 | Widok „Statystyki” w „Zleceniach” z odnośnikiem z „Dziś”; menu zostaje z pięcioma pozycjami. **Statystyki widzi także pracownik** (decyzja właściciela 2026-12-06). |
@@ -67,7 +67,7 @@ Decyzje właściciela z 2026-12-06: pracownik widzi statystyki; komunikaty dla k
 - Migracja `20261206125000_roles.sql`, plan `docs/superpowers/plans/2026-12-06-e1b-roles.md`.
 - Rola `employee`, `private.is_staff()`, powiązanie konta z profilem (`employees.user_id`, `link_employee_account`), D34 w diagnostyce, dzienniku, kontroli i stoperze.
 - Interfejs: menu bez Ustawień dla pracownika, wybór wykonawcy ograniczony do własnego profilu, historia zmian klienta tylko dla admina, powiązanie konta w Ustawieniach.
-- Rozstrzygnięte 2026-12-06: wydanie sprzętu też zapisuje się jako własny profil (D34; interfejs już tak działał, baza dostała to samo sprawdzenie). Do potwierdzenia przy E5: czy limity SLA są widoczne dla pracownika (dziś tylko admin).
+- Rozstrzygnięte 2026-12-06: wydanie sprzętu też zapisuje się jako własny profil (D34; interfejs już tak działał, baza dostała to samo sprawdzenie). Rozstrzygnięte 2026-12-06: pracownik widzi limity SLA (tylko odczyt), zmienia je admin.
 
 ## Ryzyka
 
@@ -86,4 +86,4 @@ Decyzje właściciela z 2026-12-06: pracownik widzi statystyki; komunikaty dla k
 - limity SLA dla priorytetów (nie blokują E5);
 - rozstrzygnięte w E4: stare wartości opisu usterki, uwag i numeru seryjnego nie trafiają do audytu (zapisuje on tylko nazwy pól);
 - D9 zamknięte: tylko wydruk HTML ze snapshotu, bez archiwum PDF;
-- D8 (treść warunków przyjęcia) i D17 (retencja i anonimizacja) czekają na treść i decyzje właściciela i są warunkiem produkcji z prawdziwymi klientami.
+- D8 (treść warunków przyjęcia) czeka na treść od właściciela. D17: mechanizm anonimizacji zrobiony (migracja `…200000`); czeka na decyzję właściciela o okresie przechowywania. Oba są warunkiem produkcji z prawdziwymi klientami.

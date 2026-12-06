@@ -48,7 +48,8 @@ Limity SLA dla `normal`, `high` i `urgent` nie są ustalone. Nie wymyślamy ich 
 | Usunięcie logiczne i przywrócenie zlecenia | nie | tak |
 | Edycja danych zlecenia i urządzenia | tak | tak |
 | Publikowanie i wycofywanie komunikatów dla klienta | tak | tak |
-| Pracownicy, konta, katalog usług, limity SLA | nie | tak |
+| Pracownicy, konta, katalog usług, zmiana limitów SLA | nie | tak |
+| Odczyt limitów SLA (decyzja 2026-12-06) | tak | tak |
 | Pełny audyt | nie | tak |
 
 Konta mogą się rejestrować samodzielnie (decyzja właściciela 2026-12-06, zmienia wcześniejsze „rejestracja wyłączona”). Konto bez roli nie ma dostępu do niczego; administrator w Ustawieniach wybiera konto z listy, wiąże je z profilem pracownika i nadaje rolę `employee`. Rolę `admin` nadaje właściciel poza aplikacją. Rola tylko z `app_metadata`.

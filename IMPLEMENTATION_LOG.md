@@ -404,3 +404,13 @@ Każdą sprawę sprawdziłem względem obecnego projektu, zamiast wdrażać ją,
 - **Oglądowa ocena układu:** zrobiona na zrzutach przy 1280 i 375 px (bez przepełnień, konsola czysta); porównanie z makietą piksel w piksel i wydruk A4 zostają.
 - **Testy:** jednostkowe 255, integracyjne 57, baza 480, E2E 119, lint, format i kontrola paczki bez uwag.
 - **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita.
+
+## 2026-12-06: ustawienia Supabase, D17 anonimizacja klienta, decyzja o SLA (lokalnie)
+
+- **Supabase (produkcja, projekt `mamy-serwis`):** włączona rejestracja nowych użytkowników, potwierdzanie e-maila włączone, Site URL `https://mamy-serwis.vercel.app` (był `http://localhost:3000`), adres przekierowania `https://mamy-serwis.vercel.app/**`. Sprawdzone po przeładowaniu. Adres wybrany, bo drugi projekt Vercel (`mamyserwis`) odpowiada błędem 500, a ten przekierowuje na logowanie.
+- **D17, zakres:** migracja `…200000`: `anonymize_customer(uuid, text)` (tylko admin, powód wymagany, brak otwartych zleceń, nieodwracalne). Czyści kartę klienta, historię danych klienta, migawki dokumentów (`documents.snapshot`) i `order_releases.recipient_name`. Zanonimizowana karta jest zamrożona. `documents` i `order_releases` zostają tylko do dopisywania, z jednym wyjątkiem: dokładnie ta anonimizacja (wyzwalacz sprawdza, że zmienia się tylko to pole).
+- **Interfejs:** przycisk „Zanonimizuj dane klienta” na karcie klienta (admin), okno z powodem i ostrzeżeniem; zanonimizowana karta pokazuje komunikat zamiast formularza.
+- **Czego nie robi:** nie czyści wolnych tekstów (opisy usterek, notatki, komunikaty, uwagi), bo nie da się ich bezpiecznie rozpoznać automatycznie; okres przechowywania nie jest ustalony (decyzja właściciela); nowe zlecenie dla zanonimizowanego klienta nadal da się założyć z jego karty w wyszukiwarce klientów (bez danych osobowych).
+- **Decyzja:** pracownik widzi limity SLA (odczyt), zmienia je tylko admin. Wartości limitów nadal nieustalone.
+- **Testy:** jednostkowe 255, integracyjne 57, baza 500 (nowy plik: 20), E2E 120 (nowy: anonimizacja), lint, format, build bez uwag.
+- **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita. Migracja `…200000` dojdzie do listy migracji do wdrożenia w chmurze po kopii.
