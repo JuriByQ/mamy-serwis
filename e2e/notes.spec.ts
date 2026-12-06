@@ -185,6 +185,7 @@ async function openReturn(page: Page) {
   await openForm(page, "Zwróć sprzęt", "Zwrot sprzętu");
   const release = page.getByRole("region", { name: "Zwrot sprzętu" });
   await release.getByLabel("Kto wydał").selectOption({ label: "Wiktor" });
+  await release.getByLabel("Powód zwrotu (zobaczy go klient)").fill("Rezygnacja klienta");
   return release;
 }
 

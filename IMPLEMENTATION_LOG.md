@@ -369,3 +369,11 @@
 - **Decyzje:** punkty czyta osobne zapytanie, żeby zlecenie otwierało się także w chmurze bez nowej tabeli; sekcja notatek na wydruku może przechodzić na kolejne strony.
 - **Pozostałe zadania:** ocena układu 1280 i 375 px oraz wydruku A4 na oko; migracja w chmurze dopiero po sprawdzonej kopii i zgodzie; E2b (komunikaty dla klienta), E3–E9.
 - **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita.
+
+## 2026-12-06: E2b komunikaty dla klienta i powód zwrotu D37 (lokalnie)
+
+- **Decyzje właściciela:** pełny zakres wg specyfikacji; teksty domyślne wg statusu stałe w kodzie (edycja dopiero z szablonami, E3).
+- **Zakres:** tabela `order_customer_messages` i funkcje (migracje `…160000` i `…160100`), sekcja „Dla klienta” w panelu bocznym z podglądem, filtr „Klient” w Przebiegu, wybór opublikowanych komunikatów w oknie wydruku, sekcja „Informacje dla klienta” w dokumencie, pole „Powód zwrotu (zobaczy go klient)” w zwrocie; kopia dokumentu bierze powód z `order_releases.customer_reason`, nie z notatki statusu.
+- **Testy:** jednostkowe 250, integracyjne 54, baza 424, E2E 115, lint, format i kontrola paczki bez uwag.
+- **Pozostałe zadania:** migracja w chmurze po sprawdzonej kopii i zgodzie; oglądowa ocena układu; E3–E9.
+- **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita.

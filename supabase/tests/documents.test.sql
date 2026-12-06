@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(30);
+select plan(31);
 
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000a1', 'pgtap@servicedesk.test');
 insert into employees (id, name, is_active) values
@@ -80,12 +80,14 @@ select throws_ok($$select release_order((select a from o), pg_temp.release_paylo
 
 -- T31
 select change_order_status((select b from o), 'received', 'cancelled', 'klient zrezygnował');
-select lives_ok($$select release_order((select b from o), pg_temp.release_payload())$$, 'T31: zwrot po anulowaniu bez kontroli');
+select lives_ok($$select release_order((select b from o), pg_temp.release_payload('{"customer_reason":"Klient zrezygnował z naprawy"}'))$$, 'T31: zwrot po anulowaniu bez kontroli');
 select results_eq(
   $$select s.status::text, d.snapshot ->> 'return_reason', d.snapshot -> 'quality_check' = 'null'::jsonb, l.released
     from service_orders s join documents d on d.order_id = s.id and d.type = 'release'
     join order_list l on l.id = s.id where s.id = (select b from o)$$,
-  $$values ('cancelled', 'klient zrezygnował', true, true)$$, 'status zostaje, dokument z powodem');
+  $$values ('cancelled', 'Klient zrezygnował z naprawy', true, true)$$, 'D37: status zostaje, dokument z powodem dla klienta');
+select ok((select d.snapshot::text not like '%klient zrezygnował%' from documents d
+  where d.order_id = (select b from o) and d.type = 'release'), 'D37: notatka statusu nie trafia do dokumentu');
 
 -- dostęp
 select ok(not has_function_privilege('authenticated', 'private.create_service_order_core(uuid,jsonb)', 'EXECUTE'),

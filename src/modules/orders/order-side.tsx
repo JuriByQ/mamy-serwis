@@ -7,6 +7,7 @@ import { describeDevice } from "@/modules/devices/describe";
 import { DocumentList } from "@/modules/documents/document-list";
 import { IssueButton } from "@/modules/documents/issue-button";
 import { PrintPicker } from "@/modules/documents/print-picker";
+import { CustomerSection } from "@/modules/messages/customer-section";
 import { describeParts } from "@/modules/intake/describe-part";
 import { TechnicianForm } from "./order-forms";
 import type { Order } from "./queries";
@@ -86,6 +87,7 @@ function Documents({ order }: { order: Order }) {
               key={latest("release")?.id}
               logs={order.work_logs}
               points={order.note_points}
+              messages={order.customer_messages}
               report={order.diagnostics[0]}
               previous={latest("release")?.print ?? undefined}
             />
@@ -169,6 +171,14 @@ export async function OrderSide({
             ["Data przyjęcia", received.format(new Date(order.received_at))],
             ["Osoba przyjmująca", order.receiver.name],
           ]}
+        />
+      </Fold>
+      <Fold id="dla-klienta" title="Dla klienta">
+        <CustomerSection
+          orderId={order.id}
+          status={order.status}
+          messages={order.customer_messages}
+          closed={CLOSED.includes(order.status)}
         />
       </Fold>
       <Fold id="dokumenty" title="Dokumenty" open>

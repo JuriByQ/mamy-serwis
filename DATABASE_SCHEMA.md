@@ -8,6 +8,7 @@ Stan po E1b (lokalnie). Źródło prawdy: `supabase/migrations/`.
 |---|---|---|
 | `customers` | klienci | wymagane co najmniej jedno z: imię, nazwisko, telefon, e-mail (D20); `phone_normalized` istnieje razem z `phone`, 3–15 cyfr, **nieunikalny** |
 | `order_note_points` | punkty notatek serwisu przy czynnościach zlecenia (E2a); tylko dopisywanie i jednorazowe wycofanie, klucz idempotencji, audyt `note_point_added`/`note_point_withdrawn` | treść 1–300 znaków, wybrane punkty trafiają do migawki wydruku |
+| `order_customer_messages` | komunikaty dla klienta (E2b): szkic, publikacja, wycofanie; poprawka to nowy wiersz (`corrects_id`), jedna aktywna poprawka naraz; audyt `customer_message_added/published/withdrawn` | treść 1–600 znaków, tylko opublikowane i niewycofane wybiera się na wydruk |
 | `employees` | pracownicy; startowo Wiktor, Łukasz, Kuba, Mateusz; `user_id` wiąże konto (unikalne, opcjonalne) | nazwa unikalna bez względu na wielkość liter, `is_active` zamiast usuwania |
 | `service_orders` | zlecenia | unikalne `order_number` (format `serwis234628/RRRR/MM/00001`) i `idempotency_key`; numer, dane utworzenia i przyjęcia niezmienne; `priority` domyślnie `normal`, `due_date` opcjonalny (D13) |
 | `devices` | urządzenie zlecenia | jedno na zlecenie; `data_policy` wymagane, bez wartości domyślnej; `damage` i `accessories` tylko z listy typu (D14), do tego pola „inne”; brak pola na hasło lub PIN |
@@ -62,6 +63,8 @@ Funkcje zapisujące są `security definer` z pustym `search_path`, sprawdzają `
 | `assign_employee_account(p_employee_id uuid, p_user_id uuid)` | tylko administrator; wiąże konto z aktywnym profilem bez konta, wymaga potwierdzonego adresu, nadaje rolę `employee` kontu bez roli (inne role bez zmian), audyt `account_linked` bez adresu e-mail |
 | `add_note_point(p_order_id uuid, p_activity work_activity, p_body text, p_key uuid)` → `uuid` | punkt notatki do czynności; idempotentny po kluczu; zlecenie zamknięte odrzucone (SD002) |
 | `withdraw_note_point(p_point_id uuid)` | jednorazowe wycofanie punktu notatki (historia nie jest kasowana) |
+| `add_customer_message(p_order_id, p_body, p_corrects_id, p_key)` → `uuid` | szkic lub poprawka; idempotentny po kluczu; zamknięte zlecenie odrzucone (SD002) |
+| `publish_customer_message(p_id)` / `withdraw_customer_message(p_id)` | publikacja (wycofuje poprzednią opublikowaną wersję) i wycofanie z historią |
 | `record_quality_check(p_order_id uuid, p_payload jsonb)` → `order_status` | tylko w `quality_check`; zaliczona daje `ready_for_pickup`, niezaliczona `in_progress` |
 | `release_order(p_order_id uuid, p_payload jsonb)` → id dokumentu | z `ready_for_pickup` zapisuje wydanie i `completed`; z `cancelled` i `uneconomical` zapisuje zwrot bez zmiany statusu (D11); od razu wystawia dokument wydania |
 | `record_diagnostic(p_order_id uuid, p_payload jsonb)` → id raportu | tylko w otwartym zleceniu (D22); korekta wyłącznie ostatniego raportu; nie zmienia statusu |

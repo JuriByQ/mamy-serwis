@@ -35,6 +35,7 @@ const source: TimelineSource = {
     },
   ],
   note_points: [],
+  customer_messages: [],
   quality_checks: [],
   order_releases: null,
   documents: [{ id: "d1", type: "intake", version: 1, created_at: at("12:00:00") }],
@@ -94,6 +95,38 @@ describe("feed", () => {
     expect(feed(withNotes, { filter: "zmiany" }).some((event) => event.kind === "note")).toBe(
       false,
     );
+  });
+
+  it("komunikaty dla klienta: szkic, publikacja i wycofanie to osobne zdarzenia", () => {
+    const withMessages: TimelineSource = {
+      ...source,
+      customer_messages: [
+        {
+          id: "m1",
+          body: "Część w drodze",
+          corrects_id: null,
+          created_at: at("11:10:00"),
+          published_at: at("11:20:00"),
+          withdrawn_at: at("11:30:00"),
+        },
+        {
+          id: "m2",
+          body: "Część dotarła",
+          corrects_id: "m1",
+          created_at: at("11:15:00"),
+          published_at: null,
+          withdrawn_at: null,
+        },
+      ],
+    };
+    const events = feed(withMessages, { filter: "klient", oldestFirst: true });
+    expect(events.map((event) => event.title)).toEqual([
+      "Komunikat dla klienta: szkic",
+      "Komunikat dla klienta: poprawka (szkic)",
+      "Komunikat dla klienta: opublikowano",
+      "Komunikat dla klienta: wycofano",
+    ]);
+    expect(feed(source, { filter: "klient" })).toEqual([]);
   });
 
   it("odrzuca nieznany filtr", () => {

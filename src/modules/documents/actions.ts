@@ -56,12 +56,17 @@ export async function releaseOrder(
   formData: FormData,
 ): Promise<FormResult> {
   await requireStaff();
+  // Zwrot (zlecenie anulowane lub nieopłacalne) wymaga powodu, który przeczyta klient.
+  if (formData.get("returning") === "1" && !String(formData.get("customer_reason") ?? "").trim()) {
+    return { error: "Podaj powód zwrotu dla klienta." };
+  }
   const parsed = releaseSchema.safeParse({
     employee_id: formData.get("employee_id"),
     recipient_name: String(formData.get("recipient_name") ?? ""),
     returned_accessories: formData.getAll("returned_accessories").map(String),
     returned_other: formData.get("returned_other") === "on",
     notes: String(formData.get("notes") ?? ""),
+    customer_reason: String(formData.get("customer_reason") ?? ""),
     print: readPrint(formData),
   });
   if (!parsed.success) return { error: parsed.error.issues[0]!.message };

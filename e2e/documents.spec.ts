@@ -128,8 +128,13 @@ test("T31: zwrot po anulowaniu znika z „Do zwrotu” i ma powód na dokumencie
   const release = page.getByRole("region", { name: "Zwrot sprzętu" });
   await release.getByLabel("Kto wydał").selectOption({ label: "Wiktor" });
   await release.getByRole("button", { name: "Wydaj sprzęt" }).click();
+  await expect(release.getByRole("alert")).toContainText("Podaj powód zwrotu dla klienta.");
+  await release.getByLabel("Powód zwrotu (zobaczy go klient)").fill("Rezygnacja z naprawy");
+  await release.getByRole("button", { name: "Wydaj sprzęt" }).click();
   await page.getByRole("link", { name: "Drukuj dokument wydania" }).click();
-  await expect(page.getByRole("article")).toContainText("klient zrezygnował");
+  // D37: dokument ma powód dla klienta, a nie wewnętrzną notatkę statusu.
+  await expect(page.getByRole("article")).toContainText("Rezygnacja z naprawy");
+  await expect(page.getByRole("article")).not.toContainText("klient zrezygnował");
   await page.goto(`/zlecenia?widok=zwrot&q=${order.number}`);
   await expect(page.getByRole("main")).toContainText("Brak zleceń.");
 });

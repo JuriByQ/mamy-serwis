@@ -4,6 +4,7 @@ export const FEED_FILTERS = {
   diagnozy: "Diagnozy",
   prace: "Prace",
   notatki: "Notatki",
+  klient: "Klient",
   zmiany: "Zmiany",
 } as const;
 export type FeedFilter = keyof typeof FEED_FILTERS;
@@ -20,7 +21,9 @@ const filterOf = (kind: EventKind): FeedFilter =>
       ? "prace"
       : kind === "note"
         ? "notatki"
-        : "zmiany";
+        : kind === "client"
+          ? "klient"
+          : "zmiany";
 
 /** „Przebieg” zlecenia: oś czasu, domyślnie od najnowszego. */
 export function feed(

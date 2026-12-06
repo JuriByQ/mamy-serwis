@@ -459,3 +459,12 @@ Wszystkie: NOT RUN.
 | Filtr „Notatki”, zamknięte zlecenie tylko do odczytu | PASS | E2E `notes.spec.ts` |
 | Zwrot z jedną z dwóch notatek, nowa wersja pamięta wybór, 40 punktów na co najmniej 2 stronach PDF | PASS | E2E `notes.spec.ts`, razem 113 |
 | Porównanie z makietą przy 1280 i 375 px, wydruk A4 na oko | NIE WYKONANO | do obejrzenia przez właściciela |
+
+## Komunikaty dla klienta E2b (lokalnie, 2026-12-06)
+
+| Obszar | Wynik | Dowód |
+| --- | --- | --- |
+| Szkic, publikacja, poprawka, wycofanie, wybór na wydruk, D37, uprawnienia, audyt | PASS | pgTAP `customer-messages.test.sql` (44), razem 424 |
+| Stany i lista komunikatów, zdarzenia „Przebiegu”, `readPrint` | PASS | jednostkowe, razem 250 |
+| Obieg w panelu, filtr „Klient”, wydruk zwrotu z wybranym komunikatem i powodem dla klienta | PASS | E2E `messages.spec.ts`, razem 115 |
+| Oglądowa ocena układu przy 1280 i 375 px | NIE WYKONANO | do obejrzenia przez właściciela |

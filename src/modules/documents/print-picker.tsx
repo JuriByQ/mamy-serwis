@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Report } from "@/modules/diagnostics/results";
+import { publishedMessages, type CustomerMessage } from "@/modules/messages/messages";
 import { activePoints, sameNote, type NotePoint } from "@/modules/notes/points";
 import {
   ACTIVITIES,
@@ -151,12 +152,15 @@ function Notes({ points, previous }: { points: NotePoint[]; previous?: PrintChoi
 export function PrintPicker({
   logs,
   points = [],
+  messages = [],
   report,
   previous,
 }: {
   logs: WorkLog[];
   /** Punkty notatek zlecenia. */
   points?: NotePoint[];
+  /** Komunikaty dla klienta zlecenia; wybrać można tylko opublikowane. */
+  messages?: CustomerMessage[];
   /** Ostatni raport diagnostyczny. */
   report: Report | undefined;
   /** Wybór z poprzedniej wersji dokumentu. */
@@ -188,6 +192,23 @@ export function PrintPicker({
         </ul>
       )}
       <Notes points={points} previous={previous} />
+      {publishedMessages(messages).length > 0 && (
+        <div>
+          <p className="text-sm">Komunikaty dla klienta</p>
+          {publishedMessages(messages).map((message) => (
+            <label key={message.id} className={check}>
+              <input
+                type="checkbox"
+                className="size-5 shrink-0"
+                name="print_messages"
+                value={message.id}
+                defaultChecked={previous?.messages?.includes(message.id)}
+              />
+              <span className="break-words">{message.body}</span>
+            </label>
+          ))}
+        </div>
+      )}
       {report && available.length > 0 && (
         <div>
           <p className="text-sm">Z ostatniego raportu diagnostycznego</p>

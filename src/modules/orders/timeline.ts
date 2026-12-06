@@ -1,6 +1,7 @@
 import type { Report } from "@/modules/diagnostics/results";
 import { RESULTS } from "@/modules/diagnostics/results";
 import { DOCUMENT_TITLES, type DocumentType } from "@/modules/documents/describe";
+import type { CustomerMessage } from "@/modules/messages/messages";
 import { activePoints, type NotePoint } from "@/modules/notes/points";
 import { ACTIVITIES, formatMinutes, type WorkLog } from "@/modules/work-logs/activities";
 import { STATUS_LABELS, type OrderStatus } from "./status";
@@ -30,6 +31,7 @@ export type TimelineSource = {
   >[];
   work_logs: WorkLog[];
   note_points: NotePoint[];
+  customer_messages: CustomerMessage[];
   quality_checks: {
     id: string;
     passed: boolean;
@@ -57,7 +59,8 @@ const RANK = {
   diagnosis: 5,
   work: 6,
   note: 7,
-  document: 8,
+  client: 8,
+  document: 9,
 } as const;
 
 export type EventKind = keyof typeof RANK;
@@ -141,6 +144,30 @@ export function timeline(order: TimelineSource): TimelineEvent[] {
     if (!point.withdrawn_at) continue;
     const title = `Wycofano punkt notatki: ${ACTIVITIES[point.activity]}`;
     add("note", `withdrawn-${point.id}`, point.withdrawn_at, title, point.body);
+  }
+
+  // Komunikaty dla klienta: osobne zdarzenia szkicu, publikacji i wycofania każdej wersji.
+  for (const message of order.customer_messages) {
+    const draft = message.corrects_id ? "poprawka (szkic)" : "szkic";
+    add("client", message.id, message.created_at, `Komunikat dla klienta: ${draft}`, message.body);
+    if (message.published_at) {
+      add(
+        "client",
+        `${message.id}-published`,
+        message.published_at,
+        "Komunikat dla klienta: opublikowano",
+        message.body,
+      );
+    }
+    if (message.withdrawn_at) {
+      add(
+        "client",
+        `${message.id}-withdrawn`,
+        message.withdrawn_at,
+        "Komunikat dla klienta: wycofano",
+        message.body,
+      );
+    }
   }
 
   for (const check of order.quality_checks) {

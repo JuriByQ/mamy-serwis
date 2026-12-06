@@ -55,6 +55,7 @@ function Form({
     <ReleaseForm
       orderId={order.id}
       title={returning ? "Zwrot sprzętu" : "Wydanie sprzętu"}
+      returning={returning}
       employees={employees}
       recipient={fullName(order.customers)}
       accessories={ACCESSORIES[order.devices.type].filter((item) =>
@@ -65,6 +66,7 @@ function Form({
         <PrintPicker
           logs={order.work_logs}
           points={order.note_points}
+          messages={order.customer_messages}
           report={order.diagnostics[0]}
         />
       }

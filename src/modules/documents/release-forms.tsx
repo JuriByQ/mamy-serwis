@@ -92,6 +92,7 @@ export function ReleaseForm({
   picker,
   orderId,
   title,
+  returning,
   employees,
   recipient,
   accessories,
@@ -99,6 +100,8 @@ export function ReleaseForm({
 }: {
   orderId: string;
   title: string;
+  /** Zwrot po anulowaniu lub uznaniu naprawy za nieopłacalną. */
+  returning: boolean;
   employees: Person[];
   recipient: string;
   accessories: { code: string; label: string }[];
@@ -141,6 +144,21 @@ export function ReleaseForm({
             </label>
           )}
         </fieldset>
+        {returning && (
+          <label className={label}>
+            Powód zwrotu (zobaczy go klient)
+            <textarea
+              className={cn(field, "py-2")}
+              name="customer_reason"
+              rows={2}
+              maxLength={300}
+            />
+            <input type="hidden" name="returning" value="1" />
+            <span className="text-muted-foreground block text-sm font-normal">
+              To nie jest wewnętrzna notatka o zmianie statusu. Wpisz tekst dla klienta.
+            </span>
+          </label>
+        )}
         <Notes />
         {picker}
         <p className="text-muted-foreground text-sm">
