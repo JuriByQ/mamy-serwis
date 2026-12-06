@@ -469,3 +469,11 @@ Każdą sprawę sprawdziłem względem obecnego projektu, zamiast wdrażać ją,
 - **Do odbioru P0.14 brakuje (po stronie właściciela):** kopia chmury z odtworzeniem (T29, hasło bazy), zgoda na wdrożenie 14 migracji (`scripts/cloud-db-push.sh`), potem scalenie PR #4 (merge uruchamia wdrożenie kodu wymagającego tych migracji), D8 (treść), okres przechowywania z D17, wartości limitów SLA, porównanie z makietą i wydruk A4.
 - **Błąd własny w trakcie:** pierwsza kopia testowa poszła do bazy innego projektu (port 54322 to lokalna baza YoFit, mamy-serwis ma 55322). Tylko odczyt, nic w niej nie zmieniono, a kopia (w katalogu roboczym) została od razu usunięta. Powtórzone na właściwej bazie.
 - **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita.
+
+## 2026-12-06: kopia chmury i T29 (chmura Development)
+
+- **Kopia:** `scripts/cloud-backup.sh` (tylko odczyt chmury, hasło bazy wpisał właściciel po jego zresetowaniu) zapisała kopię w `~/ServiceDesk-kopie/ggtgmkumhxteorjnngia-2026-12-06-201704` (poza repozytorium).
+- **Odtworzenie:** za pierwszym razem nie przeszło z dwóch powodów po stronie platformy, nie kopii: zrzut z chmury zawiera wskazówki `SET (pg_attver=…)`, których zwykły Postgres nie zna (153 linie), a auth w chmurze jest o wersję nowszy od lokalnego stosu (dodatkowa kolumna w pustej tabeli `auth.custom_oauth_providers`). `scripts/db-restore-check.sh` pomija teraz dokładnie te linie `pg_attver` i puste bloki COPY; niczego innego.
+- **Wynik T29 (chmura): PASS**, 30 pozycji zgodnych, niespójności 0.
+- **Zmiana hasła bazy:** hasło bazy projektu zostało zresetowane przez właściciela; aplikacja go nie używa (klucze API), więc bez wpływu na Vercel.
+- **Dalej:** wdrożenie 14 migracji (`scripts/cloud-db-push.sh`, plan bez zmian, potem `TAK`), po zgodzie właściciela.

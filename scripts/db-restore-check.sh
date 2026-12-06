@@ -32,9 +32,17 @@ echo "Odtwarzam kopię…"
 # roles.sql to ustawienia ról platformy Supabase, które nowy projekt ma sam; aplikacja nie
 # tworzy własnych ról, więc nie jest tu odtwarzany.
 {
-  cat "$REPO/scripts/db-restore-prepare.sql" "$DIR/schema.sql" "$DIR/history_schema.sql"
+  # Zrzut z chmury zawiera wskazówki platformy (`ALTER COLUMN … SET (pg_attver=…)`), których
+  # zwykły Postgres nie zna. To nie jest schemat ani dane, więc te linie pomijamy; nic innego nie.
+  cat "$REPO/scripts/db-restore-prepare.sql" "$DIR/schema.sql" "$DIR/history_schema.sql" |
+    grep -Ev '^ALTER TABLE ONLY .* ALTER COLUMN .* SET \(pg_attver=[0-9]+\);$'
   echo 'set session_replication_role = replica;'
-  cat "$DIR/data.sql" "$DIR/history_data.sql"
+  # Puste bloki COPY pomijamy: chmura bywa o wersję nowsza niż lokalny stos i ma dodatkowe kolumny
+  # w pustych tabelach platformy (np. auth), których lokalny schemat jeszcze nie zna.
+  cat "$DIR/data.sql" "$DIR/history_data.sql" | awk '
+    held != "" { if ($0 == "\\.") { held = ""; next } print held; held = "" }
+    /^COPY .* FROM stdin;$/ { held = $0; next }
+    { print }'
 } | run --single-transaction >/dev/null
 
 run -At <"$REPO/scripts/db-state.sql" >"$WORK/state.txt"

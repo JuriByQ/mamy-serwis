@@ -14,7 +14,7 @@
 | Paczka przeglądarki | PASS | bez kluczy serwisowych (44 pliki) |
 | Lint, typy, format, build | PASS | bez uwag |
 | T29 kopia i odtworzenie, baza lokalna | PASS | 39 pozycji zgodnych, niespójności 0 |
-| T29 kopia i odtworzenie, baza w chmurze | NOT RUN | hasło bazy wpisuje właściciel |
+| T29 kopia i odtworzenie, baza w chmurze | PASS | 2026-12-06: kopia projektu `ggtgmkumhxteorjnngia` (1 klient, 2 zlecenia, 3 dokumenty) odtworzona w jednorazowej bazie, 30 pozycji zgodnych, niespójności 0, RLS i uprawnienia anon bez uwag |
 | T28 wdrożenie migracji w chmurze | NOT RUN | w chmurze brakuje 14 migracji; wdrożenie po kopii i zgodzie |
 | Przegląd wizualny, makieta, wydruk A4 | NOT RUN | po stronie właściciela |
 
