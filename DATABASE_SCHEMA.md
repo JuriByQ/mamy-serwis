@@ -1,6 +1,6 @@
 # Schemat bazy
 
-Stan po E1b (lokalnie). Źródło prawdy: `supabase/migrations/`.
+Stan po E9 (25 migracji, lokalnie i w chmurze). Źródło prawdy: `supabase/migrations/`.
 
 ## Tabele
 
