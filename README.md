@@ -8,6 +8,8 @@ Prywatna aplikacja do zarządzania zleceniami serwisowymi. Interfejs po polsku, 
 
 **Przebudowa interfejsu U1:** cztery pozycje menu (Dziś, Zlecenia, Klienci, Ustawienia) i „+ Nowe zlecenie”, na telefonie pasek na dole. W „Zleceniach” widoki (np. Po terminie, Bez technika, Diagnostyka) i tryby Lista, Według techników, Aktywność.
 
+**Przebudowa interfejsu U2:** ekran zlecenia bez zakładek: pasek etapów, usterka z jednym głównym przyciskiem, „+ Dodaj wpis” i „•••”, „Przebieg” z filtrami, z boku stoper i zwijane sekcje; na telefonie dolny pasek działań. Stare adresy zakładek przekierowują.
+
 ## Wymagania
 
 Node.js 22.12 lub nowszy, npm, Docker i Supabase CLI.

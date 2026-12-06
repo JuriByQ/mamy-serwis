@@ -10,11 +10,13 @@ const KINDS = [
   ["diagnoza", "Diagnoza"],
 ] as const;
 
-export function AddEntry({ orderId, label = "+ Dodaj wpis" }: { orderId: string; label?: string }) {
+/** Na telefonie napis jest krótszy, bo przycisk stoi w dolnym pasku. */
+export function AddEntry({ orderId }: { orderId: string }) {
   return (
     <Menu.Root>
       <Menu.Trigger className={buttonVariants({ variant: "outline", className: "min-h-11" })}>
-        {label}
+        <span className="max-md:hidden">+ Dodaj wpis</span>
+        <span className="md:hidden">+ Wpis</span>
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Positioner sideOffset={6} align="start" className="z-50">

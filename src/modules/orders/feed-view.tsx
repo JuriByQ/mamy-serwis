@@ -1,12 +1,19 @@
 import Link from "next/link";
+import { cn } from "@/lib/utils";
 import { describeReport } from "@/modules/diagnostics/results";
-import { formatMoment } from "@/modules/documents/describe";
 import { currentLogs } from "@/modules/work-logs/activities";
-import { AddEntry } from "./add-entry";
 import { feed, FEED_FILTERS, type FeedFilter } from "./feed";
+import { feedMoment } from "./feed-moment";
 import type { Order } from "./queries";
 import { CLOSED } from "./status";
-import type { TimelineEvent } from "./timeline";
+import type { EventKind, TimelineEvent } from "./timeline";
+
+const DOTS: Partial<Record<EventKind, string>> = {
+  diagnosis: "bg-tone-amber-foreground",
+  work: "bg-primary",
+  quality: "bg-tone-green-foreground",
+  release: "bg-tone-green-foreground",
+};
 
 function Event({
   order,
@@ -30,44 +37,57 @@ function Event({
   const form = report ? "diagnoza" : "praca";
 
   return (
-    <li className="space-y-1 border-t py-3 text-sm break-words first:border-t-0">
-      <span className="text-muted-foreground block text-[12.5px]">{formatMoment(event.at)}</span>
-      {event.kind === "document" ? (
-        <Link
-          href={`/dokumenty/${event.sourceId}`}
-          className="inline-flex min-h-11 items-center underline"
-        >
-          {event.title}
-        </Link>
-      ) : (
-        <p className="font-medium">{event.title}</p>
-      )}
-      {entry?.corrects_id && (
-        <p>{report ? "Korekta poprzedniego raportu" : "Korekta wcześniejszego wpisu"}</p>
-      )}
-      {entry && list.some((item) => item.corrects_id === entry.id) && (
-        <p className="text-muted-foreground">Poprawiony nowszym wpisem</p>
-      )}
-      {report ? (
-        <dl className="space-y-1">
-          {describeReport(report).map(([label, value]) => (
-            <div key={label}>
-              <dt className="text-muted-foreground">{label}</dt>
-              <dd className="whitespace-pre-wrap">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : (
-        event.detail && <p className="text-muted-foreground whitespace-pre-wrap">{event.detail}</p>
-      )}
-      {entry && correctable.has(entry.id) && (
-        <Link
-          href={`/zlecenia/${order.id}?formularz=${form}&popraw=${entry.id}#formularz`}
-          className="inline-flex min-h-11 items-center underline"
-        >
-          Popraw
-        </Link>
-      )}
+    <li className="grid grid-cols-[8px_minmax(0,1fr)] gap-x-3 border-t py-3 text-sm break-words sm:grid-cols-[96px_8px_minmax(0,1fr)]">
+      <span className="text-muted-foreground text-[12.5px] max-sm:col-start-2 max-sm:row-start-2">
+        {feedMoment(event.at)}
+      </span>
+      <span
+        aria-hidden
+        className={cn(
+          "mt-1.5 size-2 rounded-full max-sm:col-start-1 max-sm:row-start-1",
+          DOTS[event.kind] ?? "bg-border",
+        )}
+      />
+      <div className="min-w-0 space-y-1 max-sm:col-start-2 max-sm:row-start-1">
+        {event.kind === "document" ? (
+          <Link
+            href={`/dokumenty/${event.sourceId}`}
+            className="text-primary underline pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
+          >
+            {event.title}
+          </Link>
+        ) : (
+          <p className="font-medium">{event.title}</p>
+        )}
+        {entry?.corrects_id && (
+          <p>{report ? "Korekta poprzedniego raportu" : "Korekta wcześniejszego wpisu"}</p>
+        )}
+        {entry && list.some((item) => item.corrects_id === entry.id) && (
+          <p className="text-muted-foreground">Poprawiony nowszym wpisem</p>
+        )}
+        {report ? (
+          <dl className="space-y-1">
+            {describeReport(report).map(([label, value]) => (
+              <div key={label}>
+                <dt className="text-muted-foreground">{label}</dt>
+                <dd className="whitespace-pre-wrap">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          event.detail && (
+            <p className="text-muted-foreground whitespace-pre-wrap">{event.detail}</p>
+          )
+        )}
+        {entry && correctable.has(entry.id) && (
+          <Link
+            href={`/zlecenia/${order.id}?formularz=${form}&popraw=${entry.id}#formularz`}
+            className="text-primary inline-block underline pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
+          >
+            Popraw
+          </Link>
+        )}
+      </div>
     </li>
   );
 }
@@ -102,38 +122,37 @@ export function Feed({
   ];
 
   return (
-    <section aria-labelledby="feed" className="space-y-2">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="feed" className="text-muted-foreground text-[13px] font-semibold">
+    <section aria-labelledby="feed" className="sd-card space-y-2 !pb-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <h2 id="feed" className="font-semibold">
           Przebieg
         </h2>
-        {open && <AddEntry orderId={order.id} />}
-      </div>
-      <nav aria-label="Filtr przebiegu" className="flex flex-wrap gap-1.5">
-        {filters.map(([key, label]) => (
+        <nav aria-label="Filtr przebiegu" className="flex flex-wrap gap-1.5">
+          {filters.map(([key, label]) => (
+            <Link
+              key={label}
+              href={href(key, oldestFirst)}
+              scroll={false}
+              aria-current={key === filter ? "true" : undefined}
+              className="sd-chip"
+            >
+              {label}
+            </Link>
+          ))}
           <Link
-            key={label}
-            href={href(key, oldestFirst)}
+            href={href(filter, !oldestFirst)}
             scroll={false}
-            aria-current={key === filter ? "true" : undefined}
+            aria-current={oldestFirst ? "true" : undefined}
             className="sd-chip"
           >
-            {label}
+            Od najstarszego
           </Link>
-        ))}
-        <Link
-          href={href(filter, !oldestFirst)}
-          scroll={false}
-          aria-current={oldestFirst ? "true" : undefined}
-          className="sd-chip sm:ml-auto"
-        >
-          Od najstarszego
-        </Link>
-      </nav>
+        </nav>
+      </div>
       {events.length === 0 ? (
-        <p className="text-muted-foreground text-sm">Nie ma jeszcze takich wpisów.</p>
+        <p className="text-muted-foreground border-t py-3 text-sm">Nie ma jeszcze takich wpisów.</p>
       ) : (
-        <ol className="sd-card !py-1">
+        <ol>
           {events.map((event) => (
             <Event key={event.key} order={order} event={event} correctable={correctable} />
           ))}

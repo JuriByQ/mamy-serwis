@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cn } from "@/lib/utils";
 import { Details } from "@/components/details";
 import { countOrdersByCustomer } from "@/modules/customers/queries";
 import { displayName } from "@/modules/customers/display-name";
@@ -17,7 +18,7 @@ const received = new Intl.DateTimeFormat("pl-PL", {
   timeZone: "Europe/Warsaw",
 });
 
-/** Zwijana karta; nazwa karty jest też nazwą grupy dla czytników. */
+/** Zwijana sekcja; jej nazwa jest też nazwą grupy dla czytników. */
 function Fold({
   id,
   title,
@@ -30,16 +31,28 @@ function Fold({
   children: React.ReactNode;
 }) {
   return (
-    <details id={id} open={open} aria-label={title} className="sd-card !py-1.5">
-      <summary className="flex min-h-11 cursor-pointer items-center font-semibold">{title}</summary>
+    <details id={id} open={open} aria-label={title} className="group scroll-mt-4">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-semibold">
+        <span aria-hidden className="text-muted-foreground group-open:rotate-90">
+          ▸
+        </span>
+        {title}
+      </summary>
       <div className="space-y-3 pb-3 text-sm">{children}</div>
     </details>
   );
 }
 
-function Rows({ rows }: { rows: [string, string][] }) {
+function Rows({ rows, spread }: { rows: [string, string][]; spread?: boolean }) {
   return (
-    <dl className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] gap-x-3 gap-y-1">
+    <dl
+      className={cn(
+        "grid gap-x-3 gap-y-1",
+        spread
+          ? "grid-cols-[auto_minmax(0,1fr)] text-sm [&_dd]:text-right [&_dd]:font-medium"
+          : "grid-cols-[minmax(0,9rem)_minmax(0,1fr)]",
+      )}
+    >
       {rows.map(([label, value], index) => (
         <div key={`${label}-${index}`} className="contents">
           <dt className="text-muted-foreground break-words">{label}</dt>
@@ -100,8 +113,8 @@ export async function OrderSide({
   ]);
 
   return (
-    <div className="space-y-3">
-      <section aria-label="Zlecenie" className="sd-card space-y-3">
+    <div className="sd-card divide-y !py-1">
+      <section aria-label="Zlecenie" className="space-y-3 py-3">
         <p data-testid="order-technician" className="font-semibold">
           Technik: {order.technician?.name ?? "brak"}
         </p>
@@ -117,6 +130,7 @@ export async function OrderSide({
           />
         )}
         <Rows
+          spread
           rows={[
             ["Termin", order.due_date ? formatDay(order.due_date) : "bez terminu"],
             ["Priorytet", priorityLabel(order.priority)],

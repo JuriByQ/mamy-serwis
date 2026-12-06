@@ -315,3 +315,12 @@
 - **Problemy:** zielony z makiety miał za mały kontrast i został przyciemniony; porównanie z makietą wykryło cztery błędy wyglądu, poprawione.
 - **Pozostałe zadania:** U2, U3, niezależny przegląd; push i pull request za zgodą właściciela.
 - **Stan git:** commity lokalne na `feature/u1-nawigacja`.
+
+## 2026-12-06: przebudowa interfejsu U2, ekran zlecenia (lokalnie)
+
+- **Zakres:** pasek etapów i działania zależne od statusu, okno zmiany statusu, „Przebieg” zamiast zakładek, karta boczna, zwarty stoper, powrót do tej samej listy, dolny pasek na telefonie.
+- **Zmienione pliki:** `src/modules/orders/**`, `src/modules/work-logs/**`, `src/app/(app)/**`, `src/components/**`, `src/lib/navigation.ts`, testy, dokumentacja. Bez migracji.
+- **Testy:** patrz `TEST_REPORT.md`.
+- **Problemy:** przyciski w ramkach budowane bez `cn` traciły ramkę (poprawione w `button.tsx`); porównanie z makietą wykryło kilka różnic wyglądu, poprawione.
+- **Pozostałe zadania:** U3, niezależny przegląd; push i pull request za zgodą właściciela.
+- **Stan git:** commity lokalne na `feature/u2-zlecenie`.

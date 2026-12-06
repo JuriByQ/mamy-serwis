@@ -44,6 +44,11 @@ test("T19, T20: raporty, korekta i skrót do kontroli jakości", async ({ page }
 
   await addReport(page, "Możliwa naprawa", "zimny lut");
   await expect(reports(page)).toHaveCount(1);
+  // Kropka diagnozy w „Przebiegu” jest bursztynowa, jak w makiecie.
+  await expect(reports(page).first().locator("[aria-hidden]").first()).toHaveCSS(
+    "background-color",
+    "rgb(150, 97, 10)",
+  );
 
   await reports(page).first().getByRole("link", { name: "Popraw" }).click();
   await expect(form(page).getByLabel("To korekta ostatniego raportu")).toBeChecked();

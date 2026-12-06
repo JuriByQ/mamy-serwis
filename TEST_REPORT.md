@@ -1,5 +1,20 @@
 # Raport testów
 
+## U2 ekran zlecenia (lokalnie), 2026-12-06, gałąź `feature/u2-zlecenie`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| TypeScript, lint, format, build | PASS | kod 0 |
+| Unit | PASS | 211/211 |
+| Testy bazy (pgTAP) | PASS | 234/234 |
+| Integracyjne | PASS | 45/45 |
+| E2E | PASS | 87/87; ostrzeżenia `@supabase/ssr` o ciasteczku pochodzą z testu, który celowo je psuje |
+| `npm audit` | PASS | 0 podatności |
+| Paczka przeglądarki bez kluczy serwisowych | PASS | 40 plików |
+| Porównanie z makietą, 1280×800 i 375×812: przyjęte, w diagnostyce, w realizacji, kontrola, gotowe, wydane, anulowane | PASS po poprawkach | zrzuty (obejrzane: w realizacji, kontrola, wydane, anulowane, gotowe na telefonie); poprawione: brak ramek przycisków, niewidoczne strzałki zwijanych sekcji, „+ Dodaj wpis” pod usterką, „Przebieg” w jednej karcie z datą i kropką, sekcje boczne w jednej karcie |
+| Zlecenie od przyjęcia do wydania samą klawiaturą | PASS | skrypt Playwright, tylko klawisze, do statusu „Wydane klientowi” |
+| Prawdziwy telefon, CI na GitHubie, chmura | NOT RUN | bez pusha |
+
 ## U1 przebudowa interfejsu (lokalnie), 2026-12-06, gałąź `feature/u1-nawigacja`
 
 | Sprawdzenie | Wynik | Dowód |

@@ -223,3 +223,29 @@ test("telefon: pasek akcji na dole, a długie teksty nie rozpychają ekranu", as
   await expect(bar.getByRole("button", { name: "+ Wpis" })).toBeHidden();
   await expect(main.getByRole("button", { name: "Pokaż całość" })).toBeHidden();
 });
+
+test("jak w makiecie: akcje pod usterką, ramki przycisków i widoczne zwijanie", async ({
+  page,
+}) => {
+  const order = await newOrder(page);
+  const main = page.getByRole("main");
+  const print = main.getByRole("link", { name: "Drukuj potwierdzenie przyjęcia" });
+  await expect(print).toBeVisible();
+  await page.goto(order.url);
+  await expect(page.getByTestId("order-status")).toBeVisible();
+  await expect(print).toHaveCount(0);
+
+  const actions = page.getByTestId("order-actions");
+  await expect(actions.getByRole("button", { name: "+ Dodaj wpis" })).toBeVisible();
+  const feed = page.getByRole("region", { name: "Przebieg" });
+  await expect(feed.getByRole("button", { name: "+ Dodaj wpis" })).toHaveCount(0);
+
+  for (const name of ["+ Dodaj wpis", "Więcej działań"]) {
+    await expect(actions.getByRole("button", { name })).not.toHaveCSS(
+      "border-top-color",
+      "rgba(0, 0, 0, 0)",
+    );
+  }
+  await expect(side(page, "Klient").locator("summary")).toContainText("▸");
+  await expect(feed.getByRole("listitem").first()).toContainText(/dziś \d{2}:\d{2}/);
+});

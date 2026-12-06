@@ -46,15 +46,21 @@ export default async function OrderPage({
   const noFault = order.diagnostics[0]?.result === "no_fault_found";
   const hint = order.status === "diagnostics" && noFault ? undefined : HINTS[order.status];
   const form = visibleForm(query.formularz, order.status, released);
+  const intake = latest(order, "intake");
 
   return (
     <section className="max-w-[1008px] space-y-4">
       {query.zapisano && (
-        <div className="space-y-2">
-          <p role="status" className="sd-card text-sm">
-            Zlecenie zapisane.
-          </p>
-          {!latest(order, "intake") && (
+        <div className="sd-card flex flex-wrap items-center justify-between gap-3 text-sm">
+          <p role="status">Zlecenie zapisane.</p>
+          {intake ? (
+            <Link
+              href={`/dokumenty/${intake.id}`}
+              className={buttonVariants({ variant: "outline", className: "min-h-11" })}
+            >
+              Drukuj potwierdzenie przyjęcia
+            </Link>
+          ) : (
             <IssueButton orderId={order.id} type="intake">
               Wystaw potwierdzenie przyjęcia
             </IssueButton>
@@ -79,14 +85,6 @@ export default async function OrderPage({
               releaseDocumentId={latest(order, "release")?.id}
             />
             {hint && <p className="text-muted-foreground text-sm">{hint}</p>}
-            {latest(order, "intake") && (
-              <Link
-                href={`/dokumenty/${latest(order, "intake")!.id}`}
-                className={buttonVariants({ variant: "outline", className: "min-h-11" })}
-              >
-                Drukuj potwierdzenie przyjęcia
-              </Link>
-            )}
           </section>
           {form && (
             <EntryPanel

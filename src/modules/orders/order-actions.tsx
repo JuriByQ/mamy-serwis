@@ -68,11 +68,11 @@ export function OrderActions({
         </Link>
       )}
       {!CLOSED.includes(status) && (
-        <div className="flex flex-1 gap-2 *:flex-1 md:hidden">
-          <AddEntry orderId={orderId} label="+ Wpis" />
+        <div className="flex gap-2 max-md:flex-1 max-md:*:flex-1">
+          <AddEntry orderId={orderId} />
           <a
             href="#stoper"
-            className={buttonVariants({ variant: "outline", className: "min-h-11" })}
+            className={buttonVariants({ variant: "outline", className: "min-h-11 md:hidden" })}
           >
             Stoper
           </a>

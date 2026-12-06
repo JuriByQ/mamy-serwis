@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { feed, FEED_FILTERS, readFeedFilter } from "@/modules/orders/feed";
+import { feedMoment } from "@/modules/orders/feed-moment";
 import { timeline, type TimelineSource } from "@/modules/orders/timeline";
 
 const at = (time: string) => `2026-12-05T${time}+00:00`;
@@ -64,5 +65,19 @@ describe("feed", () => {
     expect(readFeedFilter("x")).toBeUndefined();
     expect(readFeedFilter("toString")).toBeUndefined();
     expect(readFeedFilter(["prace"])).toBeUndefined();
+  });
+});
+
+describe("feedMoment", () => {
+  const now = new Date("2026-12-06T10:00:00Z");
+
+  it("dla dzisiejszego dnia w Warszawie pisze „dziś” i godzinę", () => {
+    expect(feedMoment("2026-12-06T11:10:00Z", now)).toBe("dziś 12:10");
+    expect(feedMoment("2026-12-05T23:30:00Z", now)).toBe("dziś 00:30");
+  });
+
+  it("starsze dni mają datę, a inny rok także rok", () => {
+    expect(feedMoment("2026-12-05T15:40:00Z", now)).toBe("5 gru 16:40");
+    expect(feedMoment("2025-12-05T15:40:00Z", now)).toBe("5 gru 2025 16:40");
   });
 });
