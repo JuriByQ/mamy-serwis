@@ -112,7 +112,7 @@ select set_sla_limit('normal', 50);
 select is((select sla_breached from order_times where order_id = (select a from o)), false,
   '44 h przy limicie 50 h to w normie');
 reset role;
-select is((select count(*)::int from audit_logs where 'sla_limit_changed' = any (events) and created_at >= now() - interval '1 minute'), 2,
+select is((select count(*)::int from audit_logs where 'sla_limit_changed' = any (events) and created_at >= now()), 2,
   'zmiany limitów w audycie');
 select is((select count(*)::int from audit_logs where 'sla_paused' = any (events)
   and entity_id in (select id::text from order_sla_pauses where order_id in (select a from o union select b from o))), 3,

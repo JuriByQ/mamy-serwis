@@ -457,3 +457,15 @@ Każdą sprawę sprawdziłem względem obecnego projektu, zamiast wdrażać ją,
 - **Testy:** jednostkowe 289 (5 nowych), integracyjne 61 (anonim bez dostępu, konto bez roli bez liczb), baza 581 (nowy plik: 20), E2E 126 (nowy spec statystyk, pracownik widzi ekran w specu ról), lint, format, build, paczka bez uwag.
 - **Pozostałe zadania:** E9 (testy końcowe i P0.14), przegląd wizualny ekranu, migracje w chmurze po kopii i zgodzie.
 - **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita.
+
+## 2026-12-06: E9 testy końcowe (lokalnie)
+
+- **Zakres:** pełny przebieg na bazie odtworzonej od zera (`supabase db reset`: wszystkie 25 migracji stosuje się czysto), konta testowe, pgTAP, jednostkowe, integracyjne, E2E na buildzie produkcyjnym, `npm audit`, lint schematu, przegląd strukturalny bezpieczeństwa, kopia i odtworzenie lokalne (T29).
+- **Nowy strażnik:** `supabase/tests/structure-security.test.sql` (6 asercji): każda tabela w `public` ma RLS, anon bez uprawnień do tabel i funkcji, każda funkcja `security definer` ma ustalony `search_path`, każdy widok jest `security_invoker`, anon bez dostępu do `private`. Każda przyszła migracja łamiąca te zasady zatrzyma testy.
+- **Poprawka kruchego testu:** `sla.test.sql` liczył zdarzenia audytu z ostatniej minuty w całej bazie, więc zatwierdzone zmiany limitów z E2E zaburzały wynik; teraz liczy tylko zdarzenia własnej transakcji.
+- **Wynik lokalny:** pgTAP 587, jednostkowe 289, integracyjne 61, E2E 126, `npm audit --omit=dev`: 0 podatności, lint schematu: tylko ostrzeżenia o niejawnych rzutowaniach literałów (istniejące funkcje `print_selection` i `record_quality_check`, bez skutku).
+- **T29 lokalnie:** kopia i odtworzenie w jednorazowym stosie: 39 pozycji zgodnych, niespójności 0, tabele bez RLS 0, uprawnienia anon 0.
+- **Chmura (Development `ggtgmkumhxteorjnngia`):** ma 11 migracji (do `audit_history`); brakuje 14: `audit_values`, `roles`, `order_note_points`, `note_print`, `account_approval`, `customer_messages`, `customer_messages_corrections`, `templates`, `order_deletion`, `release_performer`, `customer_anonymization`, `sla`, `timer_sessions`, `statistics`. Nic tam nie zmieniono.
+- **Do odbioru P0.14 brakuje (po stronie właściciela):** kopia chmury z odtworzeniem (T29, hasło bazy), zgoda na wdrożenie 14 migracji (`scripts/cloud-db-push.sh`), potem scalenie PR #4 (merge uruchamia wdrożenie kodu wymagającego tych migracji), D8 (treść), okres przechowywania z D17, wartości limitów SLA, porównanie z makietą i wydruk A4.
+- **Błąd własny w trakcie:** pierwsza kopia testowa poszła do bazy innego projektu (port 54322 to lokalna baza YoFit, mamy-serwis ma 55322). Tylko odczyt, nic w niej nie zmieniono, a kopia (w katalogu roboczym) została od razu usunięta. Powtórzone na właściwej bazie.
+- **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita.

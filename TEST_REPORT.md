@@ -1,5 +1,23 @@
 # Raport testów
 
+## E9 testy końcowe (lokalnie), 2026-12-06, gałąź `feature/e2-notes`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| Migracje od zera (`supabase db reset`) | PASS | 25 migracji stosuje się czysto |
+| Testy bazy (pgTAP) | PASS | 587/587, w tym nowy strażnik strukturalny (RLS, anon, search_path, widoki, schemat private) |
+| Unit | PASS | 289/289 |
+| Integracyjne | PASS | 61/61 na świeżej bazie |
+| E2E (build produkcyjny) | PASS | 126/126 na świeżej bazie |
+| Zależności (`npm audit --omit=dev`) | PASS | 0 podatności |
+| Lint schematu (`supabase db lint`) | PASS z uwagami | tylko ostrzeżenia o niejawnych rzutowaniach literałów w dwóch starszych funkcjach |
+| Paczka przeglądarki | PASS | bez kluczy serwisowych (44 pliki) |
+| Lint, typy, format, build | PASS | bez uwag |
+| T29 kopia i odtworzenie, baza lokalna | PASS | 39 pozycji zgodnych, niespójności 0 |
+| T29 kopia i odtworzenie, baza w chmurze | NOT RUN | hasło bazy wpisuje właściciel |
+| T28 wdrożenie migracji w chmurze | NOT RUN | w chmurze brakuje 14 migracji; wdrożenie po kopii i zgodzie |
+| Przegląd wizualny, makieta, wydruk A4 | NOT RUN | po stronie właściciela |
+
 ## E8 statystyki (lokalnie), 2026-12-06, gałąź `feature/e2-notes`
 
 | Sprawdzenie | Wynik | Dowód |
