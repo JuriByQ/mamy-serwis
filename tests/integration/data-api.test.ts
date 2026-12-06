@@ -18,6 +18,7 @@ const TABLES = [
   "order_parts",
   "quality_checks",
   "order_releases",
+  "customer_history",
 ];
 
 describe("Data API", () => {

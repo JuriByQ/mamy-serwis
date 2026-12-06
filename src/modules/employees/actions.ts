@@ -71,3 +71,35 @@ export async function updateEmployee(
   revalidatePath("/ustawienia");
   return { name: data.name };
 }
+
+export type AccountState = { error?: string; done?: string };
+
+const emailSchema = z.union([z.literal(""), z.email("Podaj poprawny adres e-mail.")]);
+
+/** Wiąże konto (po adresie e-mail) z profilem pracownika; pusty adres odłącza konto. */
+export async function linkEmployeeAccount(
+  id: string,
+  _previous: AccountState,
+  formData: FormData,
+): Promise<AccountState> {
+  await requireAdmin();
+  const parsed = z
+    .object({ id: z.guid(), email: emailSchema })
+    .safeParse({ id, email: String(formData.get("email") ?? "").trim() });
+  if (!parsed.success) return { error: parsed.error.issues[0]!.message };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("link_employee_account", {
+    p_employee_id: parsed.data.id,
+    p_email: parsed.data.email === "" ? null : parsed.data.email,
+  });
+  if (error) {
+    logError("employees.link", error);
+    if (error.code === "23505")
+      return { error: "To konto jest już powiązane z innym pracownikiem." };
+    if (error.code === "SD002") return { error: "Nie ma aktywnego konta z rolą dla tego adresu." };
+    return { error: SAVE_FAILED };
+  }
+  revalidatePath("/ustawienia");
+  return { done: parsed.data.email === "" ? "Konto odłączone." : "Konto powiązane." };
+}

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { Section } from "@/components/details";
-import { requireAdmin } from "@/lib/auth/require-admin";
+import { requireStaff } from "@/lib/auth/require-staff";
 import { logError } from "@/lib/log-error";
 import { createClient } from "@/lib/supabase/server";
 import { displayName } from "@/modules/customers/display-name";
@@ -176,7 +176,7 @@ async function read(formData: FormData) {
 }
 
 export async function checkIntake(_previous: CheckState, formData: FormData): Promise<CheckState> {
-  await requireAdmin();
+  await requireStaff();
   const result = await read(formData);
   if (!result.payload) {
     return { errors: result.errors, step: result.step, fields: result.fields };
@@ -197,7 +197,7 @@ export async function createOrder(
   _previous: { errors?: string[] },
   formData: FormData,
 ): Promise<{ errors?: string[] }> {
-  await requireAdmin();
+  await requireStaff();
   const key = z.guid().safeParse(formData.get("idempotency_key"));
   const result = await read(formData);
   if (!result.payload) return { errors: result.errors };
@@ -225,7 +225,7 @@ export async function createOrder(
 }
 
 export async function findCustomers(query: string): Promise<CustomerChoice[]> {
-  await requireAdmin();
+  await requireStaff();
   const parsed = z.string().trim().min(1).max(100).safeParse(query);
   if (!parsed.success) return [];
   const people = (await listCustomers(parsed.data)).slice(0, 10);

@@ -39,7 +39,7 @@ for (const name of ["noRole", "fakeAdmin"] as const) {
   test(`konto ${name} z dobrym hasłem nie dostaje dostępu`, async ({ page }) => {
     await signIn(page, users()[name]);
     await expect(page.getByRole("main").getByRole("alert")).toHaveText(
-      "To konto nie ma uprawnień administratora.",
+      "To konto nie ma przypisanej roli.",
     );
     await page.goto("/klienci");
     await expectLoginScreen(page);

@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/lib/auth/require-admin";
+import { requireStaff } from "@/lib/auth/require-staff";
 import { createClient } from "@/lib/supabase/server";
 import type { Report } from "./results";
 
@@ -7,7 +7,7 @@ export const REPORT_LIMIT = 100;
 export type ReportRow = Report & { service_orders: { id: string; order_number: string } };
 
 export async function listReports(): Promise<ReportRow[]> {
-  await requireAdmin();
+  await requireStaff();
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("diagnostics")

@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/lib/auth/require-admin";
+import { requireStaff } from "@/lib/auth/require-staff";
 import { createClient } from "@/lib/supabase/server";
 import type { DeviceType } from "@/modules/devices/options";
 import type { Filters } from "./filters";
@@ -25,7 +25,7 @@ export const LIST_LIMIT = 100;
 const inList = (values: readonly string[]) => `(${values.join(",")})`;
 
 async function connect() {
-  await requireAdmin();
+  await requireStaff();
   return createClient();
 }
 

@@ -9,7 +9,7 @@ export default defineConfig({
   use: { baseURL: `http://localhost:${PORT}`, locale: "pl-PL", timezoneId: "Europe/Warsaw" },
   projects: [
     { name: "setup", testMatch: /auth\.setup\.ts/ },
-    { name: "auth", testMatch: /auth\.spec\.ts/, use: { ...devices["Desktop Chrome"] } },
+    { name: "auth", testMatch: /(auth|roles)\.spec\.ts/, use: { ...devices["Desktop Chrome"] } },
     {
       name: "app",
       testMatch:

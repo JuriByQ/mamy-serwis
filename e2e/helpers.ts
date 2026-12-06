@@ -3,8 +3,13 @@ import { expect, type Page } from "@playwright/test";
 
 type User = { email: string; password: string };
 
-export const users = (): { admin: User; noRole: User; fakeAdmin: User } =>
-  JSON.parse(readFileSync("tests/fixtures/local-users.local.json", "utf8"));
+export const users = (): {
+  admin: User;
+  employee: User;
+  employeeNoProfile: User;
+  noRole: User;
+  fakeAdmin: User;
+} => JSON.parse(readFileSync("tests/fixtures/local-users.local.json", "utf8"));
 
 export const ADMIN_STATE = "test-results/.auth/admin.json";
 

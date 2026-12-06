@@ -1,5 +1,36 @@
 # Raport testów
 
+## E1b role (lokalnie), 2026-12-06, gałąź `feature/e1b-roles`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| Punkt odniesienia przed zmianami | PASS | unit 217, pgTAP 268, integracyjne 46, E2E 104 |
+| Nowy test bazy przed migracją | FAIL (oczekiwany) | brak `link_employee_account` i kolumny `user_id` |
+| TypeScript, lint, format, build, paczka bez kluczy serwisowych | PASS | kod 0, 40 plików |
+| Unit | PASS | 228/228, w tym 11 nowych (role, menu) |
+| Testy bazy (pgTAP) | PASS | 313/313, w tym 45 nowych (`roles.test.sql`) i wszystkie dotychczasowe bez zmian |
+| Integracyjne | PASS | 52/52, w tym 6 nowych (pracownik, konto bez roli) |
+| E2E | PASS | 105/105, w tym nowy test pracownika (menu bez Ustawień, wybór tylko własnego profilu, brak historii zmian klienta, konto bez profilu) |
+| Wszystkie migracje od zera na jednorazowej bazie i testy bazy | PASS | 313/313 |
+| CI na GitHubie, chmura | NOT RUN | czeka na commit i push; bez zmian w chmurze |
+| Prawdziwy telefon, ekrany w przeglądarce | NOT RUN | tylko testy automatyczne |
+
+## E1a (lokalnie), 2026-12-06, gałąź `feature/e1a-audit`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| Punkt odniesienia przed zmianami (`1b6d338`) | PASS | unit 123, pgTAP 234, integracyjne 44, E2E 65 |
+| Nowe testy bazy przed migracją | FAIL (oczekiwany) | brak kolumny, tabeli i wyzwalacza czasu |
+| TypeScript, lint, format, build, paczka bez kluczy serwisowych | PASS | kod 0, 35 plików |
+| Unit | PASS | 123/123 |
+| Testy bazy (pgTAP) | PASS | 268/268, w tym 34 nowe |
+| Integracyjne | PASS | 45/45, w tym nowa tabela dla anonima |
+| E2E | PASS | 65/65 |
+| Wszystkie migracje od zera na jednorazowej bazie i testy bazy | PASS | 268/268 |
+| Kopia lokalnej bazy po migracji i próbne odtworzenie | PASS | 31/31 pozycji zgodnych |
+| CI na GitHubie (przed scaleniem z `main`) | PASS | uruchomienie 47588767869: wszystkie sprawdzenia zielone |
+| Chmura | NOT RUN | bez zmian w chmurze |
+
 ## U3 przyjęcie w krokach (lokalnie), 2026-12-06, gałąź `feature/u3-przyjecie`
 
 | Sprawdzenie | Wynik | Dowód |

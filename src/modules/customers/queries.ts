@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { requireAdmin } from "@/lib/auth/require-admin";
+import { requireStaff } from "@/lib/auth/require-staff";
 import { createClient } from "@/lib/supabase/server";
 import { customerChanges, type AuditEntry } from "./changes";
 import { nameFilter, parseSearch } from "./search";
@@ -18,7 +18,7 @@ export type Customer = {
 const COLUMNS = "id, first_name, last_name, phone, email, notes";
 
 export async function listCustomers(query: string): Promise<Customer[]> {
-  await requireAdmin();
+  await requireStaff();
   const supabase = await createClient();
   const search = parseSearch(query);
   let request = supabase.from("customers").select(COLUMNS).limit(LIST_LIMIT);
@@ -33,7 +33,7 @@ export async function listCustomers(query: string): Promise<Customer[]> {
 }
 
 export async function getCustomer(id: string): Promise<Customer | null> {
-  await requireAdmin();
+  await requireStaff();
   if (!z.guid().safeParse(id).success) return null;
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -46,7 +46,7 @@ export async function getCustomer(id: string): Promise<Customer | null> {
 }
 
 export async function findCustomersByPhone(phoneNormalized: string): Promise<Customer[]> {
-  await requireAdmin();
+  await requireStaff();
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("customers")
@@ -60,7 +60,7 @@ export async function findCustomersByPhone(phoneNormalized: string): Promise<Cus
 
 /** Liczba wszystkich zleceń każdego z klientów. */
 export async function countOrdersByCustomer(ids: string[]): Promise<Record<string, number>> {
-  await requireAdmin();
+  await requireStaff();
   const supabase = await createClient();
   const entries = await Promise.all(
     ids
@@ -79,9 +79,10 @@ export async function countOrdersByCustomer(ids: string[]): Promise<Record<strin
 
 export const CHANGE_LIMIT = 50;
 
-/** Od najnowszej. */
+/** Od najnowszej. Pełny audyt czyta tylko admin (D33); pracownik dostaje `null`, nie pustą listę. */
 export async function listCustomerChanges(id: string) {
-  await requireAdmin();
+  const { isAdmin } = await requireStaff();
+  if (!isAdmin) return null;
   if (!z.guid().safeParse(id).success) return [];
   const supabase = await createClient();
   const { data, error } = await supabase

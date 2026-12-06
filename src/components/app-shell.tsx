@@ -4,10 +4,10 @@ import { SidebarNav } from "@/components/sidebar-nav";
 import { Button } from "@/components/ui/button";
 import { logout } from "@/modules/auth/actions";
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({ children, isAdmin }: { children: React.ReactNode; isAdmin: boolean }) {
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
-      <SidebarNav>
+      <SidebarNav isAdmin={isAdmin}>
         <form action={logout}>
           <Button type="submit" variant="outline" className="min-h-11 w-full">
             Wyloguj się

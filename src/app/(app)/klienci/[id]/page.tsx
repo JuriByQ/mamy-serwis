@@ -35,7 +35,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
           notes: customer.notes ?? "",
         }}
       />
-      <ChangeList changes={changes} />
+      {changes && <ChangeList changes={changes} />}
     </section>
   );
 }

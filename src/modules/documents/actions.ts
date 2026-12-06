@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/auth/require-admin";
+import { requireStaff } from "@/lib/auth/require-staff";
 import { logError } from "@/lib/log-error";
 import { createClient } from "@/lib/supabase/server";
 import { printSchema, readPrint } from "./print";
@@ -40,7 +40,7 @@ export async function saveQualityCheck(
   _previous: FormResult,
   formData: FormData,
 ): Promise<FormResult> {
-  await requireAdmin();
+  await requireStaff();
   const parsed = qualitySchema.safeParse({
     employee_id: formData.get("employee_id"),
     ...Object.fromEntries(QUALITY_ITEMS.map(([name]) => [name, formData.get(name) === "on"])),
@@ -55,7 +55,7 @@ export async function releaseOrder(
   _previous: FormResult,
   formData: FormData,
 ): Promise<FormResult> {
-  await requireAdmin();
+  await requireStaff();
   const parsed = releaseSchema.safeParse({
     employee_id: formData.get("employee_id"),
     recipient_name: String(formData.get("recipient_name") ?? ""),
@@ -73,7 +73,7 @@ export async function issueDocument(
   type: string,
   formData?: FormData,
 ): Promise<FormResult> {
-  await requireAdmin();
+  await requireStaff();
   const parsed = z.enum(["intake", "release"]).safeParse(type);
   if (!parsed.success) return { error: FAILED };
   if (parsed.data === "intake") return call(orderId, "issue_document", { p_type: parsed.data });

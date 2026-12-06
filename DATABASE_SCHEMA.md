@@ -1,13 +1,13 @@
 # Schemat bazy
 
-Stan po P0.13 (lokalnie). Źródło prawdy: `supabase/migrations/`.
+Stan po E1b (lokalnie). Źródło prawdy: `supabase/migrations/`.
 
 ## Tabele
 
 | Tabela | Zawartość | Najważniejsze ograniczenia |
 |---|---|---|
 | `customers` | klienci | wymagane co najmniej jedno z: imię, nazwisko, telefon, e-mail (D20); `phone_normalized` istnieje razem z `phone`, 3–15 cyfr, **nieunikalny** |
-| `employees` | pracownicy; startowo Wiktor, Łukasz, Kuba, Mateusz | nazwa unikalna bez względu na wielkość liter, `is_active` zamiast usuwania |
+| `employees` | pracownicy; startowo Wiktor, Łukasz, Kuba, Mateusz; `user_id` wiąże konto (unikalne, opcjonalne) | nazwa unikalna bez względu na wielkość liter, `is_active` zamiast usuwania |
 | `service_orders` | zlecenia | unikalne `order_number` (format `serwis234628/RRRR/MM/00001`) i `idempotency_key`; numer, dane utworzenia i przyjęcia niezmienne; `priority` domyślnie `normal`, `due_date` opcjonalny (D13) |
 | `devices` | urządzenie zlecenia | jedno na zlecenie; `data_policy` wymagane, bez wartości domyślnej; `damage` i `accessories` tylko z listy typu (D14), do tego pola „inne”; brak pola na hasło lub PIN |
 | `service_catalog` | katalog usług: `repair`, `upgrade`, `pc_build`, `data_recovery` | unikalny `code`; nieaktywnej usługi nie można dodać do zlecenia |
@@ -16,7 +16,8 @@ Stan po P0.13 (lokalnie). Źródło prawdy: `supabase/migrations/`.
 | `monthly_counters` | licznik numeracji | klucz (rok, miesiąc) |
 | `order_status_history` | historia statusów | anulowanie wymaga uzasadnienia; tylko dopisywanie |
 | `order_assignments` | przypisania techników | najwyżej jedno aktywne; wpis można tylko raz zamknąć |
-| `audit_logs` | audyt | tylko dopisywanie |
+| `audit_logs` | audyt: autor, akcja, nazwane zdarzenia (`events`), nazwy zmienionych kolumn i wartości danych nieosobowych (D35) | tylko dopisywanie |
+| `customer_history` | stare i nowe wartości danych klienta (D35) | jedyna zmiana to anonimizacja; bez usuwania |
 | `diagnostics` | diagnostyka | technik i wynik wymagane, opisy mogą być puste (D21); tylko dopisywanie; korekta to nowy wpis z `corrects_id` |
 | `work_logs` | wykonane prace | pracownik, rodzaj i notatka wymagane, `minutes` dodatnie albo puste (D23); tylko dopisywanie; korekta to nowy wpis z `corrects_id` |
 | `work_timers` | pomiary stoperem (D25) | jeden otwarty na zlecenie i czynność; zmierzone sekundy; zamknięty z wpisem dziennika albo odrzucony, potem niezmienny; bez usuwania |
@@ -43,14 +44,15 @@ Stan po P0.13 (lokalnie). Źródło prawdy: `supabase/migrations/`.
 | Rola | Odczyt | Dodawanie i edycja | Usuwanie |
 |---|---|---|---|
 | `anon` | brak | brak | brak |
-| `authenticated` bez roli admina | zero wierszy | brak | brak |
+| `authenticated` bez roli admina lub pracownika | zero wierszy | brak | brak |
+| `authenticated` z `app_metadata.role = "employee"` | wszystkie tabele poza `audit_logs` i `customer_history` | `customers` | brak |
 | `authenticated` z `app_metadata.role = "admin"` | wszystkie tabele | `customers`, `employees`, `service_catalog` | brak |
 
 Zapisy do pozostałych tabel idą przez funkcje PostgreSQL; kolejne dojdą w swoich etapach. Nowe tabele i funkcje tworzone przez `postgres` nie dostają domyślnie uprawnień dla `anon` ani `authenticated`; każdy `grant` trzeba dodać jawnie.
 
 ## Funkcje dostępne przez Data API
 
-Funkcje zapisujące są `security definer` z pustym `search_path`, sprawdzają `auth.uid()` i rolę admina, a `execute` ma tylko `authenticated`.
+Funkcje zapisujące są `security definer` z pustym `search_path`, sprawdzają `auth.uid()` i rolę admina lub pracownika (`is_staff()`), a `execute` ma tylko `authenticated`.
 
 | Funkcja | Działanie |
 |---|---|
@@ -95,7 +97,8 @@ Numer: `private.next_order_number()` zwiększa `monthly_counters` jednym `insert
 
 | Funkcja | Rola |
 |---|---|
-| `is_admin()` | sprawdza rolę w tokenie; jedyna wykonywalna dla `authenticated` |
+| `is_admin()`, `is_staff()` | sprawdzają rolę w tokenie (`admin`; `admin` lub `employee`); jedyne wykonywalne dla `authenticated` |
+| `current_employee_id()`, `require_performer(uuid)` | D34: aktywny profil zalogowanego konta; odmowa (`42501`), gdy pracownik wskazuje cudzy profil |
 | `reject_change()` | blokuje `update`, `delete`, `truncate` tabel historycznych |
 | `guard_assignment()`, `guard_order()`, `touch_updated_at()` | niezmienność przypisań i numeru, `updated_at` |
 | `require_active_employee()` | D3: nieaktywnego pracownika nie można wskazać w nowym zleceniu, przypisaniu, diagnostyce ani pracy; stare wpisy zostają |
@@ -104,7 +107,11 @@ Numer: `private.next_order_number()` zwiększa `monthly_counters` jednym `insert
 | `print_selection(uuid, jsonb)` | sprawdza wybór treści i dokłada do kopii tylko zaznaczone pola; bez `execute` dla ról API |
 | `next_order_number(timestamptz)` | numer z licznika miesięcznego; bez `execute` dla ról API |
 | `require_active_service()` | blokuje nieaktywną usługę w `order_services` |
-| `write_audit()` | `security definer`, pusty `search_path`; zapisuje autora, akcję, tabelę, identyfikator i **nazwy** zmienionych kolumn, nigdy wartości |
+| `write_audit()` | `security definer`, pusty `search_path`; zapisuje autora, akcję, tabelę, identyfikator, zdarzenia i nazwy zmienionych kolumn; stare i nowe wartości tylko dla kolumn z `audited_values()` |
+| `audited_values(text)`, `audit_events(text, text, text[])` | lista kolumn nieosobowych i nazwy zdarzeń; nowa kolumna domyślnie bez wartości |
+| `write_customer_history()`, `guard_customer_history()`, `redacted(jsonb)` | historia danych klienta i jej ochrona |
+| `anonymize_customer_history(uuid)` | usuwa wartości z historii jednego klienta; tylko właściciel bazy (`select private.anonymize_customer_history('<id>');`) |
+| `order_history_time()` | wpis historii statusów zawsze ma czas późniejszy niż poprzedni tego zlecenia |
 
 ## Kontrola spójności (P0.13)
 
@@ -124,4 +131,4 @@ Pusty wynik oznacza, że status zgadza się z historią, technik z aktywnym przy
 
 ## Sprawdzanie
 
-`npm run test:db` (pgTAP, 234 asercje) i `npm run test:integration`. Zmiany schematu tylko nową migracją: `supabase migration new <nazwa> < /dev/null`, potem `supabase migration up`.
+`npm run test:db` (pgTAP, 268 asercji) i `npm run test:integration`. Zmiany schematu tylko nową migracją: `supabase migration new <nazwa> < /dev/null`, potem `supabase migration up`.

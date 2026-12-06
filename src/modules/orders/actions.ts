@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/auth/require-admin";
+import { requireStaff } from "@/lib/auth/require-staff";
 import { logError } from "@/lib/log-error";
 import { createClient } from "@/lib/supabase/server";
 import { needsReason, offered, STATUS_LABELS, type OrderStatus } from "./status";
@@ -24,7 +24,7 @@ export async function changeStatus(
   _previous: FormResult,
   formData: FormData,
 ): Promise<FormResult> {
-  await requireAdmin();
+  await requireStaff();
   const to = status.safeParse(formData.get("to"));
   if (!to.success) return { error: "Wybierz nowy status." };
   const input = z
@@ -68,7 +68,7 @@ export async function setTechnician(
   _previous: FormResult,
   formData: FormData,
 ): Promise<FormResult> {
-  await requireAdmin();
+  await requireStaff();
   const input = z
     .object({ orderId: z.guid(), technician: z.union([z.literal(""), z.guid()]) })
     .safeParse({ orderId, technician: formData.get("technician") });

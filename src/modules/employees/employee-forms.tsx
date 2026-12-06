@@ -4,7 +4,7 @@ import { cn } from "cn";
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { field } from "@/lib/field";
-import { addEmployee, updateEmployee } from "./actions";
+import { addEmployee, linkEmployeeAccount, updateEmployee } from "./actions";
 import type { Employee } from "./queries";
 
 function Alert({ error }: { error?: string }) {
@@ -37,6 +37,11 @@ export function EmployeeRow({ employee }: { employee: Employee }) {
     name: employee.name,
   });
 
+  const [account, accountAction, accountPending] = useActionState(
+    linkEmployeeAccount.bind(null, employee.id),
+    {},
+  );
+
   return (
     <li className="px-4 py-3">
       <form action={action} className="flex flex-wrap items-end gap-2">
@@ -63,6 +68,27 @@ export function EmployeeRow({ employee }: { employee: Employee }) {
         </Button>
         {!employee.is_active && <span className="text-muted-foreground text-sm">nieaktywny</span>}
         <Alert error={state.error} />
+      </form>
+      <form action={accountAction} className="mt-2 flex flex-wrap items-end gap-2">
+        <label className="grow text-sm">
+          Konto (e-mail){employee.has_account ? ": powiązane" : ""}
+          <input
+            className={cn(field, "mt-1 min-w-40")}
+            name="email"
+            type="email"
+            autoComplete="off"
+            placeholder={employee.has_account ? "Zostaw puste, by odłączyć konto" : "adres konta"}
+          />
+        </label>
+        <Button type="submit" variant="outline" disabled={accountPending} className="min-h-11">
+          {employee.has_account ? "Zmień lub odłącz konto" : "Powiąż konto"}
+        </Button>
+        {account.done && (
+          <p role="status" className="text-sm">
+            {account.done}
+          </p>
+        )}
+        <Alert error={account.error} />
       </form>
     </li>
   );
