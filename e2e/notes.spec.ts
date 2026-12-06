@@ -178,6 +178,8 @@ async function addPoints(page: Page, activity: string, bodies: string[]) {
     await input.press("Enter");
     await expect(points).toHaveCount(index + 1);
   }
+  // Kolejka wysyła punkty po kolei: do zapisu w bazie liczą się dopiero te bez „(zapisywanie…)”.
+  await expect(stopwatch).not.toContainText("zapisywanie");
 }
 
 async function openReturn(page: Page) {

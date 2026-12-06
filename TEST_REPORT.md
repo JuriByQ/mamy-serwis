@@ -467,7 +467,7 @@ Wszystkie: NOT RUN.
 | Uprawnienia, powód, blokada przy trwającym pomiarze, znikanie z list i wyszukiwarki, zamrożenie usuniętego, widoczność dla pracownika, przywrócenie, historia usunięć, audyt | PASS | pgTAP `order-deletion.test.sql` (28), razem 475 |
 | Tabela historii usunięć niedostępna anonimowo | PASS | integracyjne, razem 57 |
 | Edycja terminu, priorytetu i urządzenia; usunięcie z powodem, widok „Usunięte”, przywrócenie | PASS | E2E `deletion.spec.ts`, razem 118 |
-| `notes.spec.ts` (wydruk wielostronicowy) | UWAGA | raz padł w pełnym równoległym przebiegu, w osobnym uruchomieniu przechodzi (7/7) |
+| `notes.spec.ts` (wydruk wielostronicowy) | PASS po poprawce testu | test szedł dalej, zanim kolejka zapisała wszystkie 40 punktów; dodano oczekiwanie na koniec zapisu |
 | Oglądowa ocena układu przy 1280 i 375 px | NIE WYKONANO | do obejrzenia przez właściciela |
 
 ## Szablony E3 (lokalnie, 2026-12-06)
@@ -488,3 +488,13 @@ Wszystkie: NOT RUN.
 | Stany i lista komunikatów, zdarzenia „Przebiegu”, `readPrint` | PASS | jednostkowe, razem 250 |
 | Obieg w panelu, filtr „Klient”, wydruk zwrotu z wybranym komunikatem i powodem dla klienta | PASS | E2E `messages.spec.ts`, razem 115 |
 | Oglądowa ocena układu przy 1280 i 375 px | NIE WYKONANO | do obejrzenia przez właściciela |
+
+## Domknięcie starszych spraw (lokalnie, 2026-12-06)
+
+| Obszar | Wynik | Dowód |
+| --- | --- | --- |
+| Wydanie sprzętu jako własny profil (D34), admin jako dowolny | PASS | pgTAP `release-performer.test.sql` (5), razem 480 |
+| Listy aktywności, dokumenty i liczniki klienta pomijają usunięte zlecenia, pracownik nie dostaje pustego odnośnika | PASS | E2E, razem 119 |
+| Ekrany Dziś, Zlecenia, zlecenie, Ustawienia, nowe zlecenie przy 1280 i 375 px: brak przepełnienia poziomego, konsola bez błędów i ostrzeżeń | PASS | zrzuty i skrypt Playwright na bazie lokalnej |
+| Błąd `key` (dwa sąsiednie elementy z tym samym kluczem) na ekranie zlecenia z etapu U2 | naprawiony | konsola przeglądarki, przed i po |
+| Porównanie piksel w piksel z makietą oraz wydruk A4 na oko | NIE WYKONANO | do obejrzenia przez właściciela |

@@ -393,3 +393,14 @@
 - **Testy:** jednostkowe 255, integracyjne 57, baza 475, E2E 118, lint, format i kontrola paczki bez uwag.
 - **Pozostałe zadania:** migracja w chmurze po sprawdzonej kopii i zgodzie; zapytania aktywności (diagnozy, prace, dokumenty) mogą u admina pokazywać wpisy usuniętych zleceń; oglądowa ocena układu; E5–E9.
 - **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita.
+
+## 2026-12-06: domknięcie starszych spraw przed E5 (lokalnie)
+
+Każdą sprawę sprawdziłem względem obecnego projektu, zamiast wdrażać ją, bo pochodzą z wcześniejszych etapów.
+
+- **Zasadne i wykonane:** (1) wydanie sprzętu bez wymuszenia własnego profilu w bazie (migracja `…190000`): niespójne z D34 i z interfejsem, który już podaje pracownikowi tylko własny profil; (2) listy aktywności (diagnozy, prace, dokumenty), dokument i licznik zleceń klienta po E4: pracownik dostałby `null` przy wpisie usuniętego zlecenia, a admin widziałby wpisy usuniętych; zapytania używają `!inner` i filtra `deleted_at`; (3) dwa sąsiednie elementy ekranu zlecenia z tym samym `key` (U2): błąd Reacta, wykryty przy przeglądzie konsoli; (4) test wydruku notatek (E2a) nie czekał na koniec zapisu kolejki.
+- **Nieaktualne albo już rozstrzygnięte:** zmiana technika w zamkniętym zleceniu (blokuje ją baza od P0.10); D9 (archiwum PDF: decyzja „nie”, wydruk HTML); „krok z ustaleniami z diagnozy” (potwierdzone, że wystarcza formularz raportu); kategorie szablonów zarządzane przez admina (D32): kategorie są stałe w kodzie, bo od nich zależy wymuszanie widoczności, więc panel kategorii byłby ryzykiem bez pożytku.
+- **Czeka na właściciela:** D8 (treść warunków przyjęcia: bez niej nie da się jej zapisać w dokumencie), D17 (retencja i anonimizacja: funkcja anonimizacji historii klienta istnieje tylko dla właściciela bazy, a niezmienne kopie dokumentów zawierają dane klienta), kopia chmury T29 (hasło bazy), limity SLA, widoczność SLA dla pracownika (przy E5).
+- **Oglądowa ocena układu:** zrobiona na zrzutach przy 1280 i 375 px (bez przepełnień, konsola czysta); porównanie z makietą piksel w piksel i wydruk A4 zostają.
+- **Testy:** jednostkowe 255, integracyjne 57, baza 480, E2E 119, lint, format i kontrola paczki bez uwag.
+- **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita.

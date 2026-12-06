@@ -8,7 +8,7 @@
 **Specyfikacja:** `SERVICEDESK_ROADMAP.md` w wersji 1.1. **Stan wyjściowy:** `AUDIT_REPORT.md`.
 **Rozszerzenie po P0.13:** `SERVICEDESK_SPEC_ADDENDUM.md`, `SERVICE_DESK_EXTENSIONS_AUDIT.md`, `SERVICE_DESK_EXTENSIONS_PLAN.md`.
 
-**Aktualny etap:** P0.1 DONE. P0.3–P0.9 DONE lokalnie; w chmurze baza Development gotowa, logowanie w podglądzie Vercel działa, reszta ekranów w chmurze niesprawdzona. Następny: P0.2 (CI, Vercel, chmura) i P0.10 (czeka na D6–D9). D18 rozstrzygnięte: publiczne repozytorium `JuriByQ/mamy-serwis`.
+**Aktualny etap (2026-12-06):** P0.1–P0.13 gotowe, nowy układ ekranów U1–U3 oraz E1a i E1b są w `main`. Na gałęzi `feature/e2-notes` (PR #4): rejestracja z zatwierdzaniem konta, notatki serwisu (E2a), komunikaty dla klienta (E2b), szablony (E3), usuwanie logiczne i edycja zlecenia (E4), domknięcie starszych spraw. Do odbioru P0.14 brakuje: kopii i odtworzenia w chmurze (T29), wdrożenia migracji E1a–E4 w chmurze po sprawdzonej kopii i zgodzie, D8 i D17 przed prawdziwymi klientami. Następny: E5 (SLA). D18 rozstrzygnięte: publiczne repozytorium `JuriByQ/mamy-serwis`.
 
 ## Zasady obowiązujące w każdym etapie
 

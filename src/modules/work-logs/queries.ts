@@ -13,8 +13,9 @@ export async function listWorkLogs(): Promise<WorkLogRow[]> {
     .from("work_logs")
     .select(
       `id, activity, description, minutes, corrects_id, created_at,
-       employees(name), service_orders(id, order_number)`,
+       employees(name), service_orders!inner(id, order_number)`,
     )
+    .is("service_orders.deleted_at", null)
     .order("created_at", { ascending: false })
     .limit(WORK_LOG_LIMIT);
   if (error) throw new Error("Nie udało się odczytać dziennika pracy.");

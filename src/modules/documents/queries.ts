@@ -15,7 +15,8 @@ export type DocumentRow = {
 
 export type StoredDocument = DocumentRow & { snapshot: Snapshot };
 
-const COLUMNS = "id, type, version, created_at, service_orders(id, order_number)";
+// `!inner`: dokument usuniętego zlecenia znika z list, a pracownik, który go nie widzi, nie dostaje `null`.
+const COLUMNS = "id, type, version, created_at, service_orders!inner(id, order_number)";
 
 export async function listDocuments(): Promise<DocumentRow[]> {
   await requireStaff();
@@ -23,6 +24,7 @@ export async function listDocuments(): Promise<DocumentRow[]> {
   const { data, error } = await supabase
     .from("documents")
     .select(COLUMNS)
+    .is("service_orders.deleted_at", null)
     .order("created_at", { ascending: false })
     .limit(DOCUMENT_LIMIT);
   if (error) throw new Error("Nie udało się odczytać dokumentów.");

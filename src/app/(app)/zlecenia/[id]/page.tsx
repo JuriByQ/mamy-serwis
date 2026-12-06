@@ -113,9 +113,9 @@ export default async function OrderPage({
               <h2 id="fault" className="text-muted-foreground text-[13px] font-semibold">
                 Zgłoszona usterka
               </h2>
-              <FaultText key={order.id} text={order.fault_description} />
+              <FaultText key={`fault-${order.id}`} text={order.fault_description} />
               <OrderActions
-                key={order.id}
+                key={`actions-${order.id}`}
                 orderId={order.id}
                 status={order.status}
                 report={noFault ? "no_fault" : order.diagnostics[0] ? "other" : "none"}

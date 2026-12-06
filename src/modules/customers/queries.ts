@@ -69,7 +69,8 @@ export async function countOrdersByCustomer(ids: string[]): Promise<Record<strin
         const { count, error } = await supabase
           .from("service_orders")
           .select("id", { count: "exact", head: true })
-          .eq("customer_id", id);
+          .eq("customer_id", id)
+          .is("deleted_at", null);
         if (error) throw new Error("Nie udało się policzyć zleceń klienta.");
         return [id, count ?? 0] as const;
       }),

@@ -67,7 +67,7 @@ Decyzje właściciela z 2026-12-06: pracownik widzi statystyki; komunikaty dla k
 - Migracja `20261206125000_roles.sql`, plan `docs/superpowers/plans/2026-12-06-e1b-roles.md`.
 - Rola `employee`, `private.is_staff()`, powiązanie konta z profilem (`employees.user_id`, `link_employee_account`), D34 w diagnostyce, dzienniku, kontroli i stoperze.
 - Interfejs: menu bez Ustawień dla pracownika, wybór wykonawcy ograniczony do własnego profilu, historia zmian klienta tylko dla admina, powiązanie konta w Ustawieniach.
-- Do potwierdzenia: czy wydanie sprzętu ma też wymagać własnego profilu (dziś nie, bo D34 go nie wymienia); czy limity SLA są widoczne dla pracownika (dziś tylko admin).
+- Rozstrzygnięte 2026-12-06: wydanie sprzętu też zapisuje się jako własny profil (D34; interfejs już tak działał, baza dostała to samo sprawdzenie). Do potwierdzenia przy E5: czy limity SLA są widoczne dla pracownika (dziś tylko admin).
 
 ## Ryzyka
 
@@ -84,5 +84,6 @@ Decyzje właściciela z 2026-12-06: pracownik widzi statystyki; komunikaty dla k
 ## Otwarte parametry
 
 - limity SLA dla priorytetów (nie blokują E5);
-- przed E4: czy stare wartości opisu usterki, uwag i numeru seryjnego zachowywać w historii możliwej do anonimizacji (dziś audyt zapisuje tylko nazwy tych pól);
-- D8, D9, D17.
+- rozstrzygnięte w E4: stare wartości opisu usterki, uwag i numeru seryjnego nie trafiają do audytu (zapisuje on tylko nazwy pól);
+- D9 zamknięte: tylko wydruk HTML ze snapshotu, bez archiwum PDF;
+- D8 (treść warunków przyjęcia) i D17 (retencja i anonimizacja) czekają na treść i decyzje właściciela i są warunkiem produkcji z prawdziwymi klientami.
