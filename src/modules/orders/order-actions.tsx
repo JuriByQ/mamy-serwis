@@ -4,14 +4,15 @@ import { Menu } from "@base-ui/react/menu";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { AddEntry } from "./add-entry";
 import { menuItem, menuPopup } from "./menu-styles";
 import { orderActions, type OrderAction, type Report } from "./stage";
-import type { OrderStatus } from "./status";
+import { CLOSED, type OrderStatus } from "./status";
 import { StatusDialog } from "./status-dialog";
 
 type Move = { to: OrderStatus; label: string; expected: OrderStatus };
 
-/** Jeden główny przycisk i reszta działań pod „•••”. */
+/** Jeden główny przycisk i reszta działań pod „•••”. Na telefonie to pasek na dole ekranu. */
 export function OrderActions({
   orderId,
   status,
@@ -46,15 +47,36 @@ export function OrderActions({
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div
+      data-testid="order-actions"
+      className="max-md:bg-card flex flex-wrap items-center gap-2 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-40 max-md:border-t max-md:px-3 max-md:pt-2 max-md:pb-[calc(0.5rem+env(safe-area-inset-bottom))] print:hidden"
+    >
       {primary.kind === "status" ? (
-        <Button ref={button} className="min-h-11" onClick={() => open(primary, button.current)}>
+        <Button
+          ref={button}
+          className="min-h-11 max-md:w-full"
+          onClick={() => open(primary, button.current)}
+        >
           {primary.label}
         </Button>
       ) : (
-        <Link href={href(primary)} className={buttonVariants({ className: "min-h-11" })}>
+        <Link
+          href={href(primary)}
+          className={buttonVariants({ className: "min-h-11 max-md:w-full" })}
+        >
           {primary.label}
         </Link>
+      )}
+      {!CLOSED.includes(status) && (
+        <div className="flex flex-1 gap-2 *:flex-1 md:hidden">
+          <AddEntry orderId={orderId} label="+ Wpis" />
+          <a
+            href="#stoper"
+            className={buttonVariants({ variant: "outline", className: "min-h-11" })}
+          >
+            Stoper
+          </a>
+        </div>
       )}
       {menu.length > 0 && (
         <Menu.Root>

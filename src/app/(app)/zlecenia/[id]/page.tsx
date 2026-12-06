@@ -5,6 +5,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { IssueButton } from "@/modules/documents/issue-button";
 import { listEmployees } from "@/modules/employees/queries";
 import { EntryPanel } from "@/modules/orders/entry-panel";
+import { FaultText } from "@/modules/orders/fault-text";
 import { readFeedFilter } from "@/modules/orders/feed";
 import { Feed } from "@/modules/orders/feed-view";
 import { legacyTab } from "@/modules/orders/legacy-tab";
@@ -68,7 +69,7 @@ export default async function OrderPage({
             <h2 id="fault" className="text-muted-foreground text-[13px] font-semibold">
               Zgłoszona usterka
             </h2>
-            <p className="break-words whitespace-pre-line">{order.fault_description}</p>
+            <FaultText key={order.id} text={order.fault_description} />
             <OrderActions
               key={order.id}
               orderId={order.id}

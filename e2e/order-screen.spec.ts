@@ -151,3 +151,75 @@ test("„popraw” z obcym identyfikatorem daje zwykły nowy wpis", async ({ pag
     "Nowy, bez korekty",
   );
 });
+
+test("„←” wraca na tę samą listę, a bez historii na listę zleceń", async ({ page }) => {
+  const order = await newOrder(page);
+  const main = page.getByRole("main");
+  const number = await page.getByTestId("order-number").innerText();
+  await expect(main.getByRole("link", { name: "← Zlecenia" })).toHaveAttribute("href", "/zlecenia");
+
+  const list = `/zlecenia?widok=wszystkie&priorytet=normal&q=${encodeURIComponent(number)}`;
+  await page.goto(list);
+  await main.getByRole("link", { name: number }).click();
+  await expect(page.getByTestId("order-number")).toHaveText(number);
+  const back = main.getByRole("link", { name: "← Zlecenia" });
+  await expect(back).toHaveAttribute("href", list);
+  await back.click();
+  await expect(page).toHaveURL((url) => `${url.pathname}${url.search}` === list);
+
+  await page.goto("/");
+  await page.goto(order.url);
+  await expect(main.getByRole("link", { name: "← Dziś" })).toHaveAttribute("href", "/");
+
+  await page.evaluate(() => sessionStorage.setItem("servicedesk:lista", "//example.com"));
+  await page.reload();
+  await expect(main.getByRole("link", { name: "← Zlecenia" })).toHaveAttribute("href", "/zlecenia");
+});
+
+test("telefon: pasek akcji na dole, a długie teksty nie rozpychają ekranu", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const id = unique();
+  await page.goto("/zlecenia/nowe");
+  await fillOrder(page, { type: "laptop", lastName: `Tel${id}`.padEnd(80, "a"), phone: `3${id}` });
+  await page.getByLabel("Opis usterki").fill("x".repeat(600));
+  await page.getByLabel("Naprawa", { exact: true }).check();
+  await page.getByLabel("Opis: Naprawa").fill("x");
+  await saveOrder(page);
+  await page.goto(page.url().split("?")[0]!);
+
+  const main = page.getByRole("main");
+  const primary = main.getByRole("button", { name: "Przekaż do diagnostyki" });
+  await expect(page.getByRole("navigation", { name: "Menu główne" })).toBeHidden();
+  const width = () => page.evaluate(() => document.documentElement.scrollWidth);
+  expect(await width()).toBeLessThanOrEqual(375);
+  for (const part of [
+    page.getByTestId("order-number"),
+    page.getByRole("heading", { level: 1 }),
+    page.getByTestId("order-status"),
+    page.getByRole("heading", { name: "Zgłoszona usterka" }),
+    primary,
+  ]) {
+    const box = (await part.boundingBox())!;
+    expect(box.y + box.height).toBeLessThanOrEqual(812);
+  }
+  const bar = page.getByTestId("order-actions");
+  expect((await primary.boundingBox())!.width).toBeGreaterThan(330);
+  await expect(bar.getByRole("button", { name: "+ Wpis" })).toBeVisible();
+  await expect(bar.getByRole("link", { name: "Stoper" })).toHaveAttribute("href", "#stoper");
+  await expect(bar.getByRole("button", { name: "Więcej działań" })).toBeVisible();
+
+  const fault = main.getByText("x".repeat(600));
+  const clipped = (await fault.boundingBox())!.height;
+  await main.getByRole("button", { name: "Pokaż całość" }).click();
+  expect((await fault.boundingBox())!.height).toBeGreaterThan(clipped);
+  expect(await width()).toBeLessThanOrEqual(375);
+
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const last = (await side(page, "Dokumenty").boundingBox())!;
+  expect(last.y + last.height).toBeLessThanOrEqual((await bar.boundingBox())!.y);
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(page.getByRole("navigation", { name: "Menu główne" })).toBeVisible();
+  await expect(bar.getByRole("button", { name: "+ Wpis" })).toBeHidden();
+  await expect(main.getByRole("button", { name: "Pokaż całość" })).toBeHidden();
+});

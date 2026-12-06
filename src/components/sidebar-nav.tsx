@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 import { buttonVariants } from "@/components/ui/button";
-import { activeHref, NAV_ITEMS, NEW_ORDER } from "@/lib/navigation";
+import { activeHref, isOrderScreen, NAV_ITEMS, NEW_ORDER } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 const item =
@@ -14,7 +14,7 @@ const current = "text-primary md:bg-background md:text-foreground font-semibold"
 // Na telefonie te pozycje czekają pod „Więcej”.
 const SECONDARY: string = "/ustawienia";
 
-/** Od `md` panel z boku, niżej stały pasek na dole. `children` to akcja pod listą. */
+/** Od `md` panel z boku, niżej stały pasek na dole (poza ekranem zlecenia). `children` to akcja pod listą. */
 export function SidebarNav({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const active = activeHref(pathname);
@@ -22,7 +22,12 @@ export function SidebarNav({ children }: { children: React.ReactNode }) {
   const open = openAt === pathname;
 
   return (
-    <aside className="bg-card fixed inset-x-0 bottom-0 z-40 flex flex-col gap-1 border-t px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:sticky md:top-0 md:h-screen md:w-52 md:shrink-0 md:self-start md:overflow-y-auto md:border-t-0 md:border-r md:px-3.5 md:pt-5 print:hidden">
+    <aside
+      className={cn(
+        "bg-card fixed inset-x-0 bottom-0 z-40 flex flex-col gap-1 border-t px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:sticky md:top-0 md:h-screen md:w-52 md:shrink-0 md:self-start md:overflow-y-auto md:border-t-0 md:border-r md:px-3.5 md:pt-5 print:hidden",
+        isOrderScreen(pathname) && "max-md:hidden",
+      )}
+    >
       <BrandLogo className="hidden px-1.5 pb-4 md:flex" />
       <Link href={NEW_ORDER.href} className={buttonVariants({ className: "min-h-11 md:mb-3" })}>
         {NEW_ORDER.label}

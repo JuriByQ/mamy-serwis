@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { displayName, extraPhone } from "@/modules/customers/display-name";
 import { deviceTitle } from "@/modules/devices/title";
+import { BackLink } from "./back-link";
 import type { Order } from "./queries";
 import { isOverdue, priorityLabel, todayInWarsaw } from "./status";
 import { StatusBadge } from "./status-badge";
@@ -18,9 +19,7 @@ export function OrderHeader({ order }: { order: Order }) {
     <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
       <div className="min-w-0">
         <p className="text-muted-foreground text-[12.5px]">
-          <Link href="/zlecenia" className="underline">
-            ← Zlecenia
-          </Link>
+          <BackLink />
           {" · zlecenie "}
           <span data-testid="order-number" className="break-all">
             {order.order_number}

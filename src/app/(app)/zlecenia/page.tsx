@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { RememberList } from "@/modules/orders/back-link";
 import { listEmployees } from "@/modules/employees/queries";
 import { Activity } from "@/modules/orders/activity";
 import { FilterBar } from "@/modules/orders/filter-bar";
@@ -58,6 +59,7 @@ export default async function OrdersPage({
 
   return (
     <section className="max-w-5xl">
+      <RememberList />
       <h1 className="text-[23px]">Zlecenia</h1>
       {filters.q && (
         <p className="mt-2">

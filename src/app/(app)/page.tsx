@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { RememberList } from "@/modules/orders/back-link";
 import type { Filters, View } from "@/modules/orders/filters";
 import { countOrders, listOrders } from "@/modules/orders/list";
 import { OrderList } from "@/modules/orders/order-list";
@@ -43,6 +44,7 @@ export default async function TodayPage() {
 
   return (
     <section className="max-w-[1008px]">
+      <RememberList />
       <h1 className="text-[23px]">Dziś</h1>
       <p className="text-muted-foreground first-letter:uppercase">{today.format(new Date())}</p>
       <div className="my-5 grid grid-cols-2 gap-3 min-[820px]:grid-cols-4">
