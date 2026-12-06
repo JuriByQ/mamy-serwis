@@ -56,6 +56,10 @@ test("D33, D34: pracownik pracuje na zleceniu jako własny profil, bez Ustawień
   // Limity SLA pracownik widzi, ale nie zmienia.
   await expect(page.getByRole("heading", { name: "Limity SLA" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Zapisz limit" })).toHaveCount(0);
+  // E8: statystyki widzi także pracownik.
+  await page.goto("/zlecenia/statystyki");
+  await expect(page.getByRole("heading", { level: 1, name: "Statystyki" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Okres statystyk" })).toBeVisible();
 
   const id = unique();
   await page.goto("/zlecenia/nowe");

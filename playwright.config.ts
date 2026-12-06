@@ -13,7 +13,7 @@ export default defineConfig({
     {
       name: "app",
       testMatch:
-        /(layout|customers|employees|intake|orders|orders-views|order-screen|workflow|documents|diagnostics|work-logs|timer|sessions|history|notes|messages|templates|deletion|anonymization|sla)\.spec\.ts/,
+        /(layout|customers|employees|intake|orders|orders-views|order-screen|workflow|documents|diagnostics|work-logs|timer|sessions|stats|history|notes|messages|templates|deletion|anonymization|sla)\.spec\.ts/,
       dependencies: ["setup"],
       use: { ...devices["Desktop Chrome"], storageState: ADMIN_STATE },
     },

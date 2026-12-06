@@ -447,3 +447,13 @@ Każdą sprawę sprawdziłem względem obecnego projektu, zamiast wdrażać ją,
 - **Testy:** jednostkowe 284 (5 nowych), integracyjne 60, baza 561, E2E 125 (rozszerzony spec sesji: podsumowanie i odcinki w Przebiegu), lint, format, build, paczka bez uwag. Wizualnego przeglądu 1100 i 390 px w przeglądarce nie robiłem; układ sprawdza test na 375 px.
 - **Pozostałe zadania:** E8 (statystyki), E9 (testy końcowe i P0.14), migracje w chmurze po kopii i zgodzie.
 - **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita.
+
+## 2026-12-06: E8 statystyki (lokalnie)
+
+- **Zakres:** migracja `…230000`: funkcje `stats_orders(od, do)` (zlecenia przyjęte w okresie według priorytetu) i `stats_technicians(od, do)` (praca techników). Tylko odczyt, `security invoker`, wykonanie tylko `authenticated`, bez usuniętych zleceń. Bez nowych tabel.
+- **Trzy czasy osobno:** średni czas SLA (bez pauz, tylko zlecenia z zakończonym SLA), średni nakład pracy na zlecenie i średni czas od przyjęcia do zamknięcia. Przekroczenia tylko tam, gdzie ustalono limit („brak limitu” w przeciwnym razie).
+- **Technicy:** czas z wpisów dziennika z okresu (poprawiony wpis liczony raz), liczba zleceń i sesji pomiaru rozpoczętych w okresie, bez odrzuconych.
+- **Interfejs:** ekran „Statystyki” pod `/zlecenia/statystyki` z wyborem okresu (7, 30, 90 dni, rok; nieznana wartość wraca do 30 dni), odnośnik w stopce „Dziś”. Menu zostaje z pięcioma pozycjami. Widzi go każdy pracownik (decyzja właściciela z 2026-12-06). Odczyt odporny na brak migracji: ekran pokazuje, że statystyki nie są jeszcze dostępne.
+- **Testy:** jednostkowe 289 (5 nowych), integracyjne 61 (anonim bez dostępu, konto bez roli bez liczb), baza 581 (nowy plik: 20), E2E 126 (nowy spec statystyk, pracownik widzi ekran w specu ról), lint, format, build, paczka bez uwag.
+- **Pozostałe zadania:** E9 (testy końcowe i P0.14), przegląd wizualny ekranu, migracje w chmurze po kopii i zgodzie.
+- **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita.

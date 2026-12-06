@@ -50,4 +50,16 @@ describe("Data API", () => {
     expect(error).toBeNull();
     expect(data).toEqual([]);
   });
+
+  it("E8: statystyki są niedostępne dla anonima, a konto bez roli nie widzi liczb", async () => {
+    const args = { p_from: "2020-01-01T00:00:00Z", p_to: "2099-01-01T00:00:00Z" };
+    for (const name of ["stats_orders", "stats_technicians"]) {
+      const anonymous = await client().rpc(name, args);
+      expect(anonymous.error?.code, name).toBe("42501");
+    }
+    const supabase = await signedIn(users.noRole);
+    const orders = await supabase.rpc("stats_orders", args);
+    expect(orders.error).toBeNull();
+    expect(orders.data).toEqual([]);
+  });
 });

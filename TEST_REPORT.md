@@ -1,5 +1,17 @@
 # Raport testów
 
+## E8 statystyki (lokalnie), 2026-12-06, gałąź `feature/e2-notes`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| Testy bazy (pgTAP) | PASS | 581/581, w tym 20 nowych (`statistics.test.sql`: liczby według priorytetu, SLA trwające, przekroczenia tylko z limitem, nakład z korektą liczoną raz, odrzucony pomiar, technicy i sesje, usunięte zlecenia, uprawnienia) |
+| Unit | PASS | 289/289, w tym 5 nowych (okres, priorytety, przekroczenia, sumy) |
+| Integracyjne | PASS | 61/61 (anonim 42501, konto bez roli puste wyniki) |
+| E2E | PASS | 126/126, w tym ekran statystyk z Dziś, okresy i widok pracownika |
+| Lint, format, build, paczka | PASS | bez uwag |
+| Chmura | NOT RUN | migracja `…230000` nie jest wdrożona |
+| Przegląd wizualny | NOT RUN | ekran statystyk do obejrzenia przez właściciela |
+
 ## E7 podsumowanie i Przebieg (lokalnie), 2026-12-06, gałąź `feature/e2-notes`
 
 | Sprawdzenie | Wynik | Dowód |
