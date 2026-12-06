@@ -61,7 +61,13 @@ function Form({
         order.devices.accessories.includes(item.code),
       )}
       other={order.devices.accessories_other}
-      picker={<PrintPicker logs={order.work_logs} report={order.diagnostics[0]} />}
+      picker={
+        <PrintPicker
+          logs={order.work_logs}
+          points={order.note_points}
+          report={order.diagnostics[0]}
+        />
+      }
     />
   );
 }

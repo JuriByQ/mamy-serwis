@@ -22,7 +22,7 @@ test("D25: play, pauza, zakończenie kroku i blokada zamknięcia", async ({ page
     await activity.selectOption({ label: "Diagnostyka" });
     await expect(step).toBeVisible({ timeout: 500 });
   }).toPass();
-  await expect(stopwatch.getByRole("group")).toHaveCount(1);
+  await expect(stopwatch.getByRole("timer")).toHaveCount(1);
   await step.getByRole("button", { name: "Start" }).click();
   await expect(stopwatch.getByRole("alert")).toContainText("Wybierz technika.");
   await stopwatch.getByLabel("Technik").selectOption({ label: "Mateusz" });

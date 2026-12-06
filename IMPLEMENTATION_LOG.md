@@ -361,3 +361,11 @@
 - **Testy:** jednostkowe 233, integracyjne 53, baza 379, E2E 107, lint i format bez uwag.
 - **Pozostałe zadania:** w chmurze migracja dopiero po sprawdzonej kopii i zgodzie; włączyć tam rejestrację i potwierdzanie adresu. E2a: interfejs notatek i wydruku (zadania 3–5 planu U4).
 - **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita.
+
+## 2026-12-06: E2a notatki serwisu i wybór do wydruku (lokalnie)
+
+- **Zakres:** pole „Notatka: <czynność>” pod stoperem (Enter dodaje punkt, ✕ wycofuje po potwierdzeniu, klucz żądania zależny od treści, wysyłki kolejno, zwinięte na telefonie), punkty jako szkic w polu „Notatka” przy „Zakończ krok”, zdarzenia „Notatka” i „Wycofano punkt notatki” w „Przebiegu” z filtrem „Notatki”, wybór notatek czynności w oknie wydruku z podglądem, sekcja „Notatki serwisu” w dokumencie wydania i zwrotu.
+- **Zmienione pliki:** `src/modules/notes/**`, `work-logs/stopwatch.tsx`, `orders/{queries,timeline,feed,order-side,entry-panel}`, `documents/{print,schema,describe,sheet,print-picker}`, testy jednostkowe i `e2e/notes.spec.ts`, dokumentacja.
+- **Decyzje:** punkty czyta osobne zapytanie, żeby zlecenie otwierało się także w chmurze bez nowej tabeli; sekcja notatek na wydruku może przechodzić na kolejne strony.
+- **Pozostałe zadania:** ocena układu 1280 i 375 px oraz wydruku A4 na oko; migracja w chmurze dopiero po sprawdzonej kopii i zgodzie; E2b (komunikaty dla klienta), E3–E9.
+- **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita.

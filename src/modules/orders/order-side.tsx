@@ -85,6 +85,7 @@ function Documents({ order }: { order: Order }) {
               // Nowa wersja ma zaczynać od zapisanego wyboru.
               key={latest("release")?.id}
               logs={order.work_logs}
+              points={order.note_points}
               report={order.diagnostics[0]}
               previous={latest("release")?.print ?? undefined}
             />

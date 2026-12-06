@@ -32,5 +32,5 @@ export const releaseSchema = z.object({
   returned_accessories: z.array(z.string()).max(20).default([]),
   returned_other: checked,
   notes: optionalText(1000),
-  print: printSchema.default({ steps: [] }),
+  print: printSchema.default({ steps: [], notes: [] }),
 });

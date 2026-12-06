@@ -448,3 +448,14 @@ Wszystkie: NOT RUN.
 | Schemat formularza rejestracji | PASS | jednostkowe `register.test.ts`, razem 233 |
 | Konto bez roli: brak danych i funkcji administratora | PASS | integracyjne `auth` T03, razem 53 |
 | Rejestracja → odmowa bez roli → wybór z listy → logowanie → odłączenie | PASS | E2E `roles.spec.ts`, razem 107 |
+
+## Notatki serwisu U4/E2a (lokalnie, 2026-12-06)
+
+| Obszar | Wynik | Dowód |
+| --- | --- | --- |
+| Punkty notatek i wybór do kopii dokumentu (baza) | PASS | pgTAP `note-points.test.sql`, `note-print.test.sql`, razem 379 |
+| `activePoints`, `noteDraft`, `sameNote`, `readPrint`, sekcja „Notatki serwisu”, zdarzenia w „Przebiegu” | PASS | jednostkowe, razem 244 |
+| Enter, pusty Enter, IME, kolejność, błąd sieci bez duplikatu, wycofanie, szkic i limit 4000 znaków | PASS | E2E `notes.spec.ts` |
+| Filtr „Notatki”, zamknięte zlecenie tylko do odczytu | PASS | E2E `notes.spec.ts` |
+| Zwrot z jedną z dwóch notatek, nowa wersja pamięta wybór, 40 punktów na co najmniej 2 stronach PDF | PASS | E2E `notes.spec.ts`, razem 113 |
+| Porównanie z makietą przy 1280 i 375 px, wydruk A4 na oko | NIE WYKONANO | do obejrzenia przez właściciela |

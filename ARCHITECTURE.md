@@ -13,6 +13,7 @@ Modularny monolit Next.js (App Router). Opisuje stan faktyczny po lokalnej czę�
 | `src/modules/orders/` | dane przyjęcia, statusy i dozwolone przejścia, listy z filtrami, wyszukiwanie, zmiana statusu i technika, oś czasu zlecenia (`timeline.ts`), widoki i tryby listy w adresie (`views.ts`: `widok`, `tryb`, `typ`), tablica techników i aktywność; ekran zlecenia: etapy i dozwolone działania (`stage.ts`), „Przebieg” (`feed.ts`, `feed-view.tsx`), nagłówek, karta boczna, powrót do listy (`back-link.tsx`) |
 | `src/modules/diagnostics/` | raporty diagnostyczne: walidacja, zapis, formularz i lista |
 | `src/modules/work-logs/` | dziennik pracy i stoper (wybrana czynność i inne otwarte pomiary): walidacja, zapis, formularze |
+| `src/modules/notes/` | punkty notatek przy czynności (E2a): reguły (`points.ts`), akcje, pole pod stoperem; wybór do wydruku jest w `documents/print-picker.tsx` |
 | `src/modules/documents/` | kontrola jakości, wydanie i zwrot, dokumenty: opis snapshotu, lista, kartka A4 do druku |
 | `src/proxy.ts`, `src/lib/auth/`, `src/lib/supabase/` | odświeżanie sesji i kontrola dostępu |
 | `supabase/config.toml` | lokalny Supabase `mamy-serwis`, porty `553xx` |
