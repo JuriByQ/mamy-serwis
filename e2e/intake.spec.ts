@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
+  chooseType,
   fillOrder,
   findClient,
   goToStep,
@@ -15,22 +16,22 @@ test.beforeEach(async ({ page }) => {
 
 test("pola i checklista zależą od typu urządzenia", async ({ page }) => {
   await goToStep(page, "Urządzenie");
-  await page.getByLabel("Typ urządzenia").selectOption("laptop");
+  await chooseType(page, "laptop");
   await expect(page.getByLabel("System operacyjny")).toBeVisible();
   await expect(page.getByLabel("uszkodzone zawiasy")).toBeVisible();
   await expect(page.getByLabel("Składanie komputera", { exact: true })).toHaveCount(0);
 
-  await page.getByLabel("Typ urządzenia").selectOption("gpu");
+  await chooseType(page, "gpu");
   await expect(page.getByLabel("System operacyjny")).toHaveCount(0);
   await expect(page.getByLabel("wygięty śledź")).toBeVisible();
 
-  await page.getByLabel("Typ urządzenia").selectOption("smartphone");
+  await chooseType(page, "smartphone");
   await expect(page.getByLabel("Numer seryjny lub IMEI")).toBeVisible();
 });
 
 test("składanie komputera: lista części z sumą", async ({ page }) => {
   await goToStep(page, "Urządzenie");
-  await page.getByLabel("Typ urządzenia").selectOption("desktop");
+  await chooseType(page, "desktop");
   await page.getByLabel("Co z danymi").selectOption("not_applicable");
   await goToStep(page, "Usterka i usługi");
   await page.getByLabel("Składanie komputera", { exact: true }).check();
@@ -57,7 +58,7 @@ test("składanie komputera: lista części z sumą", async ({ page }) => {
 
 test("błędy są pokazane, a formularz zostaje wypełniony", async ({ page }) => {
   await goToStep(page, "Urządzenie");
-  await page.getByLabel("Typ urządzenia").selectOption("laptop");
+  await chooseType(page, "laptop");
   await page.getByLabel("Producent").fill("Lenovo");
   await goToStep(page, "Usterka i usługi");
   await page.getByRole("button", { name: "Przejdź do podsumowania" }).click();
@@ -82,7 +83,7 @@ test("dezaktywowana usługa znika z formularza", async ({ page }) => {
   try {
     await page.goto("/zlecenia/nowe");
     await goToStep(page, "Urządzenie");
-    await page.getByLabel("Typ urządzenia").selectOption("laptop");
+    await chooseType(page, "laptop");
     await goToStep(page, "Usterka i usługi");
     await expect(page.getByLabel("Naprawa", { exact: true })).toBeVisible();
     await expect(page.getByLabel("Odzyskiwanie danych", { exact: true })).toHaveCount(0);
@@ -109,7 +110,7 @@ test("kroki zachowują dane przy cofaniu i skakaniu", async ({ page }) => {
   await expect(current(page)).toHaveText("Klient");
   await nextStep(page, "Urządzenie");
   await expect(title(page, "Urządzenie")).toBeFocused();
-  await page.getByLabel("Typ urządzenia").selectOption("laptop");
+  await chooseType(page, "laptop");
   await page.getByLabel("Model").fill("T480");
   await nextStep(page, "Usterka i usługi");
   await page.getByLabel("Opis usterki").fill("nie ładuje");
@@ -137,7 +138,7 @@ test("Enter przechodzi dalej, a w polu wielowierszowym robi nowy wiersz", async 
 test("„Wstecz” przeglądarki cofa o krok i nie opuszcza przyjęcia", async ({ page }) => {
   await clientWithName(page);
   await nextStep(page, "Urządzenie");
-  await page.getByLabel("Typ urządzenia").selectOption("laptop");
+  await chooseType(page, "laptop");
   await page.getByLabel("Model").fill("T480");
   await nextStep(page, "Usterka i usługi");
   await page.goBack();
@@ -232,4 +233,99 @@ test("szybkie pisanie: wynik starszego zapytania nie nadpisuje nowszego", async 
   await input.pressSequentially("zzzzqqqq-brak", { delay: 20 });
   await expect(page.getByText("Nikogo nie znaleziono.")).toBeVisible();
   await expect(page.getByRole("radio")).toHaveCount(0);
+});
+
+test("typy urządzeń to przełączniki, a rzadsze pola są pod „Więcej”", async ({ page }) => {
+  await goToStep(page, "Urządzenie");
+  const types = page.getByRole("radiogroup", { name: "Typ urządzenia" });
+  await expect(types.getByRole("radio")).toHaveCount(4);
+  await chooseType(page, "smartphone");
+  await expect(page.getByLabel("Numer seryjny lub IMEI")).toBeVisible();
+  const more = page.getByRole("group", { name: "Więcej" });
+  await expect(more.getByLabel("Czy ma blokadę dostępu?")).toBeHidden();
+  await more.locator("summary").click();
+  await expect(more.getByLabel("Czy ma blokadę dostępu?")).toBeVisible();
+  await expect(more).toContainText("Nie wpisuj tu haseł");
+  await chooseType(page, "gpu");
+  await expect(page.getByLabel("pęknięty ekran")).toHaveCount(0);
+  await expect(page.getByLabel("wygięty śledź")).toBeVisible();
+});
+
+test("błąd w polu spod „Więcej” otwiera tę sekcję", async ({ page }) => {
+  await clientWithName(page);
+  await nextStep(page, "Urządzenie");
+  await chooseType(page, "laptop");
+  await page.getByLabel("Co z danymi").selectOption("preserve");
+  const more = page.getByRole("group", { name: "Więcej" });
+  await more.locator("summary").click();
+  // Przeglądarka nie pozwala przekroczyć limitu, więc zdejmujemy go na potrzeby testu serwera.
+  await page.getByLabel("Stan wizualny").evaluate((input) => input.removeAttribute("maxlength"));
+  await page.getByLabel("Stan wizualny").fill("x".repeat(1001));
+  await more.locator("summary").click();
+  await expect(page.getByLabel("Stan wizualny")).toBeHidden();
+  await goToStep(page, "Usterka i usługi");
+  await page.getByRole("button", { name: "Przejdź do podsumowania" }).click();
+  await expect(title(page, "Urządzenie")).toBeVisible();
+  await expect(page.getByLabel("Stan wizualny")).toBeVisible();
+});
+
+test("składanie komputera, potem laptop: zapis bez tej usługi i bez części", async ({ page }) => {
+  const id = unique();
+  await newClient(page);
+  await page.getByLabel("Nazwisko").fill(`Zmiana${id}`);
+  await page.getByLabel("Telefon", { exact: true }).fill(`2${id}`);
+  await nextStep(page, "Urządzenie");
+  await chooseType(page, "desktop");
+  await page.getByLabel("Co z danymi").selectOption("not_applicable");
+  await nextStep(page, "Usterka i usługi");
+  await page.getByLabel("Składanie komputera", { exact: true }).check();
+  await page.getByLabel("Opis: Składanie komputera").fill("komputer");
+  await page.getByRole("button", { name: "Dodaj część" }).click();
+  await page.getByLabel("Nazwa i model").fill("DDR5");
+  await goToStep(page, "Urządzenie");
+  await chooseType(page, "laptop");
+  await goToStep(page, "Usterka i usługi");
+  await expect(page.getByLabel("Składanie komputera", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Lista części" })).toHaveCount(0);
+  await page.getByLabel("Naprawa", { exact: true }).check();
+  await page.getByLabel("Opis: Naprawa").fill("x");
+  await page.getByLabel("Opis usterki").fill("nie działa");
+  await page.getByLabel("Osoba przyjmująca").selectOption({ label: "Wiktor" });
+  await saveOrder(page);
+  const main = page.getByRole("main");
+  await expect(main).not.toContainText("Składanie komputera");
+  await expect(main).not.toContainText("DDR5");
+});
+
+test("przyjęcie samą klawiaturą: spacja zaznacza przełączniki", async ({ page }) => {
+  await goToStep(page, "Urządzenie");
+  await page.getByRole("radio", { name: "Laptop", exact: true }).focus();
+  await page.keyboard.press("Space");
+  await expect(page.getByRole("radio", { name: "Laptop", exact: true })).toBeChecked();
+  const damage = page.getByLabel("rysy");
+  await damage.focus();
+  await page.keyboard.press("Space");
+  await expect(damage).toBeChecked();
+});
+
+test("każdy typ urządzenia zapisuje się z uszkodzeniem, akcesorium i polem spod „Więcej”", async ({
+  page,
+}) => {
+  const id = unique();
+  await fillOrder(page, { type: "laptop", lastName: `Pelne${id}`, phone: `1${id}` });
+  await goToStep(page, "Urządzenie");
+  await page.getByLabel("Producent").fill("Dell");
+  await page.getByLabel("rysy").check();
+  await page.getByLabel("zasilacz", { exact: true }).check();
+  await page.getByRole("group", { name: "Więcej" }).locator("summary").click();
+  await page.getByLabel("Stan wizualny").fill("wytarta obudowa");
+  await goToStep(page, "Usterka i usługi");
+  await page.getByLabel("Naprawa", { exact: true }).check();
+  await page.getByLabel("Opis: Naprawa").fill("x");
+  await saveOrder(page);
+  const device = page.getByRole("group", { name: "Urządzenie i akcesoria" });
+  await device.locator("summary").click();
+  for (const text of ["Dell", "rysy", "zasilacz", "wytarta obudowa"]) {
+    await expect(device).toContainText(text);
+  }
 });

@@ -1,6 +1,14 @@
 import { expect, test } from "@playwright/test";
 import { signedIn, users } from "../tests/integration/helpers";
-import { fillOrder, findClient, goToStep, nextStep, saveOrder, unique } from "./order-form";
+import {
+  chooseType,
+  fillOrder,
+  findClient,
+  goToStep,
+  nextStep,
+  saveOrder,
+  unique,
+} from "./order-form";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/zlecenia/nowe");
@@ -70,7 +78,7 @@ test("istniejący klient: wyszukanie, powrót z podsumowania i dwuklik zapisu", 
   await findClient(page, phone);
   await page.getByRole("radio", { name: new RegExp(lastName) }).check();
   await nextStep(page, "Urządzenie");
-  await page.getByLabel("Typ urządzenia").selectOption("laptop");
+  await chooseType(page, "laptop");
   await page.getByLabel("Co z danymi").selectOption("preserve");
   await nextStep(page, "Usterka i usługi");
   await page.getByLabel("Opis usterki").fill("druga sprawa");

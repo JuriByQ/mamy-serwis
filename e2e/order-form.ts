@@ -21,6 +21,18 @@ export async function nextStep(page: Page, name: string) {
   await expect(heading(page, name)).toBeVisible();
 }
 
+const TYPE_LABELS: Record<string, string> = {
+  laptop: "Laptop",
+  desktop: "Komputer stacjonarny",
+  gpu: "Karta graficzna",
+  smartphone: "Smartfon",
+};
+
+/** Typ urządzenia to grupa przełączników; przycisk działa po uruchomieniu skryptów strony. */
+export async function chooseType(page: Page, type: string) {
+  await page.getByRole("radio", { name: TYPE_LABELS[type]!, exact: true }).check();
+}
+
 /** „+ Nowy klient”: przycisk działa dopiero po uruchomieniu skryptów strony. */
 export async function newClient(page: Page) {
   await expect(async () => {
@@ -43,7 +55,7 @@ export async function fillOrder(
   await page.getByLabel("Nazwisko").fill(lastName);
   await page.getByLabel("Telefon", { exact: true }).fill(phone);
   await nextStep(page, "Urządzenie");
-  await page.getByLabel("Typ urządzenia").selectOption(type);
+  await chooseType(page, type);
   await page.getByLabel("Co z danymi").selectOption("preserve");
   await nextStep(page, "Usterka i usługi");
   await page.getByLabel("Opis usterki").fill("nie włącza się");

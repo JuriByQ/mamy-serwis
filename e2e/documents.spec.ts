@@ -1,6 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
 import { changeStatus, openForm } from "./helpers";
-import { fillOrder, goToStep, newClient, nextStep, saveOrder, unique } from "./order-form";
+import {
+  chooseType,
+  fillOrder,
+  goToStep,
+  newClient,
+  nextStep,
+  saveOrder,
+  unique,
+} from "./order-form";
 
 async function newOrder(page: Page) {
   const id = unique();
@@ -29,7 +37,7 @@ test("D20, T23, T25: samo imię wystarcza, wydruk przyjęcia nie zmienia się", 
   await newClient(page);
   await page.getByLabel("Imię").fill(name);
   await nextStep(page, "Urządzenie");
-  await page.getByLabel("Typ urządzenia").selectOption("gpu");
+  await chooseType(page, "gpu");
   await page.getByLabel("Co z danymi").selectOption("not_applicable");
   await nextStep(page, "Usterka i usługi");
   await page.getByLabel("Opis usterki").fill("artefakty");
