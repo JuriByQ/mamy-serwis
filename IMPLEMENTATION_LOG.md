@@ -492,7 +492,7 @@ Każdą sprawę sprawdziłem względem obecnego projektu, zamiast wdrażać ją,
 - **Znalezione miejsca:** `devices.notes` w kopii przyjęcia i wydania; `order_releases.notes` na wydruku wydania; `quality_checks.notes` i `quality_check.employee` na wydruku wydania; kopiowanie całych wierszy (`to_jsonb`) zamiast listy pól. Sprawdzone i bez wycieku: szkice, wycofane i nieopublikowane komunikaty (odrzuca `print_selection`, `SD002`), wpisy dziennika (tylko zaznaczone, tylko krok, treść i czas po osobnym zaznaczeniu), diagnoza (tylko zaznaczone ustalenia i rekomendacje; objawy, testy i uwagi poza kopią), punkty notatek (tylko całe zaznaczone notatki, niewycofane), `customer_reason` (osobny tekst dla klienta, D37).
 - **Zakres poprawki:** migracja `20261207000000_document_privacy.sql` (addytywna): nowa `private.document_snapshot` z jawną listą pól (urządzenie bez `notes`, części i wydanie bez `notes`, kontrola tylko z datą), `private.keys_within` i wyzwalacz `a_guard_document_snapshot` (odrzuca nowy dokument z nieznanym kluczem; tylko `INSERT`, więc anonimizacja starszych dokumentów działa). Aplikacja: `publicSnapshot()` w `describe.ts` rzutuje każdy odczytany dokument na pola publiczne (`getDocument`), więc starsze kopie z uwagami nie trafiają do przeglądarki ani na wydruk; formularze mają etykietę „Uwagi wewnętrzne” z podpowiedzią, a wybierak ostrzega, co nigdy nie trafia na dokument.
 - **Dane historyczne:** zapisanych dokumentów nie zmieniamy (są niezmienne). Starsze kopie zachowują w bazie dawne pola, widoczne tylko dla personelu; ponowny wydruk takiego dokumentu pomija uwagi i autora kontroli.
-- **Ograniczenia:** nie ma podglądu przed zapisem wydania; dokument zapisuje się i sprawdza się go na kartce, a poprawka to nowa wersja. Wybór „diagnozy” i „kroków” pokazuje pracownikowi treść wewnętrzną w wybieraku, ale na dokument trafia tylko po zaznaczeniu. Migracja nie była stosowana w chmurze (za zgodą właściciela osobno).
+- **Ograniczenia:** nie ma podglądu przed zapisem wydania; dokument zapisuje się i sprawdza się go na kartce, a poprawka to nowa wersja. Wybór „diagnozy” i „kroków” pokazuje pracownikowi treść wewnętrzną w wybieraku, ale na dokument trafia tylko po zaznaczeniu. Migracja została zastosowana w chmurze po scaleniu PR #7 (patrz wpis niżej).
 
 ## 2026-12-06: P0.14 zielone CI
 
@@ -553,3 +553,11 @@ Każdą sprawę sprawdziłem względem obecnego projektu, zamiast wdrażać ją,
 - **Zmienione pliki:** `src/modules/work-logs/stopwatch.tsx`, `src/modules/documents/print-button.tsx`, `src/app/(app)/zlecenia/[id]/page.tsx`, ten dziennik.
 - **Testy:** `npm test` 289 PASS, typecheck i `eslint src` PASS, e2e 125 PASS i 1 FAIL (`roles.spec.ts` D33/D34, brak lokalnego konta testowego „employee”, jak wcześniej). Podgląd wizualny NOT RUN.
 - **Stan git:** commit na `feature/p0-14-acceptance`.
+
+## 2026-12-07: wdrożenie D41 w chmurze
+
+- **Kopia przed zmianą:** `scripts/cloud-backup.sh` zapisała kopię w `~/ServiceDesk-kopie/ggtgmkumhxteorjnngia-2026-12-06-230305` (poza repozytorium, dane osobowe). Odtworzenie próbne: **POPRAWNE, 39 pozycji zgodnych**, niespójności 0.
+- **Migracja:** `scripts/cloud-db-push.sh`; plan (dry-run) zawierał dokładnie jedną migrację, `20261207000000_document_privacy.sql`; zastosowana za zgodą właściciela. Właściciel wpisał `TAK` przed moim przeglądem planu, plan zgadzał się z oczekiwanym.
+- **Kontrola po wdrożeniu (tylko odczyt):** 26 migracji w historii, 26 tabel bez braków RLS, 0 uprawnień anon do tabel, 0 funkcji wykonywalnych przez anon, widok listy zleceń z `security_invoker`, dane bez zmian (4 pracowników, 4 usługi, 2 zlecenia, 1 konto).
+- **Skutek:** nowe dokumenty w chmurze powstają z jawnej listy pól, bez uwag wewnętrznych w zapisanej kopii. Dokumenty sprzed wdrożenia zostały bez zmian; ich wyświetlanie i wydruk pomijają uwagi dzięki `publicSnapshot()`.
+- **Uwaga techniczna:** host poolera projektu to `aws-1-eu-west-1` (nie `aws-0-…`), co sprawdzono próbnym połączeniem bez hasła.
