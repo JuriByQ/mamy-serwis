@@ -95,9 +95,18 @@ export default async function OrderPage({
               employees={active}
             />
           )}
+          <Feed
+            order={order}
+            filter={readFeedFilter(query.filtr)}
+            oldestFirst={query.kolejnosc === "najstarsze"}
+          />
+        </div>
+        <div className="min-w-0 space-y-4">
           {!CLOSED.includes(order.status) && (
             <Stopwatch
+              key={`${order.id}-${order.status}`}
               orderId={order.id}
+              status={order.status}
               timers={order.timers}
               employees={active}
               technician={
@@ -107,13 +116,8 @@ export default async function OrderPage({
               }
             />
           )}
-          <Feed
-            order={order}
-            filter={readFeedFilter(query.filtr)}
-            oldestFirst={query.kolejnosc === "najstarsze"}
-          />
+          <OrderSide order={order} employees={employees} />
         </div>
-        <OrderSide order={order} employees={employees} />
       </div>
     </section>
   );

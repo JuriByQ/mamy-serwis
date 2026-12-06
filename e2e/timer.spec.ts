@@ -15,18 +15,29 @@ test("D25: play, pauza, zakończenie kroku i blokada zamknięcia", async ({ page
   const step = stopwatch.getByRole("group", { name: "Diagnostyka", exact: true });
   const clock = step.getByRole("timer");
 
-  await step.getByRole("button", { name: "Play" }).click();
+  const activity = stopwatch.getByLabel("Czynność");
+  // Nowe zlecenie podpowiada naprawę; w stoperze jest jeden licznik naraz.
+  await expect(activity.locator("option:checked")).toHaveText("Naprawa");
+  await expect(async () => {
+    await activity.selectOption({ label: "Diagnostyka" });
+    await expect(step).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await expect(stopwatch.getByRole("group")).toHaveCount(1);
+  await step.getByRole("button", { name: "Start" }).click();
   await expect(stopwatch.getByRole("alert")).toContainText("Wybierz technika.");
   await stopwatch.getByLabel("Technik").selectOption({ label: "Mateusz" });
-  await step.getByRole("button", { name: "Play" }).click();
+  await step.getByRole("button", { name: "Start" }).click();
   await expect(step.getByRole("button", { name: "Pauza" })).toBeVisible();
   await expect(clock).not.toHaveText("00:00:00");
+  await activity.selectOption({ label: "Testowanie" });
+  await expect(step.getByRole("button", { name: "Pauza" })).toBeVisible();
+  await activity.selectOption({ label: "Diagnostyka" });
 
   await page.reload();
   await expect(step.getByRole("button", { name: "Pauza" })).toBeVisible();
   await expect(clock).not.toHaveText("00:00:00");
   await step.getByRole("button", { name: "Pauza" }).click();
-  await expect(step.getByRole("button", { name: "Play" })).toBeVisible();
+  await expect(step.getByRole("button", { name: "Wznów" })).toBeVisible();
   const stopped = await clock.innerText();
   await page.waitForTimeout(1500);
   await expect(clock).toHaveText(stopped);
@@ -39,18 +50,19 @@ test("D25: play, pauza, zakończenie kroku i blokada zamknięcia", async ({ page
   // Po odświeżeniu technik zostaje podpowiedziany, a wznowienie nie wymaga wyboru.
   await expect(stopwatch.getByLabel("Technik").locator("option:checked")).toHaveText("Mateusz");
   await stopwatch.getByLabel("Technik").selectOption("");
-  await step.getByRole("button", { name: "Play" }).click();
+  await step.getByRole("button", { name: "Wznów" }).click();
   await expect(step.getByRole("button", { name: "Pauza" })).toBeVisible();
   await stopwatch.getByLabel("Technik").selectOption({ label: "Mateusz" });
   await step.getByRole("button", { name: "Zakończ krok" }).click();
-  await expect(step.getByRole("button", { name: "Play" })).toBeVisible();
+  await expect(step.getByRole("button", { name: "Wznów" })).toBeVisible();
   await expect(step.getByLabel("Czas w minutach")).toHaveValue("1");
   await step.getByLabel("Notatka").fill("sprawdzone zasilanie");
   await step.getByRole("button", { name: "Zapisz do dziennika" }).click();
   await expect(clock).toHaveText("00:00:00");
 
   const testing = stopwatch.getByRole("group", { name: "Testowanie", exact: true });
-  await testing.getByRole("button", { name: "Play" }).click();
+  await activity.selectOption({ label: "Testowanie" });
+  await testing.getByRole("button", { name: "Start" }).click();
   await testing.getByRole("button", { name: "Zakończ krok" }).click();
   await testing.getByRole("button", { name: "Odrzuć pomiar" }).click();
   await testing.getByRole("button", { name: "Tak, odrzuć" }).click();
