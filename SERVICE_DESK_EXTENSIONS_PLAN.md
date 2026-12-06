@@ -45,6 +45,23 @@ Nowe tabele (około ośmiu poza kolumnami i historią klienta) wychodzą poza mo
 - Czas historii statusów: zamiast stałego `clock_timestamp()` wyzwalacz zostawia czas transakcji i używa zegara tylko wtedy, gdy poprzedni wpis jest nie wcześniejszy. Stały zegar przestawiłby w osi czasu „Przyjęcie” pod technika, a dokument wydania nad zmianę statusu.
 - Zdarzenia timera, SLA, publikacji i usunięcia dochodzą w E6, E5, E2 i E4.
 
+## Rozszerzenia na nowym układzie (po U1–U3, ustalone 2026-12-06)
+
+Układ ekranów: `docs/superpowers/specs/2026-12-06-przebudowa-ux-design.md` (zlecenie na jednym ekranie z „Przebiegiem”, panel boczny, menu: „+ Nowe zlecenie”, Dziś, Zlecenia, Klienci, Ustawienia). U1–U3 są w `main`. U4 (punkty notatki i wybór na wydruk) wchodzi razem z E2, po E1b.
+
+| Etap | Miejsce w interfejsie |
+|---|---|
+| E1b | Ustawienia widzi tylko admin, z wyjątkiem szablonów (pracownik nimi zarządza). W „Zleceniach” może dojść widok „Moje”. Wszystkie nowe ekrany używają tego samego sprawdzenia roli co stare. |
+| E2 | Punkty notatki pod stoperem (U4) i filtr „Notatki” w Przebiegu. Komunikaty dla klienta: osobna sekcja „Dla klienta” w panelu bocznym z podglądem i filtr „Klient” w Przebiegu. Wybór notatek w oknie wydania i zwrotu (odstępstwa 1–3 z rozdziału 11 projektu UX). |
+| E3 | Przycisk „Wstaw szablon” przy polach tekstowych (notatka, komunikat, uzasadnienie); zarządzanie szablonami w Ustawieniach, także dla pracownika. |
+| E4 | „Edytuj” przy terminie, priorytecie i sekcji „Urządzenie” w panelu bocznym (dziś tylko odczyt); „Usuń” w menu „•••”; widok „Usunięte” w „Zleceniach” pod „Więcej”. Dziś, listy i liczby pomijają usunięte. |
+| E5 | Znacznik SLA w nagłówku zlecenia; sekcja „Czasy” (trzy czasy) w panelu bocznym; pauzy w Przebiegu; limity SLA w Ustawieniach, tylko admin. |
+| E6 | Stoper w panelu bocznym przebudowany pod sesje techników (jeden trwający odcinek na pracownika, osobne sesje); ręczny czas i korekty przy „Zakończ krok” i w Przebiegu. Do E6 obowiązuje układ z U2 (wiersz na każdą otwartą czynność, D25). |
+| E7 | Podsumowanie na górze ekranu zlecenia; Przebieg z nowymi rodzajami wpisów (SLA, sesje, notatki, komunikaty, usunięcia). Przebieg opiera się na `timeline.ts`, więc zdarzenia audytu z E1a trzeba tam podłączyć jawnie. |
+| E8 | Widok „Statystyki” w „Zleceniach” z odnośnikiem z „Dziś”; menu zostaje z pięcioma pozycjami. **Statystyki widzi także pracownik** (decyzja właściciela 2026-12-06). |
+
+Decyzje właściciela z 2026-12-06: pracownik widzi statystyki; komunikaty dla klienta mają własną sekcję w panelu bocznym; układ stopera dopasowany do E6 w planie (zmiana kodu dopiero w E6).
+
 ## Ryzyka
 
 | Ryzyko | Skutek | Reakcja |
