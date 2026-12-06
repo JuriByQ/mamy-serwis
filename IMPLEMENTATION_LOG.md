@@ -477,3 +477,10 @@ Każdą sprawę sprawdziłem względem obecnego projektu, zamiast wdrażać ją,
 - **Wynik T29 (chmura): PASS**, 30 pozycji zgodnych, niespójności 0.
 - **Zmiana hasła bazy:** hasło bazy projektu zostało zresetowane przez właściciela; aplikacja go nie używa (klucze API), więc bez wpływu na Vercel.
 - **Dalej:** wdrożenie 14 migracji (`scripts/cloud-db-push.sh`, plan bez zmian, potem `TAK`), po zgodzie właściciela.
+
+## 2026-12-06: wdrożenie migracji w chmurze (T28)
+
+- **Po kopii i zgodzie właściciela** (`scripts/cloud-db-push.sh`, plan bez zmian przejrzany, potem `TAK`) zastosowano w projekcie `ggtgmkumhxteorjnngia` 14 migracji: `audit_values` … `statistics`. Historia ma teraz 25 migracji.
+- **Kontrola po wdrożeniu (tylko odczyt):** 26 tabel, żadna bez RLS; 0 uprawnień anon do tabel; 0 funkcji wykonywalnych przez anon; widok listy zleceń z `security_invoker`; dane bez zmian (2 zlecenia, 4 pracowników, 4 usługi, 1 konto).
+- **Uwaga o kolejności:** baza w chmurze jest teraz nowsza niż kod na `main` (Vercel). Starszy kod nie zna `time_reason` (D31), więc ręczny czas i zmiana zmierzonego czasu w produkcyjnej aplikacji będą odrzucane do czasu scalenia PR #4. Pozostałe ekrany `main` działają na nowej bazie.
+- **Dalej:** scalenie PR #4 (wdroży kod pasujący do bazy), potem sprawdzenie aplikacji pod adresem produkcyjnym; D8, okres przechowywania z D17, limity SLA, makieta i wydruk A4 po stronie właściciela.

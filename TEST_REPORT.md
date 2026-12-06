@@ -15,7 +15,7 @@
 | Lint, typy, format, build | PASS | bez uwag |
 | T29 kopia i odtworzenie, baza lokalna | PASS | 39 pozycji zgodnych, niespójności 0 |
 | T29 kopia i odtworzenie, baza w chmurze | PASS | 2026-12-06: kopia projektu `ggtgmkumhxteorjnngia` (1 klient, 2 zlecenia, 3 dokumenty) odtworzona w jednorazowej bazie, 30 pozycji zgodnych, niespójności 0, RLS i uprawnienia anon bez uwag |
-| T28 wdrożenie migracji w chmurze | NOT RUN | w chmurze brakuje 14 migracji; wdrożenie po kopii i zgodzie |
+| T28 wdrożenie migracji w chmurze | PASS | 2026-12-06 po kopii i zgodzie właściciela: plan zgodny z oczekiwanymi 14 migracjami, zastosowane, 25 migracji w historii; kontrola po: 26 tabel, 0 bez RLS, 0 uprawnień anon, 0 funkcji dla anon, widok z `security_invoker`; dane bez zmian (2 zlecenia, 4 pracowników, 4 usługi, 1 konto) |
 | Przegląd wizualny, makieta, wydruk A4 | NOT RUN | po stronie właściciela |
 
 ## E8 statystyki (lokalnie), 2026-12-06, gałąź `feature/e2-notes`
