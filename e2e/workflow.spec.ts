@@ -55,7 +55,10 @@ test("T18, T32: zmiany statusu z notatką, historia, anulowanie i zwrot", async 
   await dialog.getByRole("button", { name: "Potwierdź" }).click();
   await expect(current(page)).toHaveText("Oczekuje na decyzję klienta");
   await changeStatus(page, "Anuluj zlecenie", "Anulowane", "rezygnacja klienta");
-  await expect(page.getByRole("button", { name: "Więcej działań" })).toHaveCount(0);
+  // Zamknięte zlecenie nie ma już działań na statusie; admin ma w menu tylko „Usuń zlecenie”.
+  await page.getByRole("button", { name: "Więcej działań" }).click();
+  await expect(page.getByRole("menuitem")).toHaveText(["Usuń zlecenie"]);
+  await page.keyboard.press("Escape");
 
   const history = page.getByRole("region", { name: "Przebieg" });
   await expect(history.getByRole("listitem").filter({ hasText: "Status:" })).toHaveCount(4);

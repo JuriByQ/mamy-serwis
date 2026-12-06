@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(23);
+select plan(25);
 
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000a1', 'pgtap@servicedesk.test');
 insert into employees (id, name, is_active) values
@@ -41,6 +41,7 @@ select pg_temp.pass(60);
 select pause_timer((select id from t));
 select ok((select elapsed_seconds between 150 and 156 from work_timers where id = (select id from t)), 'wznowienie dolicza');
 select isnt(pg_temp.start('testing'), (select id from t), 'inny krok ma własny stoper');
+select pause_timer((select id from work_timers where order_id = (select a from o) and activity = 'testing' and closed_at is null));
 select throws_ok($$select start_timer((select a from o), 'repair', '00000000-0000-0000-0000-0000000000e2')$$, 'P0001', null, 'D3: nieaktywny technik');
 
 update service_orders set status = 'diagnostics' where id = (select a from o);
@@ -62,14 +63,20 @@ select throws_ok($$update work_timers set elapsed_seconds = 1 where id = (select
 select throws_ok($$delete from work_timers where id = (select id from t)$$, 'P0001', null, 'pomiarów się nie usuwa');
 select isnt(pg_temp.start(), (select id from t), 'po zakończeniu play zaczyna od nowa');
 
-create temp table other as select id, activity from work_timers where order_id = (select a from o) and closed_at is null;
+create temp table other as select id from work_timers where order_id = (select a from o) and closed_at is null and activity = 'diagnostics';
 grant select on other to authenticated;
-select pg_temp.start('testing');
-select is((select count(*)::int from work_timers where order_id = (select a from o) and running_since is not null), 2, 'dwa stopery naraz');
-select lives_ok($$select finish_timer((select id from other where activity = 'testing'),
-  '{"employee_id":"00000000-0000-0000-0000-0000000000e1","description":"noc","minutes":15}')$$, 'czas można poprawić przy zakończeniu');
+select throws_ok($$select pg_temp.start('testing')$$, 'SD007', null, 'D30: drugi pomiar tego technika naraz jest odrzucony');
+select pause_timer((select id from other));
+create temp table second as select pg_temp.start('testing') as id;
+grant select on second to authenticated;
+select is((select count(*)::int from work_timers where order_id = (select a from o) and running_since is not null), 1, 'trwa jeden pomiar naraz');
+select throws_ok($$select finish_timer((select id from second),
+  '{"employee_id":"00000000-0000-0000-0000-0000000000e1","description":"noc","minutes":15}')$$,
+  'SD002', null, 'zmiana zmierzonego czasu wymaga uzasadnienia');
+select lives_ok($$select finish_timer((select id from second),
+  '{"employee_id":"00000000-0000-0000-0000-0000000000e1","description":"noc","minutes":15,"time_reason":"zapomniana pauza"}')$$, 'czas można poprawić z uzasadnieniem');
 select is((select minutes from work_logs where order_id = (select a from o) and description = 'noc'), 15, 'zapisany poprawiony czas');
-select discard_timer((select id from other where activity = 'diagnostics'));
+select discard_timer((select id from other));
 select lives_ok($$select change_order_status((select a from o), 'diagnostics', 'cancelled', 'x')$$, 'po zakończeniu i odrzuceniu można zamknąć');
 select throws_ok($$select pg_temp.start()$$, 'SD002', null, 'w zamkniętym zleceniu nie ma stopera');
 

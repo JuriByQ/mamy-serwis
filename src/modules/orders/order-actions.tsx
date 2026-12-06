@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { AddEntry } from "./add-entry";
+import { DeleteDialog } from "./delete-dialog";
 import { menuItem, menuPopup } from "./menu-styles";
 import { orderActions, type OrderAction, type Report } from "./stage";
 import { CLOSED, type OrderStatus } from "./status";
@@ -19,15 +20,19 @@ export function OrderActions({
   report,
   released,
   releaseDocumentId,
+  isAdmin = false,
 }: {
   orderId: string;
   status: OrderStatus;
   report: Report;
   released: boolean;
   releaseDocumentId?: string;
+  /** D38: usuwa tylko admin. */
+  isAdmin?: boolean;
 }) {
   const { primary, menu } = orderActions({ status, report, released });
   const [move, setMove] = useState<Move | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const more = useRef<HTMLButtonElement>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -78,7 +83,7 @@ export function OrderActions({
           </a>
         </div>
       )}
-      {menu.length > 0 && (
+      {(menu.length > 0 || isAdmin) && (
         <Menu.Root>
           <Menu.Trigger
             ref={more}
@@ -110,10 +115,31 @@ export function OrderActions({
                     </Menu.LinkItem>
                   ),
                 )}
+                {isAdmin && (
+                  <Menu.Item
+                    className={menuItem}
+                    onClick={() => {
+                      opener.current = more.current;
+                      setDeleting(true);
+                    }}
+                  >
+                    Usuń zlecenie
+                  </Menu.Item>
+                )}
               </Menu.Popup>
             </Menu.Positioner>
           </Menu.Portal>
         </Menu.Root>
+      )}
+      {deleting && (
+        <DeleteDialog
+          orderId={orderId}
+          onClose={() => {
+            setDeleting(false);
+            requestAnimationFrame(() => opener.current?.focus());
+          }}
+          returnFocus={opener}
+        />
       )}
       {move && <StatusDialog orderId={orderId} {...move} onClose={close} returnFocus={opener} />}
     </div>

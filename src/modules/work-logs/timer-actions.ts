@@ -29,6 +29,13 @@ async function call(
     SD002: "Pomiar zmienił się w międzyczasie. Odśwież stronę.",
     P0001: "Wybrany pracownik jest już nieaktywny. Odśwież stronę.",
   };
+  // D30 i D31: komunikaty bazy wskazują zlecenie albo brak uzasadnienia i nie zawierają danych osobowych.
+  if (
+    error.code === "SD007" ||
+    (error.code === "SD002" && error.message.includes("uzasadnienia"))
+  ) {
+    return { error: error.message };
+  }
   return { error: messages[error.code] ?? FAILED };
 }
 
@@ -79,6 +86,7 @@ export async function finishTimer(
     employee_id: formData.get("employee_id"),
     description: String(formData.get("description") ?? ""),
     minutes: String(formData.get("minutes") ?? ""),
+    time_reason: String(formData.get("time_reason") ?? ""),
   });
   if (!parsed.success) {
     return { error: parsed.error.issues.map((issue) => issue.message).join(" ") };

@@ -22,11 +22,11 @@ Wymagania i decyzje: `SERVICEDESK_SPEC_ADDENDUM.md`. Stan wyjściowy: `SERVICE_D
 | E2 | `visibility`, `order_notes`, `order_customer_messages`, teksty statusów, ekran „informacje dla klienta” z podglądem, D37, kopia dokumentu bez uwag wewnętrznych | testy komunikacji | E1b |
 | E3 | `template_categories`, `templates`, wspólny wybierak, zawartość początkowa; podpięcie do E2 | testy szablonów | E1b, E2 |
 | E4 | kolumny usunięcia, funkcje usuń i przywróć, filtry, ekran usuniętych, edycja zlecenia i urządzenia z audytem | testy soft delete i audytu | E1a, E1b |
-| E5 | `order_sla_pauses` uzupełniane wyzwalaczem na statusie, jedna otwarta pauza na zlecenie, `sla_limits` bez wartości, widok trzech czasów, uzupełnienie pauz z historii | testy SLA | E1a |
-| E6 | `work_timers` rozbudowane do sesji, segmenty i zdarzenia, jeden trwający segment na pracownika, osobne sesje techników, ręczny czas i korekty z uzasadnieniem | testy timera, w tym równoczesne starty | E1b |
-| E7 | podsumowanie realizacji; oś czasu z P0.13 rozszerzona o SLA, sesje, notatki, komunikaty i usunięcia | przegląd na 1100 i 390 px | E2, E4–E6 |
-| E8 | statystyki czasu pracy i SLA, osobno | testy zapytań i E2E | E5, E6 |
-| E9 | pełne testy jednostkowe, integracyjne, E2E, bezpieczeństwa; razem z P0.14 | wszystkie krytyczne PASS | E1a–E8 |
+| E5 (**gotowe lokalnie 2026-12-06**, migracja `…210000`; wyzwalacz stoi na `order_status_history`, nie na `service_orders.status`: każda zmiana statusu, kontrola jakości i wydanie już tam trafiają, a czas pauzy jest dokładnie czasem wpisu) | `order_sla_pauses` uzupełniane wyzwalaczem na statusie, jedna otwarta pauza na zlecenie, `sla_limits` bez wartości, widok trzech czasów, uzupełnienie pauz z historii | testy SLA | E1a |
+| E6 (**gotowe lokalnie 2026-12-06**, migracja `…220000`; D30 i D31, odcinki w `work_timer_segments`) | `work_timers` rozbudowane do sesji, segmenty i zdarzenia, jeden trwający segment na pracownika, osobne sesje techników, ręczny czas i korekty z uzasadnieniem | testy timera, w tym równoczesne starty | E1b |
+| E7 (**gotowe lokalnie 2026-12-06**, bez migracji) | podsumowanie realizacji; oś czasu z P0.13 rozszerzona o SLA, sesje, notatki, komunikaty i usunięcia | przegląd na 1100 i 390 px | E2, E4–E6 |
+| E8 (**gotowe lokalnie 2026-12-06**, migracja `…230000`, ekran `/zlecenia/statystyki`) | statystyki czasu pracy i SLA, osobno | testy zapytań i E2E | E5, E6 |
+| E9 (**lokalna część wykonana 2026-12-06**, chmura czeka na kopię i zgodę) | pełne testy jednostkowe, integracyjne, E2E, bezpieczeństwa; razem z P0.14 | wszystkie krytyczne PASS | E1a–E8 |
 
 ## Projekt techniczny (zatwierdzony 2026-12-05)
 
@@ -55,7 +55,7 @@ Układ ekranów: `docs/superpowers/specs/2026-12-06-przebudowa-ux-design.md` (zl
 | E2 | Punkty notatki pod stoperem (U4) i filtr „Notatki” w Przebiegu. Komunikaty dla klienta: osobna sekcja „Dla klienta” w panelu bocznym z podglądem i filtr „Klient” w Przebiegu. Wybór notatek w oknie wydania i zwrotu (odstępstwa 1–3 z rozdziału 11 projektu UX). |
 | E3 | Przycisk „Wstaw szablon” przy polach tekstowych (notatka, komunikat, uzasadnienie); zarządzanie szablonami w Ustawieniach, także dla pracownika. |
 | E4 | „Edytuj” przy terminie, priorytecie i sekcji „Urządzenie” w panelu bocznym (dziś tylko odczyt); „Usuń” w menu „•••”; widok „Usunięte” w „Zleceniach” pod „Więcej”. Dziś, listy i liczby pomijają usunięte. |
-| E5 | Znacznik SLA w nagłówku zlecenia; sekcja „Czasy” (trzy czasy) w panelu bocznym; pauzy w Przebiegu; limity SLA w Ustawieniach, tylko admin. |
+| E5 | Znacznik SLA w nagłówku zlecenia; sekcja „Czasy” (trzy czasy) w panelu bocznym; pauzy w Przebiegu; limity SLA w Ustawieniach: pracownik je widzi (decyzja 2026-12-06), zmienia tylko admin. |
 | E6 | Stoper w panelu bocznym przebudowany pod sesje techników (jeden trwający odcinek na pracownika, osobne sesje); ręczny czas i korekty przy „Zakończ krok” i w Przebiegu. Do E6 obowiązuje układ z U2 (wiersz na każdą otwartą czynność, D25). |
 | E7 | Podsumowanie na górze ekranu zlecenia; Przebieg z nowymi rodzajami wpisów (SLA, sesje, notatki, komunikaty, usunięcia). Przebieg opiera się na `timeline.ts`, więc zdarzenia audytu z E1a trzeba tam podłączyć jawnie. |
 | E8 | Widok „Statystyki” w „Zleceniach” z odnośnikiem z „Dziś”; menu zostaje z pięcioma pozycjami. **Statystyki widzi także pracownik** (decyzja właściciela 2026-12-06). |
@@ -67,7 +67,7 @@ Decyzje właściciela z 2026-12-06: pracownik widzi statystyki; komunikaty dla k
 - Migracja `20261206125000_roles.sql`, plan `docs/superpowers/plans/2026-12-06-e1b-roles.md`.
 - Rola `employee`, `private.is_staff()`, powiązanie konta z profilem (`employees.user_id`, `link_employee_account`), D34 w diagnostyce, dzienniku, kontroli i stoperze.
 - Interfejs: menu bez Ustawień dla pracownika, wybór wykonawcy ograniczony do własnego profilu, historia zmian klienta tylko dla admina, powiązanie konta w Ustawieniach.
-- Do potwierdzenia: czy wydanie sprzętu ma też wymagać własnego profilu (dziś nie, bo D34 go nie wymienia); czy limity SLA są widoczne dla pracownika (dziś tylko admin).
+- Rozstrzygnięte 2026-12-06: wydanie sprzętu też zapisuje się jako własny profil (D34; interfejs już tak działał, baza dostała to samo sprawdzenie). Rozstrzygnięte 2026-12-06: pracownik widzi limity SLA (tylko odczyt), zmienia je admin.
 
 ## Ryzyka
 
@@ -84,5 +84,6 @@ Decyzje właściciela z 2026-12-06: pracownik widzi statystyki; komunikaty dla k
 ## Otwarte parametry
 
 - limity SLA dla priorytetów (nie blokują E5);
-- przed E4: czy stare wartości opisu usterki, uwag i numeru seryjnego zachowywać w historii możliwej do anonimizacji (dziś audyt zapisuje tylko nazwy tych pól);
-- D8, D9, D17.
+- rozstrzygnięte w E4: stare wartości opisu usterki, uwag i numeru seryjnego nie trafiają do audytu (zapisuje on tylko nazwy pól);
+- D9 zamknięte: tylko wydruk HTML ze snapshotu, bez archiwum PDF;
+- D8 (treść warunków przyjęcia) czeka na treść od właściciela. D17: mechanizm anonimizacji zrobiony (migracja `…200000`); czeka na decyzję właściciela o okresie przechowywania. Oba są warunkiem produkcji z prawdziwymi klientami.

@@ -35,9 +35,9 @@ select throws_ok($$select record_work_log((select a from o), pg_temp.entry('{"em
 
 create temp table first as select id from work_logs where order_id = (select a from o);
 grant select on first to authenticated;
-select record_work_log((select a from o), pg_temp.entry('{"activity":"testing","description":"obciążenie","minutes":120}'));
+select record_work_log((select a from o), pg_temp.entry('{"activity":"testing","description":"obciążenie","minutes":120,"time_reason":"pomiar na papierze"}'));
 select lives_ok($$select record_work_log((select a from o), pg_temp.entry(jsonb_build_object(
-  'description', 'nowa pasta', 'minutes', 45, 'corrects_id', (select id from first))))$$, 'T22: korekta starszego wpisu');
+  'description', 'nowa pasta', 'minutes', 45, 'time_reason', 'poprawka', 'corrects_id', (select id from first))))$$, 'T22: korekta starszego wpisu');
 select is((select count(*)::int from work_logs where order_id = (select a from o)), 3, 'T22: oryginał zostaje');
 select throws_ok($$select record_work_log((select a from o), pg_temp.entry(jsonb_build_object('corrects_id', (select id from first))))$$,
   'SD002', null, 'poprawionego wpisu nie poprawia się drugi raz');

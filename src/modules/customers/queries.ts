@@ -69,7 +69,8 @@ export async function countOrdersByCustomer(ids: string[]): Promise<Record<strin
         const { count, error } = await supabase
           .from("service_orders")
           .select("id", { count: "exact", head: true })
-          .eq("customer_id", id);
+          .eq("customer_id", id)
+          .is("deleted_at", null);
         if (error) throw new Error("Nie udało się policzyć zleceń klienta.");
         return [id, count ?? 0] as const;
       }),
@@ -94,4 +95,16 @@ export async function listCustomerChanges(id: string) {
     .limit(CHANGE_LIMIT);
   if (error) throw new Error("Nie udało się odczytać historii klienta.");
   return customerChanges(data as AuditEntry[]);
+}
+
+/** Czy karta jest zanonimizowana (D17). Odporne na brak kolumny w bazie bez tej migracji. */
+export async function isCustomerAnonymized(id: string): Promise<boolean> {
+  await requireStaff();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("customers")
+    .select("anonymized_at")
+    .eq("id", id)
+    .maybeSingle();
+  return !error && data?.anonymized_at != null;
 }

@@ -5,6 +5,7 @@ import { startTransition, useActionState, useState, type FormEvent } from "react
 import { Button } from "@/components/ui/button";
 import { field } from "@/lib/field";
 import { formatMoment } from "@/modules/documents/describe";
+import { TemplatePicker } from "@/modules/templates/template-picker";
 import { addWorkLog, type FormResult } from "./actions";
 import { ACTIVITIES, currentLogs, type WorkLog } from "./activities";
 
@@ -106,6 +107,10 @@ export function WorkLogForm({
             </label>
           </div>
           <label className={label}>
+            Uzasadnienie czasu (przy czasie wpisanym ręcznie albo zmienionym w korekcie)
+            <input className={field} name="time_reason" maxLength={500} />
+          </label>
+          <label className={label}>
             Notatka
             <textarea
               className={cn(field, "py-2")}
@@ -115,11 +120,15 @@ export function WorkLogForm({
               defaultValue={source?.description ?? ""}
             />
           </label>
+          <TemplatePicker
+            name="description"
+            categories={["service_actions", "internal_notes", "recommendations"]}
+          />
         </div>
         <p className="text-muted-foreground text-sm">
           Zapisanego wpisu nie można zmienić; poprawka to nowy wpis, możliwy do zamknięcia zlecenia.
-          Czas można też zmierzyć stoperem. Notatkę można później wydrukować klientowi. Nie wpisuj
-          haseł ani PIN-ów.
+          Czas można też zmierzyć stoperem, wtedy uzasadnienie nie jest potrzebne. Notatkę można
+          później wydrukować klientowi. Nie wpisuj haseł ani PIN-ów.
         </p>
         <Button type="submit" disabled={pending} className="min-h-11">
           Zapisz wpis

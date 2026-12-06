@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { requireStaff } from "@/lib/auth/require-staff";
 import { RememberList } from "@/modules/orders/back-link";
 import { listEmployees } from "@/modules/employees/queries";
 import { Activity } from "@/modules/orders/activity";
@@ -44,6 +45,7 @@ export default async function OrdersPage({
   const mode = readMode(params.tryb);
   const kind = readKind(params.typ);
   const view = resolveView(filters, mode);
+  const { isAdmin } = await requireStaff();
   const employees = mode === "aktywnosc" ? [] : await listEmployees();
 
   const pill = (target: (typeof SAVED_VIEWS)[number]) => (
@@ -88,7 +90,14 @@ export default async function OrdersPage({
             {SAVED_VIEWS.map(pill)}
             <details open={view !== undefined && MORE_VIEWS.includes(view)}>
               <summary className="sd-chip">Więcej</summary>
-              <div className="mt-1.5 flex flex-wrap gap-1.5">{MORE_VIEWS.map(pill)}</div>
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {MORE_VIEWS.map(pill)}
+                {isAdmin && (
+                  <Link href="/zlecenia/usuniete" className="sd-chip">
+                    Usunięte
+                  </Link>
+                )}
+              </div>
             </details>
           </nav>
         )}

@@ -48,10 +48,26 @@ describe("wybrana czynność stopera", () => {
     expect(defaultActivity(status, [])).toBe(activity);
   });
 
-  it("pokazuje wybraną i wszystkie inne otwarte, bez powtórzeń", () => {
+  it("pokazuje wybraną czynność i wszystkie inne otwarte pomiary, bez powtórzeń", () => {
     const timers = [open("diagnostics"), open("testing", true)];
-    expect(stopwatchRows(timers, "repair")).toEqual(["repair", "diagnostics", "testing"]);
-    expect(stopwatchRows(timers, "testing")).toEqual(["testing", "diagnostics"]);
-    expect(stopwatchRows([], "repair")).toEqual(["repair"]);
+    const keys = (selected: Timer["activity"], chosen: string) =>
+      stopwatchRows(timers, selected, chosen).map((row) => row.key);
+    expect(keys("repair", "e")).toEqual(["repair-e", "diagnostics-e", "testing-e"]);
+    expect(keys("testing", "e")).toEqual(["testing-e", "diagnostics-e"]);
+    expect(stopwatchRows([], "repair", "e").map((row) => row.key)).toEqual(["repair-e"]);
+  });
+
+  it("pomiary różnych techników tej samej czynności to osobne wiersze (D30)", () => {
+    const other: Timer = { ...open("repair", true), id: "t2", employee_id: "z" };
+    const rows = stopwatchRows([open("repair"), other], "repair", "e");
+    expect(rows.map((row) => [row.key, row.timer?.id])).toEqual([
+      ["repair-e", "repair"],
+      ["repair-z", "t2"],
+    ]);
+  });
+
+  it("wybrany technik bez pomiaru dostaje pusty wiersz startu", () => {
+    const [first] = stopwatchRows([open("repair", true)], "repair", "z");
+    expect(first).toMatchObject({ key: "repair-z", employeeId: "z", timer: undefined });
   });
 });

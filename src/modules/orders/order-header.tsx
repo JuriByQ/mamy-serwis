@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { displayName, extraPhone } from "@/modules/customers/display-name";
 import { deviceTitle } from "@/modules/devices/title";
+import { slaBadge, type OrderTimes } from "@/modules/sla/sla";
 import { BackLink } from "./back-link";
 import type { Order } from "./queries";
 import { isOverdue, priorityLabel, todayInWarsaw } from "./status";
@@ -12,7 +13,8 @@ const received = new Intl.DateTimeFormat("pl-PL", {
   timeZone: "Europe/Warsaw",
 });
 
-export function OrderHeader({ order }: { order: Order }) {
+export function OrderHeader({ order, times }: { order: Order; times?: OrderTimes | null }) {
+  const sla = slaBadge(times ?? null);
   const name = displayName(order.customers);
   const phone = extraPhone(name, order.customers.phone);
   return (
@@ -45,6 +47,11 @@ export function OrderHeader({ order }: { order: Order }) {
         )}
         {isOverdue(order.due_date, order.status, todayInWarsaw()) && (
           <span className="sd-tag sd-tag-red">Przeterminowane</span>
+        )}
+        {sla && (
+          <span data-testid="order-sla" className={`sd-tag sd-tag-${sla.tone}`}>
+            {sla.text}
+          </span>
         )}
       </p>
     </header>

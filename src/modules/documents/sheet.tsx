@@ -1,4 +1,4 @@
-import { describeDocument, formatMoment } from "./describe";
+import { describeDocument, formatMoment, NOTES_TITLE } from "./describe";
 import type { StoredDocument } from "./queries";
 
 /** Kartka A4. Wszystko poza numerem wersji pochodzi z zapisanej kopii danych. */
@@ -12,7 +12,11 @@ export function Sheet({ document }: { document: StoredDocument }) {
         <p className="font-medium break-all">Zlecenie {snapshot.order_number}</p>
       </header>
       {sections.map((section) => (
-        <section key={section.title} className="mt-3 break-inside-avoid">
+        // Długa notatka może przejść na kolejne strony; reszta sekcji trzyma się razem.
+        <section
+          key={section.title}
+          className={section.title === NOTES_TITLE ? "mt-3" : "mt-3 break-inside-avoid"}
+        >
           <h2 className="font-semibold">{section.title}</h2>
           <dl className="mt-1 grid grid-cols-[12rem_1fr] gap-x-3">
             {section.rows.map(([label, value], index) => (

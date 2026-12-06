@@ -4,6 +4,9 @@ import { createClient } from "@/lib/supabase/server";
 import type { DeviceRow } from "@/modules/devices/describe";
 import type { Report } from "@/modules/diagnostics/results";
 import type { PrintChoice } from "@/modules/documents/print";
+import type { CustomerMessage } from "@/modules/messages/messages";
+import type { NotePoint } from "@/modules/notes/points";
+import type { SlaPause } from "@/modules/sla/sla";
 import type { WorkLog } from "@/modules/work-logs/activities";
 import { readTimer, type Timer, type TimerRow } from "@/modules/work-logs/timer";
 import type { OrderStatus, Priority } from "./status";
@@ -35,6 +38,13 @@ export type Order = {
   work_logs: WorkLog[];
   /** Niezakończone pomiary czasu. */
   timers: Timer[];
+  /** Punkty notatek, od najstarszego; puste, gdy baza nie ma jeszcze tabeli. */
+  note_points: NotePoint[];
+  /** Komunikaty dla klienta, od najstarszego; puste, gdy baza nie ma jeszcze tabeli. */
+  customer_messages: CustomerMessage[];
+  sla_pauses: SlaPause[];
+  /** Usunięte zlecenie widzi tylko admin; `null`, gdy zlecenie nie jest usunięte. */
+  deletion: { deleted_at: string; reason: string } | null;
   order_releases: TimelineSource["order_releases"];
   quality_checks: TimelineSource["quality_checks"];
   /** Od najnowszego. */
@@ -105,8 +115,49 @@ export async function getOrder(id: string): Promise<Order | null> {
     .maybeSingle();
   if (error) throw new Error("Nie udało się odczytać zlecenia.");
   if (!data) return null;
-  const { work_timers, ...order } = data as unknown as Omit<Order, "timers"> & {
+  const { work_timers, ...order } = data as unknown as Omit<
+    Order,
+    "timers" | "note_points" | "customer_messages" | "deletion" | "sla_pauses"
+  > & {
     work_timers: TimerRow[];
   };
-  return { ...order, timers: work_timers.map((row) => readTimer(row)) };
+  // Osobne zapytanie: zlecenie otwiera się także wtedy, gdy tabeli notatek jeszcze nie ma.
+  const notes = await supabase
+    .from("order_note_points")
+    .select("id, activity, body, created_at, withdrawn_at")
+    .eq("order_id", id)
+    .order("created_at")
+    .order("id");
+  const messages = await supabase
+    .from("order_customer_messages")
+    .select("id, body, corrects_id, created_at, published_at, withdrawn_at")
+    .eq("order_id", id)
+    .order("created_at")
+    .order("id");
+  const pauses = await supabase
+    .from("order_sla_pauses")
+    .select("id, pause_reason, paused_at, resumed_at")
+    .eq("order_id", id)
+    .order("id");
+  // Stan usunięcia czyta osobne zapytanie: zlecenie otwiera się także przed migracją E4.
+  const deleted = await supabase
+    .from("service_orders")
+    .select("deleted_at, deletion_reason")
+    .eq("id", id)
+    .maybeSingle();
+  const deletion =
+    !deleted.error && deleted.data?.deleted_at
+      ? {
+          deleted_at: deleted.data.deleted_at as string,
+          reason: deleted.data.deletion_reason as string,
+        }
+      : null;
+  return {
+    ...order,
+    deletion,
+    timers: work_timers.map((row) => readTimer(row)),
+    note_points: notes.error ? [] : (notes.data as NotePoint[]),
+    customer_messages: messages.error ? [] : (messages.data as CustomerMessage[]),
+    sla_pauses: pauses.error ? [] : (pauses.data as SlaPause[]),
+  };
 }

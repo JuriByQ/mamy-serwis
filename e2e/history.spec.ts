@@ -27,6 +27,7 @@ test("D26, D27: oś czasu, zwrot, zamknięty technik i zmiany klienta", async ({
   await openForm(page, "Zwróć sprzęt", "Zwrot sprzętu");
   const release = page.getByRole("region", { name: "Zwrot sprzętu" });
   await release.getByLabel("Kto wydał").selectOption({ label: "Wiktor" });
+  await release.getByLabel("Powód zwrotu (zobaczy go klient)").fill("Rezygnacja");
   await release.getByRole("button", { name: "Wydaj sprzęt" }).click();
   await expect(release).toHaveCount(0);
 

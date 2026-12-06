@@ -14,11 +14,19 @@ const TABLES = [
   "audit_logs",
   "diagnostics",
   "work_logs",
+  "work_timer_segments",
   "documents",
   "order_parts",
   "quality_checks",
   "order_releases",
   "customer_history",
+  "order_note_points",
+  "order_customer_messages",
+  "template_categories",
+  "templates",
+  "order_deletions",
+  "order_sla_pauses",
+  "sla_limits",
 ];
 
 describe("Data API", () => {
@@ -41,5 +49,17 @@ describe("Data API", () => {
     const { data, error } = await supabase.from("audit_logs").select("*").limit(1);
     expect(error).toBeNull();
     expect(data).toEqual([]);
+  });
+
+  it("E8: statystyki są niedostępne dla anonima, a konto bez roli nie widzi liczb", async () => {
+    const args = { p_from: "2020-01-01T00:00:00Z", p_to: "2099-01-01T00:00:00Z" };
+    for (const name of ["stats_orders", "stats_technicians"]) {
+      const anonymous = await client().rpc(name, args);
+      expect(anonymous.error?.code, name).toBe("42501");
+    }
+    const supabase = await signedIn(users.noRole);
+    const orders = await supabase.rpc("stats_orders", args);
+    expect(orders.error).toBeNull();
+    expect(orders.data).toEqual([]);
   });
 });

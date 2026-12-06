@@ -4,6 +4,7 @@ import { cn } from "cn";
 import { startTransition, useActionState, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { field } from "@/lib/field";
+import { TemplatePicker } from "@/modules/templates/template-picker";
 import { addReport, type FormResult } from "./actions";
 import { RESULTS, TEXTS, type Report } from "./results";
 
@@ -82,16 +83,19 @@ export function ReportForm({
             </label>
           </div>
           {TEXTS.map(([name, text]) => (
-            <label key={name} className={label}>
-              {text}
-              <textarea
-                className={cn(field, "py-2")}
-                name={name}
-                rows={2}
-                maxLength={4000}
-                defaultValue={source?.[name] ?? ""}
-              />
-            </label>
+            <div key={name}>
+              <label className={label}>
+                {text}
+                <textarea
+                  className={cn(field, "py-2")}
+                  name={name}
+                  rows={2}
+                  maxLength={4000}
+                  defaultValue={source?.[name] ?? ""}
+                />
+              </label>
+              <TemplatePicker name={name} categories={["diagnostics", "recommendations"]} />
+            </div>
           ))}
         </div>
         <p className="text-muted-foreground text-sm">

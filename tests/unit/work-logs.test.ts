@@ -70,11 +70,15 @@ describe("wybór treści wydruku", () => {
           ["print_time", guid(2)],
         ]),
       ),
-    ).toEqual({ steps: [{ id: guid(1), note: true, time: false }] });
+    ).toEqual({ steps: [{ id: guid(1), note: true, time: false }], notes: [], messages: [] });
   });
 
   it("diagnoza tylko gdy coś zaznaczono", () => {
-    expect(readPrint(form([["print_diagnostic", guid(3)]]))).toEqual({ steps: [] });
+    expect(readPrint(form([["print_diagnostic", guid(3)]]))).toEqual({
+      steps: [],
+      notes: [],
+      messages: [],
+    });
     expect(
       readPrint(
         form([
@@ -82,7 +86,39 @@ describe("wybór treści wydruku", () => {
           ["print_findings", "on"],
         ]),
       ),
-    ).toEqual({ steps: [], diagnostic: { id: guid(3), findings: true, recommendations: false } });
+    ).toEqual({
+      steps: [],
+      notes: [],
+      messages: [],
+      diagnostic: { id: guid(3), findings: true, recommendations: false },
+    });
+  });
+
+  it("notatki: zaznaczona czynność niesie wszystkie swoje punkty, bez zaznaczenia nic", () => {
+    expect(
+      readPrint(
+        form([
+          ["print_notes", "repair"],
+          ["print_points:repair", guid(1)],
+          ["print_points:repair", guid(2)],
+          ["print_notes", "testing"],
+          ["print_points:testing", guid(3)],
+          ["print_points:other", guid(4)],
+        ]),
+      ).notes,
+    ).toEqual([
+      { activity: "repair", points: [guid(1), guid(2)] },
+      { activity: "testing", points: [guid(3)] },
+    ]);
+    expect(readPrint(form([["print_points:repair", guid(1)]])).notes).toEqual([]);
+    expect(
+      readPrint(
+        form([
+          ["print_messages", guid(5)],
+          ["print_messages", guid(6)],
+        ]),
+      ).messages,
+    ).toEqual([guid(5), guid(6)]);
   });
 });
 

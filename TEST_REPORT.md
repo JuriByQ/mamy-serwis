@@ -1,5 +1,79 @@
 # Raport testów
 
+## E9 testy końcowe (lokalnie), 2026-12-06, gałąź `feature/e2-notes`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| Migracje od zera (`supabase db reset`) | PASS | 25 migracji stosuje się czysto |
+| Testy bazy (pgTAP) | PASS | 587/587, w tym nowy strażnik strukturalny (RLS, anon, search_path, widoki, schemat private) |
+| Unit | PASS | 289/289 |
+| Integracyjne | PASS | 61/61 na świeżej bazie |
+| E2E (build produkcyjny) | PASS | 126/126 na świeżej bazie |
+| Zależności (`npm audit --omit=dev`) | PASS | 0 podatności |
+| Lint schematu (`supabase db lint`) | PASS z uwagami | tylko ostrzeżenia o niejawnych rzutowaniach literałów w dwóch starszych funkcjach |
+| Paczka przeglądarki | PASS | bez kluczy serwisowych (44 pliki) |
+| Lint, typy, format, build | PASS | bez uwag |
+| T29 kopia i odtworzenie, baza lokalna | PASS | 39 pozycji zgodnych, niespójności 0 |
+| T29 kopia i odtworzenie, baza w chmurze | PASS | 2026-12-06: kopia projektu `ggtgmkumhxteorjnngia` (1 klient, 2 zlecenia, 3 dokumenty) odtworzona w jednorazowej bazie, 30 pozycji zgodnych, niespójności 0, RLS i uprawnienia anon bez uwag |
+| T28 wdrożenie migracji w chmurze | PASS | 2026-12-06 po kopii i zgodzie właściciela: plan zgodny z oczekiwanymi 14 migracjami, zastosowane, 25 migracji w historii; kontrola po: 26 tabel, 0 bez RLS, 0 uprawnień anon, 0 funkcji dla anon, widok z `security_invoker`; dane bez zmian (2 zlecenia, 4 pracowników, 4 usługi, 1 konto) |
+| Przegląd wizualny, makieta, wydruk A4 | NOT RUN | po stronie właściciela |
+
+## E8 statystyki (lokalnie), 2026-12-06, gałąź `feature/e2-notes`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| Testy bazy (pgTAP) | PASS | 581/581, w tym 20 nowych (`statistics.test.sql`: liczby według priorytetu, SLA trwające, przekroczenia tylko z limitem, nakład z korektą liczoną raz, odrzucony pomiar, technicy i sesje, usunięte zlecenia, uprawnienia) |
+| Unit | PASS | 289/289, w tym 5 nowych (okres, priorytety, przekroczenia, sumy) |
+| Integracyjne | PASS | 61/61 (anonim 42501, konto bez roli puste wyniki) |
+| E2E | PASS | 126/126, w tym ekran statystyk z Dziś, okresy i widok pracownika |
+| Lint, format, build, paczka | PASS | bez uwag |
+| Chmura | NOT RUN | migracja `…230000` nie jest wdrożona |
+| Przegląd wizualny | NOT RUN | ekran statystyk do obejrzenia przez właściciela |
+
+## E7 podsumowanie i Przebieg (lokalnie), 2026-12-06, gałąź `feature/e2-notes`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| Unit | PASS | 284/284, w tym 5 nowych (odcinki i usunięcie w osi czasu, filtry, podsumowanie) |
+| Testy bazy (pgTAP) | PASS | 561/561 (bez zmian, E7 nie ma migracji) |
+| Integracyjne | PASS | 60/60 |
+| E2E | PASS | 125/125; test układu na 375 px wykrył i pilnuje, że główna akcja zostaje na pierwszym ekranie |
+| Lint, format, build, paczka | PASS | bez uwag |
+| Przegląd wizualny 1100 i 390 px | NOT RUN | do zrobienia przez właściciela przy porównaniu z makietą |
+
+## E6 sesje stopera (lokalnie), 2026-12-06, gałąź `feature/e2-notes`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| Testy bazy (pgTAP) | PASS | 561/561, w tym 32 nowe (`timer-sessions.test.sql`: odcinki, D30 z numerem zlecenia i indeksem, dwóch techników, pauza i wznowienie, suma odcinków, audyt, niezmienność, uzasadnienie czasu, korekty) |
+| Unit | PASS | 279/279 (wiersze sesji, czas techników, odcinki) |
+| Integracyjne | PASS | 60/60 (`work_timer_segments` odrzuca anonima) |
+| E2E | PASS | 125/125, w tym D30 między zleceniami, dwóch techników w jednym zleceniu, uzasadnienie zmiany czasu |
+| Lint, format, build, paczka | PASS | bez uwag |
+| Chmura | NOT RUN | migracja `…220000` nie jest wdrożona |
+
+## E5 SLA (lokalnie), 2026-12-06, gałąź `feature/e2-notes`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| Testy bazy (pgTAP) | PASS | 527/527, w tym 27 nowych (`sla.test.sql`: otwarcie i zamknięcie pauz, powody, jedna otwarta pauza, anulowanie w pauzie, niezmienność, sumy czasów, limity, przekroczenie, uprawnienia, audyt) |
+| Unit | PASS | 271/271, w tym 16 nowych (format czasu, znacznik, pauzy w Przebiegu) |
+| Integracyjne | PASS | 59/59 (nowe tabele odrzucają anonima) |
+| E2E | PASS | 122/122, w tym znacznik i Czasy przy pauzie, Przebieg, limity admina, limity tylko do odczytu dla pracownika |
+| Lint, format, build, paczka | PASS | bez uwag |
+| Chmura | NOT RUN | migracja `…210000` nie jest wdrożona |
+
+## D17 anonimizacja klienta (lokalnie), 2026-12-06, gałąź `feature/e2-notes`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| Testy bazy (pgTAP) | PASS | 500/500, w tym 20 nowych (`customer-anonymization.test.sql`: uprawnienia, powód, otwarte zlecenia, czyszczenie karty, historii, migawek i odbierającego, zamrożenie, niezmienność dokumentów) |
+| Unit | PASS | 255/255 |
+| Integracyjne | PASS | 57/57 |
+| E2E | PASS | 120/120, w tym nowy test: blokada przy otwartym zleceniu, anonimizacja po anulowaniu, zamrożona karta, brak danych na ekranie zlecenia i w wyszukiwarce |
+| Lint, format, build | PASS | bez uwag |
+| Chmura | NOT RUN | migracja `…200000` nie jest wdrożona; w chmurze zmieniono tylko ustawienia Auth (rejestracja, Site URL, adres przekierowania) |
+
 ## E1b role (lokalnie), 2026-12-06, gałąź `feature/e1b-roles`
 
 | Sprawdzenie | Wynik | Dowód |
@@ -415,7 +489,7 @@ Przed migracją testy były czerwone (pgTAP bez tabel; integration 16 porażek z
 |---|---|
 | T01 logowanie administratora | PASS lokalnie |
 | T02 dostęp bez logowania zablokowany | PASS lokalnie |
-| T03 publiczna rejestracja niedostępna | PASS lokalnie |
+| T03 samodzielnie założone konto nie ma roli i niczego nie widzi (rejestracja włączona od 2026-12-06) | PASS lokalnie |
 | T04–T32 | NOT RUN |
 
 Wszystkie powyższe do powtórzenia na środowisku w chmurze. Przed implementacją testy unit (brak modułu) i E2E logowania (17/17 porażek) były czerwone. T03 zależy od konfiguracji i przeszedł od pierwszego uruchomienia.
@@ -439,3 +513,62 @@ Testy napisane przed kodem i widziane jako nieprzechodzące: unit (brak modułu 
 ## Testy akceptacyjne T01–T32
 
 Wszystkie: NOT RUN.
+
+## Rejestracja i zatwierdzanie kont (lokalnie, 2026-12-06)
+
+| Obszar | Wynik | Dowód |
+| --- | --- | --- |
+| Baza: lista kont, zatwierdzanie, uprawnienia | PASS | pgTAP `accounts.test.sql` (23), razem 379 |
+| Schemat formularza rejestracji | PASS | jednostkowe `register.test.ts`, razem 233 |
+| Konto bez roli: brak danych i funkcji administratora | PASS | integracyjne `auth` T03, razem 53 |
+| Rejestracja → odmowa bez roli → wybór z listy → logowanie → odłączenie | PASS | E2E `roles.spec.ts`, razem 107 |
+
+## Notatki serwisu U4/E2a (lokalnie, 2026-12-06)
+
+| Obszar | Wynik | Dowód |
+| --- | --- | --- |
+| Punkty notatek i wybór do kopii dokumentu (baza) | PASS | pgTAP `note-points.test.sql`, `note-print.test.sql`, razem 379 |
+| `activePoints`, `noteDraft`, `sameNote`, `readPrint`, sekcja „Notatki serwisu”, zdarzenia w „Przebiegu” | PASS | jednostkowe, razem 244 |
+| Enter, pusty Enter, IME, kolejność, błąd sieci bez duplikatu, wycofanie, szkic i limit 4000 znaków | PASS | E2E `notes.spec.ts` |
+| Filtr „Notatki”, zamknięte zlecenie tylko do odczytu | PASS | E2E `notes.spec.ts` |
+| Zwrot z jedną z dwóch notatek, nowa wersja pamięta wybór, 40 punktów na co najmniej 2 stronach PDF | PASS | E2E `notes.spec.ts`, razem 113 |
+| Porównanie z makietą przy 1280 i 375 px, wydruk A4 na oko | NIE WYKONANO | do obejrzenia przez właściciela |
+
+## Usuwanie logiczne i edycja E4 (lokalnie, 2026-12-06)
+
+| Obszar | Wynik | Dowód |
+| --- | --- | --- |
+| Uprawnienia, powód, blokada przy trwającym pomiarze, znikanie z list i wyszukiwarki, zamrożenie usuniętego, widoczność dla pracownika, przywrócenie, historia usunięć, audyt | PASS | pgTAP `order-deletion.test.sql` (28), razem 475 |
+| Tabela historii usunięć niedostępna anonimowo | PASS | integracyjne, razem 57 |
+| Edycja terminu, priorytetu i urządzenia; usunięcie z powodem, widok „Usunięte”, przywrócenie | PASS | E2E `deletion.spec.ts`, razem 118 |
+| `notes.spec.ts` (wydruk wielostronicowy) | PASS po poprawce testu | test szedł dalej, zanim kolejka zapisała wszystkie 40 punktów; dodano oczekiwanie na koniec zapisu |
+| Oglądowa ocena układu przy 1280 i 375 px | NIE WYKONANO | do obejrzenia przez właściciela |
+
+## Szablony E3 (lokalnie, 2026-12-06)
+
+| Obszar | Wynik | Dowód |
+| --- | --- | --- |
+| Zawartość początkowa, zapis i edycja przez pracownika, walidacje, widoczność a kategoria, wyłączanie, brak usuwania, konto bez roli, audyt | PASS | pgTAP `templates.test.sql` (23), razem 447 |
+| Filtrowanie wybieraka, pole dla klienta tylko z szablonami „dla klienta”, wstawianie kopii z limitem | PASS | jednostkowe `templates.test.ts`, razem 255 |
+| Tabele szablonów niedostępne anonimowo | PASS | integracyjne, razem 56 |
+| Zarządzanie w Ustawieniach, wybierak w komunikacie dla klienta i w notatce, pracownik widzi tylko Szablony | PASS | E2E `templates.spec.ts`, `roles.spec.ts`, razem 117 |
+| Oglądowa ocena układu przy 1280 i 375 px | NIE WYKONANO | do obejrzenia przez właściciela |
+
+## Komunikaty dla klienta E2b (lokalnie, 2026-12-06)
+
+| Obszar | Wynik | Dowód |
+| --- | --- | --- |
+| Szkic, publikacja, poprawka, wycofanie, wybór na wydruk, D37, uprawnienia, audyt | PASS | pgTAP `customer-messages.test.sql` (44), razem 424 |
+| Stany i lista komunikatów, zdarzenia „Przebiegu”, `readPrint` | PASS | jednostkowe, razem 250 |
+| Obieg w panelu, filtr „Klient”, wydruk zwrotu z wybranym komunikatem i powodem dla klienta | PASS | E2E `messages.spec.ts`, razem 115 |
+| Oglądowa ocena układu przy 1280 i 375 px | NIE WYKONANO | do obejrzenia przez właściciela |
+
+## Domknięcie starszych spraw (lokalnie, 2026-12-06)
+
+| Obszar | Wynik | Dowód |
+| --- | --- | --- |
+| Wydanie sprzętu jako własny profil (D34), admin jako dowolny | PASS | pgTAP `release-performer.test.sql` (5), razem 480 |
+| Listy aktywności, dokumenty i liczniki klienta pomijają usunięte zlecenia, pracownik nie dostaje pustego odnośnika | PASS | E2E, razem 119 |
+| Ekrany Dziś, Zlecenia, zlecenie, Ustawienia, nowe zlecenie przy 1280 i 375 px: brak przepełnienia poziomego, konsola bez błędów i ostrzeżeń | PASS | zrzuty i skrypt Playwright na bazie lokalnej |
+| Błąd `key` (dwa sąsiednie elementy z tym samym kluczem) na ekranie zlecenia z etapu U2 | naprawiony | konsola przeglądarki, przed i po |
+| Porównanie piksel w piksel z makietą oraz wydruk A4 na oko | NIE WYKONANO | do obejrzenia przez właściciela |

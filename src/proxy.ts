@@ -4,6 +4,8 @@ import { isStaff } from "@/lib/auth/roles";
 import { supabaseEnv } from "@/lib/supabase/env";
 
 const LOGIN_PATH = "/logowanie";
+// Strony dostępne bez konta z rolą: logowanie i samodzielna rejestracja.
+const OPEN_PATHS = [LOGIN_PATH, "/rejestracja"];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -28,7 +30,7 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (request.nextUrl.pathname === LOGIN_PATH || isStaff(user)) return response;
+  if (OPEN_PATHS.includes(request.nextUrl.pathname) || isStaff(user)) return response;
 
   const redirect = NextResponse.redirect(new URL(LOGIN_PATH, request.url));
   for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);

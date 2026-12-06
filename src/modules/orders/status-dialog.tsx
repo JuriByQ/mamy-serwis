@@ -5,6 +5,7 @@ import { cn } from "cn";
 import { startTransition, useActionState, type FormEvent, type RefObject } from "react";
 import { Button } from "@/components/ui/button";
 import { field } from "@/lib/field";
+import { TemplatePicker } from "@/modules/templates/template-picker";
 import { changeStatus, type FormResult } from "./actions";
 import { needsReason, STATUS_LABELS, type OrderStatus } from "./status";
 
@@ -53,6 +54,7 @@ export function StatusDialog({
               Notatka {needsReason(to) ? "(wymagana)" : "(opcjonalna)"}
               <textarea className={cn(field, "py-2")} name="reason" rows={3} maxLength={1000} />
             </label>
+            <TemplatePicker name="reason" categories={["internal_notes", "recommendations"]} />
             {!pending && state.error && (
               <p role="alert" className="text-destructive text-sm">
                 {state.error}

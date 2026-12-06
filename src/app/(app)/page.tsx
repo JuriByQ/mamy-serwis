@@ -81,6 +81,9 @@ export default async function TodayPage() {
             {item.title}: {received[index]}
           </Link>
         ))}
+        <Link href="/zlecenia/statystyki" className="inline-flex min-h-11 items-center underline">
+          Statystyki
+        </Link>
       </p>
     </section>
   );

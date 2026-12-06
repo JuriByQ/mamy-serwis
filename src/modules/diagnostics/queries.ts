@@ -13,8 +13,9 @@ export async function listReports(): Promise<ReportRow[]> {
     .from("diagnostics")
     .select(
       `id, result, symptoms, tests_performed, findings, recommendations, corrects_id, created_at,
-       employees(name), service_orders(id, order_number)`,
+       employees(name), service_orders!inner(id, order_number)`,
     )
+    .is("service_orders.deleted_at", null)
     .order("created_at", { ascending: false })
     .limit(REPORT_LIMIT);
   if (error) throw new Error("Nie udało się odczytać raportów.");

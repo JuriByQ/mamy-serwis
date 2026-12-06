@@ -16,13 +16,26 @@ const anonymous = () =>
   });
 
 describe("lokalny Supabase Auth", () => {
-  it("T03: publiczna rejestracja jest odrzucona", async () => {
-    const { data, error } = await anonymous().auth.signUp({
+  it("T03: samodzielnie założone konto nie ma roli i niczego nie widzi", async () => {
+    const client = anonymous();
+    const { data, error } = await client.auth.signUp({
       email: `obcy-${Date.now()}@servicedesk.test`,
       password: "Dlugie-haslo-testowe-123",
     });
-    expect(error?.code).toBe("signup_disabled");
-    expect(data.user).toBeNull();
+    expect(error).toBeNull();
+    expect(data.user?.app_metadata.role).toBeUndefined();
+    // Bez potwierdzenia adresu nie ma sesji; z potwierdzeniem (lokalnie) sprawdzamy, że RLS nic nie pokazuje.
+    if (data.session) {
+      const orders = await client.from("orders").select("id");
+      expect(orders.data ?? []).toEqual([]);
+      const accounts = await client.rpc("list_accounts");
+      expect(accounts.error?.code).toBe("42501");
+      const assign = await client.rpc("assign_employee_account", {
+        p_employee_id: data.user!.id,
+        p_user_id: data.user!.id,
+      });
+      expect(assign.error?.code).toBe("42501");
+    }
   });
 
   it("logowanie anonimowe jest odrzucone", async () => {

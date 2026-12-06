@@ -21,6 +21,11 @@ async function addEntry(page: Page, activity: string, note: string, minutes = ""
   await form(page).getByLabel("Czynność").selectOption({ label: activity });
   await form(page).getByLabel("Notatka").fill(note);
   await form(page).getByLabel("Czas w minutach (opcjonalnie)").fill(minutes);
+  // D31: czas wpisany ręcznie wymaga uzasadnienia.
+  if (minutes)
+    await form(page)
+      .getByLabel(/^Uzasadnienie czasu/)
+      .fill("pomiar poza stanowiskiem");
   await form(page).getByRole("button", { name: "Zapisz wpis" }).click();
   await expect(form(page).getByLabel("Notatka")).toHaveValue("");
 }

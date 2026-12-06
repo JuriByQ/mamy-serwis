@@ -1,6 +1,12 @@
 import { timeline, type EventKind, type TimelineEvent, type TimelineSource } from "./timeline";
 
-export const FEED_FILTERS = { diagnozy: "Diagnozy", prace: "Prace", zmiany: "Zmiany" } as const;
+export const FEED_FILTERS = {
+  diagnozy: "Diagnozy",
+  prace: "Prace",
+  notatki: "Notatki",
+  klient: "Klient",
+  zmiany: "Zmiany",
+} as const;
 export type FeedFilter = keyof typeof FEED_FILTERS;
 
 export const readFeedFilter = (value: unknown): FeedFilter | undefined =>
@@ -9,7 +15,15 @@ export const readFeedFilter = (value: unknown): FeedFilter | undefined =>
     : undefined;
 
 const filterOf = (kind: EventKind): FeedFilter =>
-  kind === "diagnosis" ? "diagnozy" : kind === "work" ? "prace" : "zmiany";
+  kind === "diagnosis"
+    ? "diagnozy"
+    : kind === "work" || kind === "session"
+      ? "prace"
+      : kind === "note"
+        ? "notatki"
+        : kind === "client"
+          ? "klient"
+          : "zmiany";
 
 /** „Przebieg” zlecenia: oś czasu, domyślnie od najnowszego. */
 export function feed(

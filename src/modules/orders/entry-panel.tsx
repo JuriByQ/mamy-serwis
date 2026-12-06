@@ -55,13 +55,21 @@ function Form({
     <ReleaseForm
       orderId={order.id}
       title={returning ? "Zwrot sprzętu" : "Wydanie sprzętu"}
+      returning={returning}
       employees={employees}
       recipient={fullName(order.customers)}
       accessories={ACCESSORIES[order.devices.type].filter((item) =>
         order.devices.accessories.includes(item.code),
       )}
       other={order.devices.accessories_other}
-      picker={<PrintPicker logs={order.work_logs} report={order.diagnostics[0]} />}
+      picker={
+        <PrintPicker
+          logs={order.work_logs}
+          points={order.note_points}
+          messages={order.customer_messages}
+          report={order.diagnostics[0]}
+        />
+      }
     />
   );
 }

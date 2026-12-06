@@ -22,7 +22,7 @@ test("D25: play, pauza, zakończenie kroku i blokada zamknięcia", async ({ page
     await activity.selectOption({ label: "Diagnostyka" });
     await expect(step).toBeVisible({ timeout: 500 });
   }).toPass();
-  await expect(stopwatch.getByRole("group")).toHaveCount(1);
+  await expect(stopwatch.getByRole("timer")).toHaveCount(1);
   await step.getByRole("button", { name: "Start" }).click();
   await expect(stopwatch.getByRole("alert")).toContainText("Wybierz technika.");
   await stopwatch.getByLabel("Technik").selectOption({ label: "Mateusz" });
@@ -47,11 +47,13 @@ test("D25: play, pauza, zakończenie kroku i blokada zamknięcia", async ({ page
   await dialog.getByRole("button", { name: "Wróć" }).click();
   await expect(dialog).toBeHidden();
 
-  // Po odświeżeniu technik zostaje podpowiedziany, a wznowienie nie wymaga wyboru.
+  // Po odświeżeniu technik zostaje podpowiedziany. Pomiar Mateusza to jego sesja: bez wybranego
+  // technika widać go w osobnym wierszu i da się go wznowić.
   await expect(stopwatch.getByLabel("Technik").locator("option:checked")).toHaveText("Mateusz");
   await stopwatch.getByLabel("Technik").selectOption("");
-  await step.getByRole("button", { name: "Wznów" }).click();
-  await expect(step.getByRole("button", { name: "Pauza" })).toBeVisible();
+  const session = stopwatch.getByRole("group", { name: "Diagnostyka, Mateusz", exact: true });
+  await session.getByRole("button", { name: "Wznów" }).click();
+  await expect(session.getByRole("button", { name: "Pauza" })).toBeVisible();
   await stopwatch.getByLabel("Technik").selectOption({ label: "Mateusz" });
   await step.getByRole("button", { name: "Zakończ krok" }).click();
   await expect(step.getByRole("button", { name: "Wznów" })).toBeVisible();
