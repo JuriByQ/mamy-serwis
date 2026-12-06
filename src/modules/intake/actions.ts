@@ -17,6 +17,7 @@ import { formatDay, priorityLabel } from "@/modules/orders/status";
 import { listServices } from "@/modules/services/queries";
 import { describeParts } from "./describe-part";
 import { intakeSchema } from "./schema";
+import { errorFields, errorStep } from "./steps";
 
 export type CustomerChoice = {
   id: string;
@@ -28,6 +29,9 @@ export type CustomerChoice = {
 
 export type CheckState = {
   errors?: string[];
+  /** Krok, na którym trzeba coś poprawić, i nazwy pól z błędami. */
+  step?: 1 | 2 | 3;
+  fields?: string[];
   summary?: Section[];
   duplicates?: CustomerChoice[];
   duplicatePhone?: string;
@@ -100,7 +104,12 @@ async function read(formData: FormData) {
       ...(intake.error?.issues ?? []).map((issue) => issue.message),
       ...(details.error?.issues ?? []).map((issue) => issue.message),
     ];
-    return { errors: [...new Set(messages)] };
+    const paths = (intake.error?.issues ?? []).map((issue) => issue.path);
+    return {
+      errors: [...new Set(messages)],
+      step: errorStep({ customer: !customer.value, intake: paths, details: !details.success }),
+      fields: errorFields(paths),
+    };
   }
 
   const [services, employees] = await Promise.all([listServices(), listEmployees()]);
@@ -112,14 +121,17 @@ async function read(formData: FormData) {
   const receiver = employee(details.data.received_by);
   const technician = details.data.technician ? employee(details.data.technician) : null;
   if (chosen.some((item) => !item.service) || !receiver || technician === undefined) {
-    return { errors: ["Wybrany pracownik lub usługa nie są już dostępni. Odśwież stronę."] };
+    return {
+      errors: ["Wybrany pracownik lub usługa nie są już dostępni. Odśwież stronę."],
+      step: 3 as const,
+    };
   }
 
   const person =
     "customer" in customer.value
       ? customer.value.customer
       : await getCustomer(customer.value.customer_id);
-  if (!person) return { errors: [NO_CUSTOMER] };
+  if (!person) return { errors: [NO_CUSTOMER], step: 1 as const };
 
   const { fault_description, priority, due_date } = details.data;
   const summary: Section[] = [
@@ -159,14 +171,16 @@ async function read(formData: FormData) {
 export async function checkIntake(_previous: CheckState, formData: FormData): Promise<CheckState> {
   await requireAdmin();
   const result = await read(formData);
-  if (!result.payload) return { errors: result.errors };
+  if (!result.payload) {
+    return { errors: result.errors, step: result.step, fields: result.fields };
+  }
 
   const fresh = "customer" in result.payload ? result.payload.customer : undefined;
   if (fresh?.phone_normalized) {
     const phone = fresh.phone_normalized;
     if (formData.get("confirm_phone") !== phone) {
       const duplicates = await findCustomersByPhone(phone);
-      if (duplicates.length > 0) return { duplicates, duplicatePhone: phone };
+      if (duplicates.length > 0) return { step: 1, duplicates, duplicatePhone: phone };
     }
   }
   return { summary: result.summary };
