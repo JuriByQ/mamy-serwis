@@ -6,6 +6,7 @@ import type { Report } from "@/modules/diagnostics/results";
 import type { PrintChoice } from "@/modules/documents/print";
 import type { CustomerMessage } from "@/modules/messages/messages";
 import type { NotePoint } from "@/modules/notes/points";
+import type { SlaPause } from "@/modules/sla/sla";
 import type { WorkLog } from "@/modules/work-logs/activities";
 import { readTimer, type Timer, type TimerRow } from "@/modules/work-logs/timer";
 import type { OrderStatus, Priority } from "./status";
@@ -41,6 +42,7 @@ export type Order = {
   note_points: NotePoint[];
   /** Komunikaty dla klienta, od najstarszego; puste, gdy baza nie ma jeszcze tabeli. */
   customer_messages: CustomerMessage[];
+  sla_pauses: SlaPause[];
   /** Usunięte zlecenie widzi tylko admin; `null`, gdy zlecenie nie jest usunięte. */
   deletion: { deleted_at: string; reason: string } | null;
   order_releases: TimelineSource["order_releases"];
@@ -115,7 +117,7 @@ export async function getOrder(id: string): Promise<Order | null> {
   if (!data) return null;
   const { work_timers, ...order } = data as unknown as Omit<
     Order,
-    "timers" | "note_points" | "customer_messages" | "deletion"
+    "timers" | "note_points" | "customer_messages" | "deletion" | "sla_pauses"
   > & {
     work_timers: TimerRow[];
   };
@@ -131,6 +133,11 @@ export async function getOrder(id: string): Promise<Order | null> {
     .select("id, body, corrects_id, created_at, published_at, withdrawn_at")
     .eq("order_id", id)
     .order("created_at")
+    .order("id");
+  const pauses = await supabase
+    .from("order_sla_pauses")
+    .select("id, pause_reason, paused_at, resumed_at")
+    .eq("order_id", id)
     .order("id");
   // Stan usunięcia czyta osobne zapytanie: zlecenie otwiera się także przed migracją E4.
   const deleted = await supabase
@@ -151,5 +158,6 @@ export async function getOrder(id: string): Promise<Order | null> {
     timers: work_timers.map((row) => readTimer(row)),
     note_points: notes.error ? [] : (notes.data as NotePoint[]),
     customer_messages: messages.error ? [] : (messages.data as CustomerMessage[]),
+    sla_pauses: pauses.error ? [] : (pauses.data as SlaPause[]),
   };
 }

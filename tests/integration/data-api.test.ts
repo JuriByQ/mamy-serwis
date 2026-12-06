@@ -24,6 +24,8 @@ const TABLES = [
   "template_categories",
   "templates",
   "order_deletions",
+  "order_sla_pauses",
+  "sla_limits",
 ];
 
 describe("Data API", () => {

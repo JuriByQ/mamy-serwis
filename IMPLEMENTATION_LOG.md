@@ -414,3 +414,14 @@ Każdą sprawę sprawdziłem względem obecnego projektu, zamiast wdrażać ją,
 - **Decyzja:** pracownik widzi limity SLA (odczyt), zmienia je tylko admin. Wartości limitów nadal nieustalone.
 - **Testy:** jednostkowe 255, integracyjne 57, baza 500 (nowy plik: 20), E2E 120 (nowy: anonimizacja), lint, format, build bez uwag.
 - **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita. Migracja `…200000` dojdzie do listy migracji do wdrożenia w chmurze po kopii.
+
+## 2026-12-06: E5 SLA (lokalnie)
+
+- **Zakres:** migracja `…210000`: `order_sla_pauses` (jedna otwarta pauza na zlecenie, zmiana tylko zamknięcia), `sla_limits` (3 priorytety, bez wartości), `set_sla_limit` (admin), widok `order_times` (czas kalendarzowy, pracy i SLA osobno, limit i przekroczenie), zdarzenia audytu `sla_paused`, `sla_resumed`, `sla_limit_changed`, uzupełnienie pauz z historii statusów.
+- **Odstępstwo od planu:** wyzwalacz stoi na `order_status_history`, a nie na `service_orders.status`. Każda zmiana statusu (także kontrola jakości, wydanie i przyjęcie) już zapisuje tam wpis, więc pauza ma dokładnie czas wpisu, a uzupełnienie wstecz używa tej samej reguły.
+- **Reguły D28:** start `received_at`; pauza w `waiting_customer` i `waiting_parts`; koniec SLA przy pierwszym `ready_for_pickup`, `cancelled` lub `uneconomical`; 24/7. Czasu pauzy nie liczymy jako pracy, a pracy nie liczymy jako SLA. Przekroczenie tylko przy ustalonym limicie.
+- **Interfejs:** znacznik SLA w nagłówku zlecenia (czas, wstrzymane z powodem, przekroczone), sekcja „Czasy” w panelu bocznym, wstrzymanie i wznowienie w Przebiegu (wznowienia przy anulowaniu pomijamy), „Limity SLA” w Ustawieniach (pracownik czyta, admin zmienia). Odczyty są odporne na brak migracji.
+- **Czas pracy w E5:** suma dziennika pracy (`work_logs`, poprawiony wpis raz); przebuduje go E6.
+- **Testy:** jednostkowe 271, integracyjne 59, baza 527 (nowy plik: 27), E2E 122 (3 nowe: pauza, limity, rola pracownika), lint, format, build, kontrola paczki bez uwag.
+- **Pozostałe zadania:** wartości limitów od właściciela; migracja `…210000` w chmurze po kopii i zgodzie; E6.
+- **Stan git:** zmiany lokalne na `feature/e2-notes`, bez commita.

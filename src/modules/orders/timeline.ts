@@ -4,6 +4,7 @@ import { DOCUMENT_TITLES, type DocumentType } from "@/modules/documents/describe
 import type { CustomerMessage } from "@/modules/messages/messages";
 import { activePoints, type NotePoint } from "@/modules/notes/points";
 import { ACTIVITIES, formatMinutes, type WorkLog } from "@/modules/work-logs/activities";
+import { PAUSE_REASONS, type SlaPause } from "@/modules/sla/sla";
 import { STATUS_LABELS, type OrderStatus } from "./status";
 
 type Employee = { name: string };
@@ -32,6 +33,7 @@ export type TimelineSource = {
   work_logs: WorkLog[];
   note_points: NotePoint[];
   customer_messages: CustomerMessage[];
+  sla_pauses?: SlaPause[];
   quality_checks: {
     id: string;
     passed: boolean;
@@ -55,6 +57,7 @@ const RANK = {
   quality: 1,
   release: 2,
   status: 3,
+  sla: 3.5,
   technician: 4,
   diagnosis: 5,
   work: 6,
@@ -104,6 +107,23 @@ export function timeline(order: TimelineSource): TimelineEvent[] {
       const title = `Status: ${STATUS_LABELS[entry.from_status]} → ${STATUS_LABELS[entry.to_status]}`;
       add("status", entry.id, entry.created_at, title, entry.reason);
     }
+  }
+
+  // SLA: wstrzymanie i wznowienie. Wznowienia przy zamknięciu zlecenia pomijamy, bo SLA kończy się.
+  for (const pause of order.sla_pauses ?? []) {
+    add(
+      "sla",
+      `${pause.id}`,
+      pause.paused_at,
+      `SLA wstrzymane: ${PAUSE_REASONS[pause.pause_reason]}`,
+    );
+    if (!pause.resumed_at) continue;
+    const ended = order.order_status_history.some(
+      (entry) =>
+        entry.created_at === pause.resumed_at &&
+        (entry.to_status === "cancelled" || entry.to_status === "uneconomical"),
+    );
+    if (!ended) add("sla", `${pause.id}-end`, pause.resumed_at, "SLA wznowione");
   }
 
   for (const entry of order.order_assignments) {

@@ -3,6 +3,8 @@ import { requireStaff } from "@/lib/auth/require-staff";
 import { AddEmployeeForm, EmployeeRow } from "@/modules/employees/employee-forms";
 import { listAccounts, listEmployees } from "@/modules/employees/queries";
 import { listServices } from "@/modules/services/queries";
+import { listSlaLimits } from "@/modules/sla/queries";
+import { SlaSettings } from "@/modules/sla/sla-settings";
 import { ServiceRow } from "@/modules/services/service-row";
 import { listTemplates } from "@/modules/templates/queries";
 import { TemplateSettings } from "@/modules/templates/template-settings";
@@ -57,7 +59,7 @@ async function AdminSettings() {
 export default async function SettingsPage() {
   // E3: szablony prowadzi też pracownik; reszta Ustawień jest tylko dla admina.
   const { isAdmin } = await requireStaff();
-  const templates = await listTemplates();
+  const [templates, limits] = await Promise.all([listTemplates(), listSlaLimits()]);
 
   return (
     <section className="max-w-2xl">
@@ -70,6 +72,19 @@ export default async function SettingsPage() {
         Szablonów nie usuwamy, tylko wyłączamy.
       </p>
       <TemplateSettings templates={templates} />
+      {limits && (
+        <>
+          <h2 id="sla" className="mt-10 text-lg font-semibold">
+            Limity SLA
+          </h2>
+          <p className="text-muted-foreground mt-1 text-sm">
+            Czas kalendarzowy w godzinach, bez pauz „czeka na klienta” i „czeka na części”.
+            Przekroczenie pokazujemy dopiero po ustaleniu limitu dla priorytetu.
+            {!isAdmin && " Limity zmienia administrator."}
+          </p>
+          <SlaSettings limits={limits} editable={isAdmin} />
+        </>
+      )}
       {isAdmin && <AdminSettings />}
     </section>
   );

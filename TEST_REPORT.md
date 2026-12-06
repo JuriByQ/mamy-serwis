@@ -1,5 +1,16 @@
 # Raport testów
 
+## E5 SLA (lokalnie), 2026-12-06, gałąź `feature/e2-notes`
+
+| Sprawdzenie | Wynik | Dowód |
+|---|---|---|
+| Testy bazy (pgTAP) | PASS | 527/527, w tym 27 nowych (`sla.test.sql`: otwarcie i zamknięcie pauz, powody, jedna otwarta pauza, anulowanie w pauzie, niezmienność, sumy czasów, limity, przekroczenie, uprawnienia, audyt) |
+| Unit | PASS | 271/271, w tym 16 nowych (format czasu, znacznik, pauzy w Przebiegu) |
+| Integracyjne | PASS | 59/59 (nowe tabele odrzucają anonima) |
+| E2E | PASS | 122/122, w tym znacznik i Czasy przy pauzie, Przebieg, limity admina, limity tylko do odczytu dla pracownika |
+| Lint, format, build, paczka | PASS | bez uwag |
+| Chmura | NOT RUN | migracja `…210000` nie jest wdrożona |
+
 ## D17 anonimizacja klienta (lokalnie), 2026-12-06, gałąź `feature/e2-notes`
 
 | Sprawdzenie | Wynik | Dowód |

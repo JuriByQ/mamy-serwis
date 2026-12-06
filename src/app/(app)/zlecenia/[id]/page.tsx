@@ -13,6 +13,7 @@ import { DeletedBanner } from "@/modules/orders/deleted-banner";
 import { legacyTab } from "@/modules/orders/legacy-tab";
 import { OrderActions } from "@/modules/orders/order-actions";
 import { OrderHeader } from "@/modules/orders/order-header";
+import { getOrderTimes } from "@/modules/sla/queries";
 import { OrderSide } from "@/modules/orders/order-side";
 import { getOrder, type Order } from "@/modules/orders/queries";
 import { visibleForm } from "@/modules/orders/stage";
@@ -38,11 +39,12 @@ export default async function OrderPage({
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const moved = legacyTab(query.zakladka);
   if (moved !== undefined) redirect(`/zlecenia/${id}${moved}`);
-  const [{ isAdmin }, order, everyone, templates] = await Promise.all([
+  const [{ isAdmin }, order, everyone, templates, times] = await Promise.all([
     requireStaff(),
     getOrder(id),
     listEmployees(),
     listTemplates(),
+    getOrderTimes(id),
   ]);
   if (!order) notFound();
 
@@ -64,7 +66,7 @@ export default async function OrderPage({
   if (order.deletion) {
     return (
       <section className="max-w-[1008px] space-y-4">
-        <OrderHeader order={order} />
+        <OrderHeader order={order} times={times} />
         <DeletedBanner
           orderId={order.id}
           deletedAt={order.deletion.deleted_at}
@@ -99,7 +101,7 @@ export default async function OrderPage({
             )}
           </div>
         )}
-        <OrderHeader order={order} />
+        <OrderHeader order={order} times={times} />
         {!isAdmin && own === null && (
           <p role="status" className="sd-card text-sm">
             To konto nie ma powiązanego profilu pracownika, więc nie zapiszesz diagnozy, pracy,
@@ -155,7 +157,7 @@ export default async function OrderPage({
                 }
               />
             )}
-            <OrderSide order={order} employees={employees} />
+            <OrderSide order={order} employees={employees} times={times} />
           </div>
         </div>
       </section>

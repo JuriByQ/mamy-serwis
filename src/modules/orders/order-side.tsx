@@ -8,6 +8,7 @@ import { DocumentList } from "@/modules/documents/document-list";
 import { IssueButton } from "@/modules/documents/issue-button";
 import { PrintPicker } from "@/modules/documents/print-picker";
 import { CustomerSection } from "@/modules/messages/customer-section";
+import { formatDuration, limitLabel, type OrderTimes } from "@/modules/sla/sla";
 import { describeParts } from "@/modules/intake/describe-part";
 import { DetailsEditor } from "./details-editor";
 import { TechnicianForm } from "./order-forms";
@@ -101,12 +102,29 @@ function Documents({ order }: { order: Order }) {
   );
 }
 
+/** E5: trzy czasy osobno. Pauza nie jest pracą, a praca nie jest czasem SLA. */
+function Times({ times }: { times: OrderTimes }) {
+  const rows: [string, string][] = [
+    ["Czas kalendarzowy", formatDuration(times.calendar_seconds)],
+    ["Czas pracy", formatDuration(times.work_seconds)],
+    ["Czas SLA", formatDuration(times.sla_seconds)],
+    ["Wstrzymane", formatDuration(times.paused_seconds)],
+    [
+      "Limit SLA",
+      times.limit_seconds === null ? limitLabel(null) : limitLabel(times.limit_seconds / 3600),
+    ],
+  ];
+  return <Rows rows={rows} spread />;
+}
+
 export async function OrderSide({
   order,
   employees,
+  times,
 }: {
   order: Order;
   employees: { id: string; name: string }[];
+  times?: OrderTimes | null;
 }) {
   const { customers: customer } = order;
   const counts = await countOrdersByCustomer([customer.id]);
@@ -173,6 +191,11 @@ export async function OrderSide({
           ]}
         />
       </Fold>
+      {times && (
+        <Fold id="czasy" title="Czasy">
+          <Times times={times} />
+        </Fold>
+      )}
       <Fold id="dla-klienta" title="Dla klienta">
         <CustomerSection
           orderId={order.id}
