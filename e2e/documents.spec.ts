@@ -1,12 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
 import { changeStatus, openForm } from "./helpers";
-import { fillOrder, saveOrder, unique } from "./order-form";
+import { fillOrder, nextStep, goToStep, saveOrder, unique } from "./order-form";
 
 async function newOrder(page: Page) {
   const id = unique();
   await page.goto("/zlecenia/nowe");
   await fillOrder(page, { type: "laptop", lastName: `Wydanie${id}`, phone: `8${id}` });
+  await goToStep(page, "Urządzenie");
   await page.getByLabel("zasilacz", { exact: true }).check();
+  await goToStep(page, "Usterka i usługi");
   await page.getByLabel("Naprawa", { exact: true }).check();
   await page.getByLabel("Opis: Naprawa").fill("diagnoza");
   await saveOrder(page);
@@ -26,8 +28,10 @@ test("D20, T23, T25: samo imię wystarcza, wydruk przyjęcia nie zmienia się", 
   await page.goto("/zlecenia/nowe");
   await page.getByLabel("Nowy klient").check();
   await page.getByLabel("Imię").fill(name);
+  await nextStep(page, "Urządzenie");
   await page.getByLabel("Typ urządzenia").selectOption("gpu");
   await page.getByLabel("Co z danymi").selectOption("not_applicable");
+  await nextStep(page, "Usterka i usługi");
   await page.getByLabel("Opis usterki").fill("artefakty");
   await page.getByLabel("Osoba przyjmująca").selectOption({ label: "Wiktor" });
   await page.getByRole("checkbox", { name: "Naprawa", exact: false }).first().check();

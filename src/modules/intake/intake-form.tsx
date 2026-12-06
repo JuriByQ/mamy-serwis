@@ -1,7 +1,14 @@
 "use client";
 
 import { cn } from "cn";
-import { startTransition, useActionState, useRef, useState, type FormEvent } from "react";
+import {
+  startTransition,
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import { Details } from "@/components/details";
 import { Button } from "@/components/ui/button";
 import { field } from "@/lib/field";
@@ -19,10 +26,11 @@ import type { Service } from "@/modules/services/queries";
 import { customerLabel } from "@/modules/customers/display-name";
 import type { Employee } from "@/modules/employees/queries";
 import { PRIORITIES } from "@/modules/orders/status";
-import { checkIntake, createOrder, type CustomerChoice } from "./actions";
+import { checkIntake, createOrder, type CheckState, type CustomerChoice } from "./actions";
 import { CustomerPicker } from "./customer-picker";
 import { PartsList } from "./parts-list";
 import { PC_BUILD } from "./schema";
+import { STEPS, type Step } from "./steps";
 
 const label = "block text-sm font-medium";
 const check = "flex min-h-11 items-center gap-2 text-sm";
@@ -89,19 +97,58 @@ type Props = {
 };
 
 export function IntakeForm({ services, employees, idempotencyKey, customer }: Props) {
-  const [state, runCheck, checking] = useActionState(checkIntake, {});
+  const [step, setStep] = useState<Step>(1);
+  // Zapytanie, na które odpowiedź jest jeszcze aktualna; zmiana danych lub kroku je unieważnia.
+  const asked = useRef(0);
+  const [state, runCheck, checking] = useActionState(
+    async (previous: CheckState, data: FormData) => {
+      const ticket = asked.current;
+      const result = await checkIntake(previous, data);
+      if (ticket === asked.current) go(result.summary ? 4 : (result.step ?? 3));
+      return result;
+    },
+    {},
+  );
   const [saveState, save, saving] = useActionState(createOrder, {});
   const [type, setType] = useState<DeviceType | "">("");
   const [selected, setSelected] = useState<string[]>([]);
   const [picked, setPicked] = useState<CustomerChoice | null>(customer);
   const [mode, setMode] = useState<"existing" | "new">("existing");
-  const [editing, setEditing] = useState(true);
+  const [answered, setAnswered] = useState<CheckState | null>(null);
   // Jeden klucz na otwarty formularz: ponowione wysłanie nie utworzy drugiego zlecenia.
   const [key] = useState(idempotencyKey);
   const form = useRef<HTMLFormElement>(null);
+  const titles = useRef<(HTMLHeadingElement | null)[]>([]);
+  const moved = useRef(false);
 
-  const summary = editing ? undefined : state.summary;
-  const duplicates = editing ? undefined : state.duplicates;
+  const summary = step === 4 ? state.summary : undefined;
+  const duplicates = state !== answered ? state.duplicates : undefined;
+
+  function go(next: Step) {
+    asked.current += 1;
+    setStep((current) => {
+      if (current === next) return current;
+      // Wpis w historii pozwala „Wstecz” przeglądarki cofnąć o krok.
+      window.history.pushState({ krok: next }, "");
+      return next;
+    });
+  }
+
+  useEffect(() => {
+    // Wstecz i Dalej przeglądarki; do podsumowania nie wracamy bez nowego sprawdzenia.
+    const back = (event: PopStateEvent) => {
+      asked.current += 1;
+      setStep(Math.min(Number(event.state?.krok) || 1, 3) as Step);
+    };
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, []);
+
+  useEffect(() => {
+    // Czytnik i klawiatura zaczynają od nagłówka nowego kroku, nie od początku strony.
+    if (moved.current) titles.current[step - 1]?.focus();
+    moved.current = true;
+  }, [step]);
 
   function send(action: (data: FormData) => void, extra: Record<string, string> = {}) {
     const data = new FormData(form.current!);
@@ -110,20 +157,109 @@ export function IntakeForm({ services, employees, idempotencyKey, customer }: Pr
   }
 
   // `onSubmit` zamiast `action`, żeby React nie czyścił pól po sprawdzeniu.
+  // Enter w polu kroków 1–2 przechodzi dalej, w kroku 3 prosi o podsumowanie.
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setEditing(false);
-    send(runCheck);
+    if (step < 3) go((step + 1) as Step);
+    else if (step === 3) send(runCheck);
   }
 
+  const title = (n: Step) => (
+    <h2
+      ref={(element) => {
+        titles.current[n - 1] = element;
+      }}
+      tabIndex={-1}
+      className="text-lg font-semibold outline-none"
+    >
+      {STEPS[n - 1]}
+    </h2>
+  );
   const offered = services.filter((service) => service.code !== PC_BUILD || type === "desktop");
   const building = type === "desktop" && selected.includes(PC_BUILD);
 
   return (
-    <form ref={form} onSubmit={submit} method="post" className="mt-6 space-y-6" noValidate>
+    <form
+      ref={form}
+      onSubmit={submit}
+      onInput={() => (asked.current += 1)}
+      method="post"
+      className="mt-6 space-y-6"
+      noValidate
+    >
       <input type="hidden" name="idempotency_key" value={key} />
-      <div hidden={Boolean(summary)} className="space-y-6">
+      <nav aria-label="Kroki przyjęcia">
+        <ol className="grid grid-cols-4 gap-2">
+          {STEPS.map((name, index) => {
+            const n = (index + 1) as Step;
+            return (
+              <li key={name}>
+                <button
+                  type="button"
+                  aria-current={n === step ? "step" : undefined}
+                  disabled={checking}
+                  onClick={() => (n === 4 ? send(runCheck) : go(n))}
+                  className={cn(
+                    "min-h-11 w-full border-t-[3px] pt-1.5 text-left text-[13px]",
+                    n === step
+                      ? "border-primary text-primary font-semibold"
+                      : n < step
+                        ? "border-foreground"
+                        : "border-border text-muted-foreground",
+                  )}
+                >
+                  {name}
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
+
+      {step < 4 && state.errors && !checking && <Errors errors={state.errors} />}
+
+      <div hidden={step !== 1} className="space-y-6">
+        {title(1)}
         <CustomerPicker mode={mode} onMode={setMode} picked={picked} onPick={setPicked} />
+        {duplicates && !checking && (
+          <div role="alert" className="border-destructive space-y-2 rounded-md border p-4 text-sm">
+            <p className="font-medium">Ten numer jest już w bazie. Kogo dotyczy zlecenie?</p>
+            <div className="flex flex-wrap gap-2">
+              {duplicates.map((person) => (
+                <Button
+                  key={person.id}
+                  type="button"
+                  variant="outline"
+                  className="min-h-11"
+                  onClick={() => {
+                    setPicked(person);
+                    setMode("existing");
+                    setAnswered(state);
+                  }}
+                >
+                  Wybierz: {customerLabel(person)}
+                </Button>
+              ))}
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-11"
+                onClick={() => send(runCheck, { confirm_phone: state.duplicatePhone! })}
+              >
+                To inna osoba, dodaj nową
+              </Button>
+            </div>
+          </div>
+        )}
+        <div className="flex gap-3">
+          <Button type="submit" className="min-h-11">
+            Dalej
+          </Button>
+        </div>
+      </div>
+
+      <div hidden={step !== 2} className="space-y-6">
+        {title(2)}
         <label className={label}>
           Typ urządzenia
           <select
@@ -200,7 +336,27 @@ export function IntakeForm({ services, employees, idempotencyKey, customer }: Pr
               name="accessories"
               options={ACCESSORIES[type]}
             />
+          </>
+        )}
+        <div className="flex gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11"
+            onClick={() => go((step - 1) as Step)}
+          >
+            Wstecz
+          </Button>
+          <Button type="submit" className="min-h-11">
+            Dalej
+          </Button>
+        </div>
+      </div>
 
+      <div hidden={step !== 3} className="space-y-6">
+        {title(3)}
+        {type ? (
+          <>
             <fieldset className={group}>
               <legend className="px-1 font-semibold">Usługi</legend>
               {offered.map((service) => (
@@ -236,6 +392,10 @@ export function IntakeForm({ services, employees, idempotencyKey, customer }: Pr
               ))}
             </fieldset>
           </>
+        ) : (
+          <p className="text-muted-foreground text-sm">
+            Najpierw wybierz typ urządzenia w kroku „Urządzenie”.
+          </p>
         )}
 
         {/* Lista zostaje w drzewie, żeby chwilowa zmiana wyboru nie skasowała części. */}
@@ -292,40 +452,19 @@ export function IntakeForm({ services, employees, idempotencyKey, customer }: Pr
           </div>
         </fieldset>
 
-        {!editing && state.errors && !checking && <Errors errors={state.errors} />}
-        {duplicates && !checking && (
-          <div role="alert" className="border-destructive space-y-2 rounded-md border p-4 text-sm">
-            <p className="font-medium">Ten numer jest już w bazie. Kogo dotyczy zlecenie?</p>
-            <div className="flex flex-wrap gap-2">
-              {duplicates.map((person) => (
-                <Button
-                  key={person.id}
-                  type="button"
-                  variant="outline"
-                  className="min-h-11"
-                  onClick={() => {
-                    setPicked(person);
-                    setMode("existing");
-                    setEditing(true);
-                  }}
-                >
-                  Wybierz: {customerLabel(person)}
-                </Button>
-              ))}
-              <Button
-                type="button"
-                variant="outline"
-                className="min-h-11"
-                onClick={() => send(runCheck, { confirm_phone: state.duplicatePhone! })}
-              >
-                To inna osoba, dodaj nową
-              </Button>
-            </div>
-          </div>
-        )}
-        <Button type="submit" disabled={checking} className="min-h-11">
-          {checking ? "Sprawdzanie…" : "Przejdź do podsumowania"}
-        </Button>
+        <div className="flex gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11"
+            onClick={() => go((step - 1) as Step)}
+          >
+            Wstecz
+          </Button>
+          <Button type="submit" disabled={checking} className="min-h-11">
+            {checking ? "Sprawdzanie…" : "Przejdź do podsumowania"}
+          </Button>
+        </div>
       </div>
 
       {summary && (
@@ -349,7 +488,7 @@ export function IntakeForm({ services, employees, idempotencyKey, customer }: Pr
               variant="outline"
               className="min-h-11"
               disabled={saving}
-              onClick={() => setEditing(true)}
+              onClick={() => go(3)}
             >
               Wróć do edycji
             </Button>

@@ -1,12 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
 import { changeStatus, confirmStatus, feedItems } from "./helpers";
-import { fillOrder, saveOrder, unique } from "./order-form";
+import { fillOrder, goToStep, saveOrder, unique } from "./order-form";
 
 async function newOrder(page: Page) {
   const id = unique();
   await page.goto("/zlecenia/nowe");
   await fillOrder(page, { type: "laptop", lastName: `Kolejka${id}`, phone: `3${id}` });
+  await goToStep(page, "Urządzenie");
   await page.getByLabel("Numer seryjny").fill(`SER-${id}`);
+  await goToStep(page, "Usterka i usługi");
   await page.getByLabel("Naprawa", { exact: true }).check();
   await page.getByLabel("Opis: Naprawa").fill("x");
   await saveOrder(page);

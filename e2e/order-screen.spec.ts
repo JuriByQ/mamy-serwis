@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { changeStatus, confirmStatus, openStatus } from "./helpers";
-import { fillOrder, saveOrder, unique } from "./order-form";
+import { fillOrder, goToStep, nextStep, saveOrder, unique } from "./order-form";
 
 async function newOrder(page: Page) {
   const id = unique();
@@ -79,7 +79,9 @@ test("karty boczne: dokumenty, urządzenie, klient i technik", async ({ page }) 
   const create = async () => {
     await page.goto("/zlecenia/nowe");
     await fillOrder(page, { type: "laptop", lastName: `Boczny${id}`, phone: `2${id}` });
+    await goToStep(page, "Urządzenie");
     await page.getByLabel("zasilacz", { exact: true }).check();
+    await goToStep(page, "Usterka i usługi");
     await page.getByLabel("Naprawa", { exact: true }).check();
     await page.getByLabel("Opis: Naprawa").fill("x");
     await saveOrder(page);
@@ -107,8 +109,10 @@ test("karty boczne: dokumenty, urządzenie, klient i technik", async ({ page }) 
   await page.getByLabel("Szukaj klienta").fill(`2${id}`);
   await page.getByRole("button", { name: "Szukaj klienta" }).click();
   await page.getByRole("radio", { name: new RegExp(`Boczny${id}`) }).check();
+  await nextStep(page, "Urządzenie");
   await page.getByLabel("Typ urządzenia").selectOption("gpu");
   await page.getByLabel("Co z danymi").selectOption("not_applicable");
+  await nextStep(page, "Usterka i usługi");
   await page.getByLabel("Opis usterki").fill("druga sprawa");
   await page.getByLabel("Osoba przyjmująca").selectOption({ label: "Wiktor" });
   await page.getByLabel("Naprawa", { exact: true }).check();

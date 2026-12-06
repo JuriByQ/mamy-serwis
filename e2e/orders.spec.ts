@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { signedIn, users } from "../tests/integration/helpers";
-import { fillOrder, saveOrder, unique } from "./order-form";
+import { fillOrder, goToStep, nextStep, saveOrder, unique } from "./order-form";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/zlecenia/nowe");
@@ -14,7 +14,9 @@ for (const [id, type, label] of [
 ] as const) {
   test(`${id}, T13: zlecenie (${label}) bez technika`, async ({ page }) => {
     await fillOrder(page, { type, lastName: `Typ${unique()}`, phone: `5${unique()}` });
+    await goToStep(page, "Urządzenie");
     await page.getByLabel("Producent").fill("Firma");
+    await goToStep(page, "Usterka i usługi");
     await page.getByLabel("Naprawa", { exact: true }).check();
     await page.getByLabel("Opis: Naprawa").fill("diagnoza i naprawa");
     await saveOrder(page);
@@ -69,8 +71,10 @@ test("istniejący klient: wyszukanie, powrót z podsumowania i dwuklik zapisu", 
   await page.getByLabel("Szukaj klienta").fill(phone);
   await page.getByRole("button", { name: "Szukaj klienta" }).click();
   await page.getByRole("radio", { name: new RegExp(lastName) }).check();
+  await nextStep(page, "Urządzenie");
   await page.getByLabel("Typ urządzenia").selectOption("laptop");
   await page.getByLabel("Co z danymi").selectOption("preserve");
+  await nextStep(page, "Usterka i usługi");
   await page.getByLabel("Opis usterki").fill("druga sprawa");
   await page.getByLabel("Osoba przyjmująca").selectOption({ label: "Łukasz" });
   await page.getByLabel("Naprawa", { exact: true }).check();
@@ -114,6 +118,7 @@ test("nowy klient ze znanym numerem dostaje podpowiedź", async ({ page }) => {
   await page.getByRole("button", { name: "Wróć do edycji" }).click();
   await page.getByRole("button", { name: "Przejdź do podsumowania" }).click();
   await page.getByRole("button", { name: /Wybierz: .*Pierwsza/ }).click();
+  await goToStep(page, "Usterka i usługi");
   await page.getByRole("button", { name: "Przejdź do podsumowania" }).click();
   await expect(page.getByRole("region", { name: "Podsumowanie przed zapisem" })).toContainText(
     "Pierwsza",

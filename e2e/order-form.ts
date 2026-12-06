@@ -3,6 +3,25 @@ import { expect, type Page } from "@playwright/test";
 export const unique = () =>
   String(Date.now() % 1e7).padStart(7, "0") + Math.floor(Math.random() * 10);
 
+const heading = (page: Page, name: string) =>
+  page.getByRole("heading", { level: 2, name, exact: true });
+
+/** Przechodzi do kroku przyjęcia przez pasek kroków. */
+export async function goToStep(page: Page, name: string) {
+  const steps = page.getByRole("navigation", { name: "Kroki przyjęcia" });
+  // Pasek działa dopiero po uruchomieniu skryptów strony, stąd ponawianie.
+  await expect(async () => {
+    await steps.getByRole("button", { name, exact: true }).click();
+    await expect(heading(page, name)).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 10_000 });
+}
+
+export async function nextStep(page: Page, name: string) {
+  await page.getByRole("button", { name: "Dalej", exact: true }).click();
+  await expect(heading(page, name)).toBeVisible();
+}
+
+/** Wypełnia obowiązkowe pola i zostawia formularz na kroku „Usterka i usługi”. */
 export async function fillOrder(
   page: Page,
   { type, lastName, phone }: { type: string; lastName: string; phone: string },
@@ -10,8 +29,10 @@ export async function fillOrder(
   await page.getByLabel("Nowy klient").check();
   await page.getByLabel("Nazwisko").fill(lastName);
   await page.getByLabel("Telefon", { exact: true }).fill(phone);
+  await nextStep(page, "Urządzenie");
   await page.getByLabel("Typ urządzenia").selectOption(type);
   await page.getByLabel("Co z danymi").selectOption("preserve");
+  await nextStep(page, "Usterka i usługi");
   await page.getByLabel("Opis usterki").fill("nie włącza się");
   await page.getByLabel("Osoba przyjmująca").selectOption({ label: "Wiktor" });
 }
