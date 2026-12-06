@@ -588,4 +588,18 @@ Baza lokalna odtworzona od zera (`supabase db reset --local`), konta testowe, bu
 
 Nowe dowody (zawartość kopii w bazie, nie tylko widoczność): `devices.notes`, `quality_checks.notes`, `order_releases.notes` i autor kontroli nie trafiają do kopii; wpisy dziennika, objawy, testy i uwagi diagnozy, punkty notatek i szkice nie trafiają bez zaznaczenia; szkic, wycofany i obcy komunikat są odrzucane przez RPC (`SD002`); wybrany komunikat jest w kopii dokładnie w zatwierdzonej postaci; zmiana danych źródłowych po wydaniu nie zmienia kopii, a kopii nie da się przepisać; strażnik odrzuca nowy dokument z kluczami wewnętrznymi; pracownik nie wstawia dokumentów bezpośrednio; test jednostkowy sprawdza, że starsza kopia z uwagami jest rzutowana na pola publiczne; E2E sprawdza, że uwagi z kontroli i wydania oraz autor kontroli nie pojawiają się na kartce wydania.
 
-Nie sprawdzono: migracji w chmurze (nie stosowana), wydruku historycznych dokumentów z prawdziwych danych.
+Migracja w chmurze: patrz wpis „Wdrożenie D41 w chmurze” niżej. Nie sprawdzono: wydruku historycznych dokumentów z prawdziwych danych.
+
+## Wdrożenie D41 w chmurze (2026-12-07)
+
+| Kontrola | Wynik |
+|---|---|
+| Kopia przed zmianą i odtworzenie próbne | PASS, 39 pozycji zgodnych, niespójności 0 |
+| Plan migracji (dry-run) | dokładnie `20261207000000_document_privacy.sql` |
+| Historia migracji po wdrożeniu | 26 pozycji |
+| Tabele bez RLS | 0 z 26 |
+| Uprawnienia anon do tabel i funkcji | 0 i 0 |
+| Widok `order_list` | `security_invoker=true` |
+| Dane po wdrożeniu | bez zmian (4 pracowników, 4 usługi, 2 zlecenia, 1 konto) |
+
+Nie sprawdzono: wydruku istniejących dokumentów produkcyjnych w przeglądarce (do przejścia przez właściciela).
