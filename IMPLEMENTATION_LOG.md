@@ -569,3 +569,10 @@ Każdą sprawę sprawdziłem względem obecnego projektu, zamiast wdrażać ją,
 - **Skrypt:** wyzwalacze użytkownika wyłączane tylko na tabelach czyszczonych i tylko w transakcji, potem włączane z kontrolą (musi być 0 wyłączonych). Wcześniej sprawdzony na lokalnej bazie. Dziennika zdarzeń (`audit_logs`) nie czyści.
 - **Kopie:** na życzenie właściciela usunięto lokalne kopie `~/ServiceDesk-kopie/` (zawierały tylko dane testowe) i zresetowano lokalną bazę. Czyszczenie chmury jest nieodwracalne.
 - **Użycie w przyszłości:** skrypt jest jednorazowy dla danych testowych. Nie uruchamiać na bazie z prawdziwymi danymi.
+
+## 2026-12-07: D17 rozstrzygnięte, okres przechowywania 1 rok
+
+- **Decyzja właściciela:** dane osobowe przechowujemy 1 rok (365 dni). Zapis w `IMPLEMENTATION_PLAN.md`, `docs/DECYZJE.md`, `docs/FUNKCJE.md`, `SECURITY.md`, `ARCHITECTURE.md`, `README.md` i `SERVICE_DESK_EXTENSIONS_PLAN.md`.
+- **Zakres:** tylko dokumentacja, bez zmian w kodzie i bazie. Anonimizacja nadal ręczna (admin, przycisk na karcie klienta); automat po upływie okresu nie powstał i wymagałby osobnej migracji.
+- **Testy:** NOT RUN (zmiana wyłącznie w dokumentach).
+- **Pozostaje właścicielowi:** D8, wartości limitów SLA, przejście po produkcji, wydruk A4.

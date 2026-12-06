@@ -87,4 +87,4 @@ Decyzje właściciela z 2026-12-06: pracownik widzi statystyki; komunikaty dla k
 - limity SLA dla priorytetów (nie blokują E5);
 - rozstrzygnięte w E4: stare wartości opisu usterki, uwag i numeru seryjnego nie trafiają do audytu (zapisuje on tylko nazwy pól);
 - D9 zamknięte: tylko wydruk HTML ze snapshotu, bez archiwum PDF;
-- D8 (treść warunków przyjęcia) czeka na treść od właściciela. D17: mechanizm anonimizacji zrobiony (migracja `…200000`); czeka na decyzję właściciela o okresie przechowywania. Oba są warunkiem produkcji z prawdziwymi klientami.
+- D8 (treść warunków przyjęcia) czeka na treść od właściciela. D17: mechanizm anonimizacji zrobiony (migracja `…200000`); okres przechowywania ustalony: 1 rok (365 dni, 2026-12-06). D8 jest warunkiem produkcji z prawdziwymi klientami.

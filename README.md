@@ -4,7 +4,7 @@ Aplikacja webowa do prowadzenia małego serwisu komputerowego i telefonów: od p
 
 To prywatne narzędzie jednego serwisu (kilku pracowników i administrator), a nie produkt dla wielu firm. Ta decyzja tłumaczy wiele rozwiązań opisanych niżej: jedna baza, brak portalu klienta, role `admin` i `employee`, wydruk zamiast archiwum PDF.
 
-> **Stan (2026-12-06):** etapy P0.1–P0.13, przebudowa interfejsu U1–U4 i całe rozszerzenie E1a–E9 są w `main` i wdrożone na Vercel. Baza w chmurze ma wszystkie 25 migracji, a kopia i odtworzenie (T29) oraz wdrożenie migracji (T28) mają wynik PASS. Przed pracą na danych prawdziwych klientów zostają decyzje właściciela: D8 (treść warunków przyjęcia) i okres przechowywania danych z D17. Szczegóły: [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) i [`TEST_REPORT.md`](TEST_REPORT.md).
+> **Stan (2026-12-06):** etapy P0.1–P0.13, przebudowa interfejsu U1–U4 i całe rozszerzenie E1a–E9 są w `main` i wdrożone na Vercel. Baza w chmurze ma wszystkie 25 migracji, a kopia i odtworzenie (T29) oraz wdrożenie migracji (T28) mają wynik PASS. Przed pracą na danych prawdziwych klientów zostają decyzje właściciela: D8 (treść warunków przyjęcia). Okres przechowywania danych (D17) to 1 rok. Szczegóły: [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) i [`TEST_REPORT.md`](TEST_REPORT.md).
 
 ## Spis treści
 
