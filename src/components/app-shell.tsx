@@ -1,3 +1,4 @@
+import { LogOut } from "lucide-react";
 import { GlobalSearch } from "@/components/global-search";
 import { SidebarNav } from "@/components/sidebar-nav";
 import { Button } from "@/components/ui/button";
@@ -9,7 +10,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <aside className="border-b p-4 md:w-60 md:shrink-0 md:border-r md:border-b-0 print:hidden">
         <SidebarNav>
           <form action={logout} className="mt-4">
-            <Button type="submit" variant="outline" className="min-h-11 w-full">
+            <Button type="submit" variant="outline" className="w-full">
+              <LogOut aria-hidden="true" data-icon="inline-start" />
               Wyloguj się
             </Button>
           </form>
